@@ -1,0 +1,88 @@
+# Takes
+
+Chethan P's portfolio, played like a film. React + Vite on Vercel, content in Supabase, every word editable at `/admin`. All free tiers.
+
+```
+npm install
+npm run dev        # http://localhost:5173  (demo mode until you add Supabase keys)
+```
+
+Demo mode: no keys needed. `/admin` passcode is `chethan` and edits save to your browser only.
+
+## Deploy
+
+The full step by step guide, including live numbers, Goonj voice-over, keep-awake and troubleshooting, is in **DEPLOY.md**. The short version:
+
+### Quick deploy (about 15 minutes, all free)
+
+### 1. GitHub
+Create a new empty repo, then from this folder:
+```
+git init && git add . && git commit -m "Takes"
+git branch -M main
+git remote add origin https://github.com/<you>/<repo>.git
+git push -u origin main
+```
+
+### 2. Supabase (free project)
+1. supabase.com > New project. Pick a region near India (Mumbai). Save the database password somewhere.
+2. **SQL Editor > New query**: paste all of `supabase/schema.sql`, Run.
+3. **Authentication > Users > Add user**: your email + a password, tick *Auto confirm user*.
+4. SQL Editor again: `insert into public.admins (email) values ('your@email.com');`
+5. **Authentication > Sign In / Providers**: turn off *Allow new users to sign up*.
+6. **Project Settings > API**: copy the *Project URL*, the *anon public* key and the *service_role* key.
+
+### 3. Vercel (Hobby, free)
+1. vercel.com > Add New > Project > import the GitHub repo. Framework: Vite (auto detected).
+2. Environment Variables:
+
+| Name | Value |
+|---|---|
+| `VITE_SUPABASE_URL` | Project URL |
+| `VITE_SUPABASE_ANON_KEY` | anon public key |
+| `SUPABASE_SERVICE_ROLE_KEY` | service_role key (server only, optional cache for live numbers) |
+| `YOUTUBE_API_KEY` | optional, live YouTube views |
+| `IG_ACCESS_TOKEN`, `IG_USER_ID` | optional, live Instagram numbers |
+
+3. Deploy. Open `https://<site>/admin`, sign in with the Supabase user, go to **Backup > Reset** once. That loads the starting content into Supabase. From now on every edit is live for everyone.
+
+### 4. Keep Supabase awake
+Free Supabase projects pause after 7 quiet days. In GitHub > repo Settings > Secrets and variables > Actions, add `SUPABASE_URL` and `SUPABASE_ANON_KEY`. The workflow in `.github/workflows/keepalive.yml` pings it twice a week.
+
+## Changing jobs (no code)
+1. `/admin > Experience`: open your current job, type its **End** (for example `Nov 2026`), Save.
+2. Add the new job with **End** empty. Save.
+
+That is it. Everything that says `{role}` or `{company}` updates: the headline (leave it empty in Profile and it writes itself), the opening line, the Pilot edit's "Current job" clip, the Selected Work edit order (current first), the screenplay (career in story order), the tab title and search description.
+If you want a story chapter for the move, add one in **Chapters**, pick the *Your photo* or *Pull quote* illustration, and add it to any edit in **Edits**.
+
+## What /admin covers
+Profile, Chapters (text, illustration, label, photo, voice-over), Bloopers, Projects, Experience, Education, Toolkit, Channels, Live numbers, Footage, Passions, Edits (which clips play in which order), **Words** (every other line on the site and the screenplay), Settings (app name, tab title, loader lines, accent, featured edit) and Backup.
+
+Tokens you can type anywhere: `{role} {company} {age} {years} {yearsWords} {name} {city} {location} {status} {chapters} {projects} {edits} {editsWords}`. Capitalised word versions exist too, like `{YearsWords}`. Wrap words in `*stars*` for the accent italic.
+
+Your age is never typed anywhere: it comes from Profile > Date of birth and goes up on your birthday at midnight in Settings > Home time zone (India by default), for every visitor.
+
+## Voice-over with Goonj (free, Apache 2.0)
+Goonj-1-82M is a Kokoro finetune for Indian English, Hindi and Hinglish. It speaks each chapter one sentence at a time, so captions switch exactly when the voice does.
+
+1. `/admin > Backup > Download JSON`.
+2. Open `tools/goonj_voiceover.ipynb` in Google Colab (free T4 GPU), upload `tools/voiceover.py` and the JSON, pick a voice (`en_kabir`, `en_arjun`, `hi_ravi`, ...), run all, download `voice.zip`.
+3. Unzip into `public/voice/`, commit, push. Vercel redeploys.
+4. `/admin > Backup > Import a voice pack`, choose `public/voice/voice-pack.json`.
+
+Or upload a single MP3 on any chapter in `/admin > Chapters > Voice-over`. Visitors can switch voice-over off in the editor's Details panel. Regenerate after editing chapter text: `--only ch-id1,ch-id2` redoes just those.
+
+Local instead of Colab: `pip install "kokoro>=0.9.4" "misaki[en]" huggingface_hub soundfile` plus `espeak-ng` and `ffmpeg`, then `npm run voice -- --content takes-content.json --voice en_kabir`.
+
+## Layout
+```
+api/stats.js             Vercel function: live YouTube, GitHub, Instagram numbers
+supabase/schema.sql      tables, row level security, media bucket
+tools/                   Goonj voice-over script and Colab notebook
+public/voice/            generated voice-over MP3s
+src/data/seed.json       starting content (what Reset loads)
+src/lib/tokens.jsx       {company} style tokens, current job logic
+src/lib/content.jsx      Supabase or demo storage, admin API
+src/components/admin/    the CMS
+```

@@ -1,0 +1,32 @@
+{
+  "name": "takes-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:preview": "VITE_ROUTER=hash vite build --base=./ --outDir dist-preview",
+    "preview": "vite preview",
+    "voice": "python3 tools/voiceover.py"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.5",
+    "@fontsource-variable/jetbrains-mono": "^5.2.5",
+    "@fontsource-variable/source-serif-4": "^5.2.5",
+    "@fontsource/courier-prime": "^5.2.5",
+    "@fontsource/noto-serif-devanagari": "^5.2.5",
+    "@supabase/supabase-js": "^2.119.2",
+    "framer-motion": "^12.40.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-router-dom": "^7.18.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.0.2",
+    "vite": "^8.0.12"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,927 @@
+{
+  "profile": {
+    "name": "Chethan P",
+    "shortName": "Chethan",
+    "headline": "",
+    "tagline": "Engineer by declaration. Editor by obsession.",
+    "lede": "I build full-stack and AI products as a {role} at {company}, and I have been cutting video since KineMaster in 2015. This whole site is one long edit.",
+    "bio": "Computer Science graduate (DSATM, 9.01 CGPA) who learns by building. I like the architecture, the failures and the reasoning behind every decision more than shortcuts. Comfortable across the stack, increasingly focused on making AI genuinely useful in production. Off the clock I run culture pages, shoot everything with a lens and edit until 3am.",
+    "location": "Bengaluru, India",
+    "born": "2004-04-20",
+    "email": "chethanseervi2004@gmail.com",
+    "resumeUrl": "https://drive.google.com/file/d/1iOAhNYJY-ykLxXrJH_Xlak1K2yfj_-g6/view?usp=sharing",
+    "status": "Open to new work",
+    "hindiLine": "मैं इंजीनियर बनूँगा",
+    "hindiNote": "Every school diary, every single year",
+    "socials": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/chethxnnn"
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/chethxnnn/"
+      },
+      {
+        "label": "X",
+        "url": "https://x.com/chethxnnn"
+      },
+      {
+        "label": "YouTube",
+        "url": "https://www.youtube.com/@ChethanLucky"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://instagram.com/apna.culturez"
+      }
+    ]
+  },
+  "chapters": [
+    {
+      "id": "ch-declaration",
+      "visible": true,
+      "art": "diary",
+      "when": "20 April 2004",
+      "year": 2004,
+      "title": "Birth se declaration.",
+      "slug": "INT. A SCHOOL IN BENGALURU, EVERY YEAR FROM 2010 - DAY",
+      "action": "A school diary lies open on a wooden desk. One field is printed AIM. The same word sits in it, year after year, in gel pen.",
+      "text": "हाँ, मैं वोही हूँ। The kid who has been saying main engineer banunga since 20 April 2004. Literally birth se declaration. Every school diary had that one field called AIM, and it always had the same answer. No confusion, no backup plan. Just blind faith and a gel pen.",
+      "margin": "He never did write a backup plan.",
+      "artLabel": "Engineer",
+      "image": "",
+      "voice": {
+        "url": "",
+        "duration": 0,
+        "cues": []
+      }
+    },
+    {
+      "id": "ch-cracked",
+      "visible": true,
+      "art": "wifi",
+      "when": "2010 to 2014",
+      "year": 2012,
+      "title": "The cracked version.",
+      "slug": "INT. A BEDROOM WITH TOO MANY WIFI NETWORKS - NIGHT",
+      "action": "A boy hunches over a phone. Network names scroll past. A padlock icon clicks open.",
+      "text": "Computers were not just interesting, they were an obsession. I figured out WiFi passwords with WPA and WPS testers before I figured out algebra. Lucky Patcher was my best friend. Mod APKs? I downloaded every single one, because why pay for an app when you can explore the cracked version and call it learning. And yes, I was the first person in my entire school to create an email ID. The flex was unreal.",
+      "margin": "Do not try this at home. He did.",
+      "artLabel": "",
+      "image": "",
+      "voice": {
+        "url": "",
+        "duration": 0,
+        "cues": []
+      }
+    },
+    {
+      "id": "ch-kinemaster",
+      "visible": true,
+      "art": "km",
+      "when": "2015",
+      "year": 2015,
+      "title": "The KineMaster era.",
+      "slug": "INT. SAME BEDROOM, NOW A STUDIO - 2015 - NIGHT",
+      "action": "A phone turned sideways. Three coloured layers on a tiny timeline. Upload. A red notification. Another. Another.",
+      "text": "Around 2015 I started my YouTube channel. The editor of choice was KineMaster, the OG, the only option. I mixed songs, uploaded them and felt like a full-blown creator, right up until the copyright strikes arrived, left and right. Tab toh reason bhi nahi pata hota tha ki kyu aa rahe hain strikes. But that chaos was my first taste of making something and putting it out into the world.",
+      "margin": "The first edit. Badly licensed, beautifully made.",
+      "artLabel": "",
+      "image": "",
+      "voice": {
+        "url": "",
+        "duration": 0,
+        "cues": []
+      }
+    },
+    {
+      "id": "ch-captain",
+      "visible": true,
+      "art": "badge",
+      "when": "2020",
+      "year": 2020,
+      "title": "Captain, CBSE.",
+      "slug": "EXT. SCHOOL ASSEMBLY GROUND - MORNING",
+      "action": "A blazer. A captain's badge catches the light. Somewhere a result sheet prints 86 percent.",
+      "text": "I finished 10th grade as School Captain with 86 percent in CBSE and thought, okay, next stop IIT. फिर वोही कहानी, IITian बनने का सपना।",
+      "margin": "Note the badge. It comes back later as leadership.",
+      "artLabel": "",
+      "image": "",
+      "voice": {
+        "url": "",
+        "duration": 0,
+        "cues": []
+      }
+    },
+    {
+      "id": "ch-camera-off",
+      "visible": true,
+      "art": "cams",
+      "when": "2020 to 2022",
+      "year": 2021,
+      "title": "Camera off, mic muted.",
+      "slug": "INT. A LAPTOP SCREEN FULL OF BLACK TILES - DAY",
+      "action": "Nine video tiles. Nine cameras off. One of them is him.",
+      "text": "I joined Deeksha coaching at Jnana Sweekar, ready to grind. Then COVID happened. One and a half years of online coaching. Screen on, camera off, mic muted, soul departed. That is probably the honest reason JEE did not work out. But I still scored 96 percent in 12th. The brain was there, the WiFi just was not cooperating with destiny.",
+      "margin": "The only take where the camera was off on purpose.",
+      "artLabel": "",
+      "image": "",
+      "voice": {
+        "url": "",
+        "duration": 0,
+        "cues": []
+      }
+    },
+    {
+      "id": "ch-samandar",
+      "visible": true,
+      "art": "sea",
+      "when": "2022",
+      "year": 2022,
+      "title": "Bada samandar.",
+      "slug": "EXT. DSATM CAMPUS, FIRST DAY - MORNING",
+      "action": "A campus gate. Hundreds of students stream in. One small fish swims against the current.",
+      "text": "Then the real chapter began. Computer Science at DSATM. Bada samandar. The first time I walked onto that campus it hit me: iss samandar mein bohot machhliyaan hain, all sharing the same water. Everyone was talented, everyone was hustling, and suddenly I was not the smartest person in the room. That was humbling. And that was fuel.",
+      "margin": "Small fish, big ocean. Keep swimming.",
+      "artLabel": "",
+      "image": "",
+      "voice": {
+        "url": "",
+        "duration": 0,
+        "cues": []
+      }
+    },
+    {
+      "id": "ch-36h",
+      "visible": true,
+      "art": "hack",
+      "when": "2022 to 2026",
+      "year": 2024,
+      "title": "36 hours, no sleep.",
+      "slug": "INT. HACKATHON HALL - 3:00 AM",
+      "action": "Laptops glow. A clock nobody looks at. A pyramid of empty energy drink cans.",
+      "text": "I topped the first semester. Then came hackathons, the 36 hour, no sleep, energy drink kind. I volunteered across events, joined clubs, built things, broke things, shipped things. Four years of chaos, code, caffeine and growth ended with an overall CGPA of 9.01 in 2026. VTU, namaste. 🙏",
+      "margin": "Coffee is a co-author on this chapter.",
+      "artLabel": "",
+      "image": "",
+      "voice": {
+        "url": "",
+        "duration": 0,
+        "cues": []
+      }
+    },
+    {
+      "id": "ch-boss",
+      "visible": true,
+      "art": "boss",
+      "when": "2026",
+      "year": 2026,
+      "title": "The final boss.",
+      "slug": "INT. PLACEMENT CELL - DAY",
+      "action": "A long queue. Four rounds. A door at the end of the corridor opens.",
+      "text": "And then placement season, the final boss level. I walked in, gave it everything, and walked out placed at a Big 4: KPMG India, as a Technology Engineer on SAP.",
+      "margin": "Roll credits? Not yet.",
+      "artLabel": "KPMG India",
+      "image": "",
+      "voice": {
+        "url": "",
+        "duration": 0,
+        "cues": []
+      }
+    }
+  ],
+  "projects": [
+    {
+      "id": "pj-apnodhun",
+      "visible": true,
+      "featured": true,
+      "title": "Apno Dhun",
+      "subtitle": "Rajasthani music, streamed",
+      "type": "Personal",
+      "status": "Shipped",
+      "year": 2026,
+      "summary": "A zero login, zero distraction streaming app that brings the folk, wedding and devotional music of Rajasthan to the browser.",
+      "description": "Apno Dhun brings the sound and nostalgia of Rajasthan to the internet. Open it, pick a dhun and let it play. The interface is cinematic and calm, built on a headless YouTube audio engine.\nUnder the hood: a custom YouTube IFrame audio layer with queueing and precise seeking, lock screen controls through the MediaSession API, live listener presence over Ably WebSockets, TTL caching of YouTube API calls in LocalStorage, Hindi share cards rendered with html2canvas and shake to shuffle with haptic feedback.",
+      "stack": [
+        "React 19",
+        "Vite",
+        "YouTube IFrame API",
+        "Ably",
+        "MediaSession API",
+        "html2canvas",
+        "DeviceMotion API",
+        "Vercel"
+      ],
+      "image": "https://i.postimg.cc/vTNkVWHk/Screenshot-2026-08-16-121638.png",
+      "liveUrl": "https://apnodhun.in",
+      "codeUrl": "https://github.com/chethxnnn/Apno-Dhun"
+    },
+    {
+      "id": "pj-billdost",
+      "visible": true,
+      "featured": true,
+      "title": "BillDost",
+      "subtitle": "Billing and invoicing",
+      "type": "Personal",
+      "status": "In progress",
+      "year": 2026,
+      "summary": "Billing and invoicing for small businesses that are tired of fighting their own accounts.",
+      "description": "An advanced web application for billing and invoicing, designed so small businesses can streamline their accounting without an accountant on speed dial.",
+      "stack": [
+        "React",
+        "Node.js",
+        "Express",
+        "MongoDB",
+        "Tailwind"
+      ],
+      "image": "https://i.postimg.cc/vZB4vfHP/Screenshot-2026-06-22-131246.png",
+      "liveUrl": "http://billdost.in",
+      "codeUrl": "https://github.com/chethxnnn/BillDost-Landing-Page"
+    },
+    {
+      "id": "pj-mateup",
+      "visible": true,
+      "featured": true,
+      "title": "MateUp",
+      "subtitle": "Roommate matching",
+      "type": "College",
+      "status": "Shipped",
+      "year": 2025,
+      "summary": "Helps students find roommates they will actually get along with, using a matching algorithm instead of luck.",
+      "description": "A platform for students to find compatible roommates with an optimised matching algorithm. Secure REST APIs with session based authentication and server side rendering with EJS.",
+      "stack": [
+        "Node.js",
+        "Express",
+        "MySQL",
+        "EJS",
+        "Bootstrap"
+      ],
+      "image": "https://i.postimg.cc/Cx1R4kLQ/Screenshot-2026-06-22-131435.png",
+      "liveUrl": "https://mateup-jurj.onrender.com",
+      "codeUrl": "https://github.com/chethxnnn/MateUp"
+    },
+    {
+      "id": "pj-frustochat",
+      "visible": true,
+      "featured": false,
+      "title": "FrustoChat",
+      "subtitle": "Real time chat",
+      "type": "Personal",
+      "status": "Shipped",
+      "year": 2025,
+      "summary": "A real time chat app focused on low latency messaging and a calm interface.",
+      "description": "A real time chat application with a seamless interface, focused on low latency messaging and a clean, quiet design.",
+      "stack": [
+        "Next.js",
+        "Socket.io",
+        "Tailwind",
+        "Node.js"
+      ],
+      "image": "https://i.postimg.cc/vTBJKYg9/Screenshot-2026-06-22-132354.png",
+      "liveUrl": "https://frusto-chat.vercel.app/",
+      "codeUrl": "https://github.com/chethxnnn/FrustoChat"
+    },
+    {
+      "id": "pj-profileforge",
+      "visible": true,
+      "featured": false,
+      "title": "ProfileForge",
+      "subtitle": "Portfolio generator",
+      "type": "Personal",
+      "status": "Shipped",
+      "year": 2025,
+      "summary": "Forge a professional online presence in minutes from customisable templates.",
+      "description": "A dynamic portfolio generator that lets anyone build a professional online presence quickly from customisable templates.",
+      "stack": [
+        "React",
+        "Tailwind",
+        "Vercel"
+      ],
+      "image": "https://i.postimg.cc/RZrY7QTk/Screenshot-2026-06-22-132514.png",
+      "liveUrl": "https://profile-forge.vercel.app",
+      "codeUrl": "https://github.com/chethxnnn/ProfileForge"
+    },
+    {
+      "id": "pj-ecoscore",
+      "visible": true,
+      "featured": false,
+      "title": "EcoScore",
+      "subtitle": "Sustainable lifestyle rating",
+      "type": "College",
+      "status": "Shipped",
+      "year": 2024,
+      "summary": "A machine learning model that rates how sustainable your lifestyle is, then tells you what to change.",
+      "description": "Predicts a sustainable lifestyle rating with personalised insights. I preprocessed the data, trained a Random Forest model and wrapped it in a Flask backend with a chatbot API.",
+      "stack": [
+        "Python",
+        "Flask",
+        "scikit-learn",
+        "Random Forest"
+      ],
+      "image": "",
+      "liveUrl": "",
+      "codeUrl": "https://github.com/chethxnnn/EcoScore"
+    },
+    {
+      "id": "pj-assistant",
+      "visible": true,
+      "featured": false,
+      "title": "Virtual Assistant",
+      "subtitle": "Voice driven automation",
+      "type": "College",
+      "status": "Shipped",
+      "year": 2023,
+      "summary": "Understands natural language commands, fetches information and automates desktop tasks.",
+      "description": "An AI powered assistant that understands natural language, fetches information and automates everyday desktop tasks.",
+      "stack": [
+        "Python",
+        "SpeechRecognition",
+        "NLP"
+      ],
+      "image": "",
+      "liveUrl": "",
+      "codeUrl": "https://github.com/chethxnnn/Vitual-Assisstant"
+    },
+    {
+      "id": "pj-timetable",
+      "visible": true,
+      "featured": false,
+      "title": "Timetable Generator",
+      "subtitle": "Constraint scheduling",
+      "type": "College",
+      "status": "Shipped",
+      "year": 2023,
+      "summary": "Schedules a whole college around rooms, teachers and course constraints, automatically.",
+      "description": "A Java system that builds timetables dynamically by balancing room availability, teacher schedules and course constraints.",
+      "stack": [
+        "Java",
+        "Algorithms"
+      ],
+      "image": "",
+      "liveUrl": "",
+      "codeUrl": "https://github.com/chethxnnn/Timetable-Generator"
+    }
+  ],
+  "experience": [
+    {
+      "id": "jb-kpmg",
+      "visible": true,
+      "company": "KPMG India",
+      "role": "Developer",
+      "location": "Bengaluru",
+      "start": "Jan 2026",
+      "end": "",
+      "summary": "Automating business processes and building AI on top of SAP.",
+      "points": [
+        "Business Process Automation, ABAP, RAP and SAP UI5 Fiori",
+        "Backend developer on an AI powered SAP assistant built with Flask, FAISS and Next.js",
+        "Frontend developer on the FIEM Industries supplier portal in React and Node.js"
+      ],
+      "stack": [
+        "SAP BPA",
+        "ABAP",
+        "RAP",
+        "SAP UI5",
+        "Flask",
+        "FAISS",
+        "Next.js",
+        "React",
+        "Node.js"
+      ]
+    },
+    {
+      "id": "jb-varcons",
+      "visible": true,
+      "company": "Varcons Technologies",
+      "role": "Full Stack Developer",
+      "location": "Bengaluru",
+      "start": "May 2024",
+      "end": "Jul 2024",
+      "summary": "First real client work, end to end.",
+      "points": [
+        "Built a web template for Azayd IT Consulting Services",
+        "Designed and integrated its MySQL database",
+        "Shipped frontend and backend features with the team"
+      ],
+      "stack": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "Node.js",
+        "Express",
+        "MySQL"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "id": "ed-dsatm",
+      "visible": true,
+      "school": "Dayananda Sagar Academy of Technology and Management",
+      "degree": "B.E. Computer Science",
+      "years": "2022 to 2026",
+      "score": "9.01",
+      "scoreLabel": "CGPA",
+      "notes": "Topped semester one. Volunteer at Algosphere. Member of CSI."
+    },
+    {
+      "id": "ed-jnana",
+      "visible": true,
+      "school": "Jnana Sweekar PU College",
+      "degree": "Pre-University, PCMC",
+      "years": "2020 to 2022",
+      "score": "96",
+      "scoreLabel": "percent",
+      "notes": "Distinction, through a pandemic."
+    },
+    {
+      "id": "ed-sanmarg",
+      "visible": true,
+      "school": "Sanmarg Central School",
+      "degree": "Class 10, CBSE",
+      "years": "2010 to 2020",
+      "score": "86",
+      "scoreLabel": "percent",
+      "notes": "School Captain."
+    }
+  ],
+  "skills": [
+    {
+      "id": "sk-lang",
+      "visible": true,
+      "group": "Languages",
+      "items": [
+        "Java",
+        "Python",
+        "JavaScript",
+        "SQL"
+      ]
+    },
+    {
+      "id": "sk-web",
+      "visible": true,
+      "group": "Web",
+      "items": [
+        "React",
+        "Next.js",
+        "Node.js",
+        "Express",
+        "Flask",
+        "Tailwind"
+      ]
+    },
+    {
+      "id": "sk-ai",
+      "visible": true,
+      "group": "Data and AI",
+      "items": [
+        "MongoDB",
+        "MySQL",
+        "FAISS",
+        "Embeddings",
+        "LLMs"
+      ]
+    },
+    {
+      "id": "sk-sap",
+      "visible": true,
+      "group": "SAP",
+      "items": [
+        "UI5 Fiori",
+        "ABAP",
+        "RAP",
+        "BPA",
+        "AI Core",
+        "BTP"
+      ]
+    },
+    {
+      "id": "sk-ship",
+      "visible": true,
+      "group": "Shipping",
+      "items": [
+        "Git",
+        "Docker",
+        "Postman",
+        "Vercel"
+      ]
+    },
+    {
+      "id": "sk-make",
+      "visible": true,
+      "group": "Making",
+      "items": [
+        "Premiere Pro",
+        "CapCut",
+        "KineMaster",
+        "Canva",
+        "Timbre",
+        "DSLR"
+      ]
+    }
+  ],
+  "channels": [
+    {
+      "id": "cn-apna-ig",
+      "visible": true,
+      "platform": "instagram",
+      "name": "Apna Culturez",
+      "handle": "apna.culturez",
+      "url": "https://instagram.com/apna.culturez",
+      "avatar": "",
+      "statValue": "5M+",
+      "statLabel": "views across pages",
+      "description": "Celebrates the heritage, traditions and heartfelt moments of Marwadi culture. Wedding rituals, folk songs, collaborations and countless covered weddings. Rooted in culture, captured with love."
+    },
+    {
+      "id": "cn-namma-ig",
+      "visible": true,
+      "platform": "instagram",
+      "name": "Namma Culturez",
+      "handle": "namma.culturez",
+      "url": "https://instagram.com/namma.culturez",
+      "avatar": "",
+      "statValue": "6K+",
+      "statLabel": "followers in the network",
+      "description": "The same culture page formula, localised for a Kannada speaking audience with curated regional storytelling."
+    },
+    {
+      "id": "cn-bakbak-ig",
+      "visible": true,
+      "platform": "instagram",
+      "name": "BakBak.exe",
+      "handle": "bakbak.exe",
+      "url": "https://instagram.com/bakbak.exe",
+      "avatar": "",
+      "statValue": "Type",
+      "statLabel": "typography edits",
+      "description": "A personal outlet for typography edits. I say whatever I want, edit it, and post it."
+    },
+    {
+      "id": "cn-confess-ig",
+      "visible": true,
+      "platform": "instagram",
+      "name": "dsatm.confess",
+      "handle": "dsatm.confess",
+      "url": "https://instagram.com/dsatm.confess",
+      "avatar": "",
+      "statValue": "Anon",
+      "statLabel": "campus confessions",
+      "description": "An anonymous confession page where students can speak freely. Privacy strictly protected, environment kept safe."
+    },
+    {
+      "id": "cn-chethan-yt",
+      "visible": true,
+      "platform": "youtube",
+      "name": "Chethan Seervi",
+      "handle": "@ChethanLucky",
+      "url": "https://www.youtube.com/@ChethanLucky",
+      "avatar": "",
+      "statValue": "400K+",
+      "statLabel": "total views",
+      "description": "Where it all began. Clash of Clans, Mini Militia and PUBG videos, song remixes and tech tutorials, then full blown entertainment. A documentary of a creative evolution."
+    },
+    {
+      "id": "cn-apna-yt",
+      "visible": true,
+      "platform": "youtube",
+      "name": "Apna Culturez",
+      "handle": "@apnaculturez",
+      "url": "https://youtube.com/@apnaculturez",
+      "avatar": "",
+      "statValue": "Long form",
+      "statLabel": "culture films",
+      "description": "Preserving Marwadi heritage through long form stories. Colours, emotions and traditions, each with a tale."
+    },
+    {
+      "id": "cn-linkedin",
+      "visible": true,
+      "platform": "linkedin",
+      "name": "Chethan P",
+      "handle": "in/chethxnnn",
+      "url": "https://www.linkedin.com/in/chethxnnn/",
+      "avatar": "",
+      "statValue": "9K+",
+      "statLabel": "connections",
+      "description": "Purely for networking. Learning how the corporate world works by talking to as many different minds as I can."
+    },
+    {
+      "id": "cn-github",
+      "visible": true,
+      "platform": "github",
+      "name": "Chethan P",
+      "handle": "chethxnnn",
+      "url": "https://github.com/chethxnnn",
+      "avatar": "https://github.com/chethxnnn.png",
+      "statValue": "Open",
+      "statLabel": "source",
+      "description": "Engineering walon ka Pinterest. A gallery of how I think: BillDost, MateUp, Apno Dhun and a habit of shipping."
+    },
+    {
+      "id": "cn-x",
+      "visible": true,
+      "platform": "x",
+      "name": "Chethan P",
+      "handle": "@chethxnnn",
+      "url": "https://x.com/chethxnnn",
+      "avatar": "",
+      "statValue": "Raw",
+      "statLabel": "thoughts and threads",
+      "description": "A public notebook for tech, media strategy and unfiltered takes. The thread between the engineer and the creator."
+    }
+  ],
+  "passions": [
+    {
+      "id": "ps-editing",
+      "visible": true,
+      "title": "Editing",
+      "frame": "14A",
+      "tools": [
+        "KineMaster",
+        "CapCut",
+        "Canva",
+        "Timbre",
+        "Premiere Pro"
+      ],
+      "description": "Ten years of photo and video editing. KineMaster in 2015, then CapCut, now Premiere Pro. If it has a timeline, a layer or a beat drop, I have touched it."
+    },
+    {
+      "id": "ps-shooting",
+      "visible": true,
+      "title": "Shooting",
+      "frame": "22",
+      "tools": [
+        "iPhone",
+        "Android",
+        "DSLR"
+      ],
+      "description": "Borderline addicted to taking pictures, just not of myself. People, places, golden hours, chaotic streets, quiet corners. Hand me anything with a lens and I will find a frame worth keeping."
+    },
+    {
+      "id": "ps-content",
+      "visible": true,
+      "title": "Content",
+      "frame": "07",
+      "tools": [
+        "Instagram",
+        "YouTube",
+        "LinkedIn",
+        "X"
+      ],
+      "description": "YouTube since 2017, which grew into writing, scripting, direction and typography edits. 15,000 plus followers, videos past half a million views and a few past a million."
+    },
+    {
+      "id": "ps-talking",
+      "visible": true,
+      "title": "Talking",
+      "frame": "31",
+      "tools": [
+        "Calls",
+        "WhatsApp",
+        "In person"
+      ],
+      "description": "I do not need a reason, a place or a crowd. One person willing to listen is enough. Fair warning: once I start, you will not get a word in. The vibe has to be right though."
+    },
+    {
+      "id": "ps-building",
+      "visible": true,
+      "title": "Building",
+      "frame": "09",
+      "tools": [
+        "Claude",
+        "Cursor",
+        "Gemini",
+        "Stitch"
+      ],
+      "description": "Sometimes I sit down and vibe code something from scratch. No brief, no deadline, just an idea that will not leave until it works."
+    }
+  ],
+  "videos": [
+    {
+      "id": "vd-sample",
+      "visible": false,
+      "title": "Your next edit goes here",
+      "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+      "poster": "",
+      "caption": "Add YouTube links or MP4 files in the admin under Footage. Hidden until you switch it on."
+    }
+  ],
+  "notes": [
+    {
+      "id": "nt-jee",
+      "visible": true,
+      "style": "plain",
+      "label": "Blooper 01",
+      "title": "JEE, take one.",
+      "body": "Online coaching. Camera off, mic muted. Destiny had bad WiFi. Scored 96 percent in 12th anyway."
+    },
+    {
+      "id": "nt-strikes",
+      "visible": true,
+      "style": "plain",
+      "label": "Blooper 02",
+      "title": "Copyright strikes: 3.",
+      "body": "Mixed songs in KineMaster, 2015. YouTube disagreed with my taste. Still do not know why."
+    },
+    {
+      "id": "nt-email",
+      "visible": true,
+      "style": "plain",
+      "label": "Blooper 03",
+      "title": "First email ID in school.",
+      "body": "Peak flex. Slight problem: nobody else had an email ID yet, so there was nobody to email."
+    },
+    {
+      "id": "nt-ex",
+      "visible": true,
+      "style": "offline",
+      "label": "Blooper 04",
+      "title": "ex.mov",
+      "body": "Media offline. Some files are better left unlinked."
+    },
+    {
+      "id": "nt-fish",
+      "visible": true,
+      "style": "plain",
+      "label": "Blooper 05",
+      "title": "Not the smartest fish.",
+      "body": "DSATM, day one. The ocean was much bigger than the pond. Best thing that could have happened."
+    }
+  ],
+  "sequences": [
+    {
+      "id": "pilot",
+      "visible": true,
+      "name": "The Pilot",
+      "logline": "Ninety seconds for people who hire.",
+      "tone": "clay",
+      "scenes": [
+        "title",
+        "job:current",
+        "project:pj-apnodhun",
+        "project:pj-billdost",
+        "project:pj-mateup",
+        "toolkit",
+        "contact"
+      ],
+      "cover": 1
+    },
+    {
+      "id": "origin",
+      "visible": true,
+      "name": "Origin Story",
+      "logline": "{YearsWords} years, {chaptersWords} chapters, one gel pen.",
+      "tone": "kraft",
+      "scenes": [
+        "title",
+        "chapters",
+        "contact"
+      ],
+      "cover": 3
+    },
+    {
+      "id": "work",
+      "visible": true,
+      "name": "Selected Work",
+      "logline": "{ProjectsWords} things I built, broke and shipped.",
+      "tone": "teal",
+      "scenes": [
+        "projects",
+        "jobs",
+        "education",
+        "toolkit",
+        "contact"
+      ],
+      "cover": 0
+    },
+    {
+      "id": "media",
+      "visible": true,
+      "name": "Meri Media",
+      "logline": "The numbers, counted live.",
+      "tone": "amber",
+      "scenes": [
+        "stats",
+        "channels",
+        "contact"
+      ],
+      "cover": 0
+    },
+    {
+      "id": "offclock",
+      "visible": true,
+      "name": "Off the Clock",
+      "logline": "The person behind the commits.",
+      "tone": "olive",
+      "scenes": [
+        "passions",
+        "videos",
+        "contact"
+      ],
+      "cover": 0
+    },
+    {
+      "id": "bloopers",
+      "visible": true,
+      "name": "Bloopers",
+      "logline": "Takes that did not make the cut.",
+      "tone": "fig",
+      "scenes": [
+        "notes",
+        "contact"
+      ],
+      "cover": 3
+    },
+    {
+      "id": "director",
+      "visible": true,
+      "name": "Director's Cut",
+      "logline": "Everything. Get comfortable.",
+      "tone": "ink",
+      "scenes": [
+        "title",
+        "chapters",
+        "projects",
+        "jobs",
+        "education",
+        "toolkit",
+        "stats",
+        "channels",
+        "passions",
+        "videos",
+        "notes",
+        "contact"
+      ],
+      "cover": 14
+    }
+  ],
+  "stats": {
+    "youtubeHandles": [
+      "@ChethanLucky",
+      "@apnaculturez"
+    ],
+    "githubUser": "chethxnnn",
+    "instagramUsernames": [
+      "apna.culturez",
+      "namma.culturez",
+      "bakbak.exe",
+      "dsatm.confess"
+    ],
+    "manual": {
+      "totalViews": 5400000,
+      "audience": 15000,
+      "instagramViews": 5000000,
+      "instagramFollowers": 6000,
+      "youtubeViews": 400000,
+      "youtubeSubscribers": 0,
+      "linkedinConnections": 9000,
+      "githubFollowers": 0
+    }
+  },
+  "settings": {
+    "siteTitle": "{name} · Takes",
+    "metaDescription": "{name}, {role} at {company} and a video editor since 2015. A portfolio you play like an edit.",
+    "loaderLine1": "I did not make a portfolio.",
+    "loaderLine2": "I edited one.",
+    "defaultSequence": "pilot",
+    "soundDefault": true,
+    "accent": "#cc785c",
+    "appName": "Takes",
+    "timezone": "Asia/Kolkata"
+  },
+  "copy": {
+    "homeHeadline": "{EditsWords} edits of the same {yearsWords} years.",
+    "homeSub": "Pick a cut. It plays like a film: press space, scroll or drag the timeline to scrub. Hover a thumbnail to skim it.",
+    "newProjectTitle": "New project",
+    "newProjectSub": "Have something worth filming? Start it with me.",
+    "titleKicker": "A portfolio, cut like a film",
+    "clapperProduction": "Takes",
+    "workKicker": "Selected work",
+    "jobKicker": "Experience",
+    "eduKicker": "Report card",
+    "eduTitle": "The grades, *for the record.*",
+    "kitKicker": "The kit",
+    "kitTitle": "Typed out, *one key at a time.*",
+    "statsKicker": "Meri media",
+    "statsCaption": "views across everything I have ever posted, and an audience of",
+    "passionKicker": "Off the clock",
+    "passionNote": "this one, print it",
+    "footageKicker": "Raw footage",
+    "blooperFoot": "Not good. Moving on.",
+    "exportKicker": "Export",
+    "exportTitle": "Let's cut *the next one* together.",
+    "exportSub": "{status}. Based in {location}. I usually reply within a day.",
+    "exportFormats": [
+      "Full time role",
+      "Freelance",
+      "Collaboration",
+      "Just saying hi"
+    ],
+    "scriptTitle": "Takes",
+    "scriptBy": "written and directed by",
+    "scriptBased": "Based on a true story, still being filmed",
+    "scriptEnd": "THE END",
+    "scriptEnd2": "or, more accurately, to be continued.",
+    "sequelLabel": "Write the next scene"
+  }
+}

@@ -1,0 +1,268 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, NavLink, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { adminApi, MODE, DEMO_PASSCODE, useContent, seed } from '../../lib/content';
+import { SECTIONS, GROUPS } from './schema';
+import { Field } from './Fields';
+import { I, Mark } from '../ui/Icons';
+import { sfx, unlockAudio } from '../../lib/sound';
+import { useToast } from '../../App';
+
+const byKey = Object.fromEntries(SECTIONS.map((s) => [s.key, s]));
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const newId = (p) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+
+function useSave() {
+  const { raw: content, replaceLocal } = useContent();
+  const toast = useToast();
+  return async (key, data, msg = 'Saved') => {
+    try {
+      const next = await adminApi.saveSection(key, data, content);
+      replaceLocal(next);
+      sfx.chime(); toast(msg);
+      return true;
+    } catch (e) { sfx.error(); toast(e.message); return false; }
+  };
+}
+
+/* ───────── Login ───────── */
+function Login({ onIn }) {
+  const [u, setU] = useState('');
+  const [p, setP] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submit = async (e) => {
+    e.preventDefault(); unlockAudio(); setBusy(true); setErr('');
+    try { await adminApi.login(u, p); sfx.chime(); onIn(); } catch (x) { sfx.error(); setErr(x.message); }
+    setBusy(false);
+  };
+  return (
+    <div className="adm-login">
+      <motion.form className="login-card" onSubmit={submit} initial={{ opacity: 0, y: 12, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', bounce: 0, duration: 0.5 }}>
+        <Mark size={40} />
+        <h1>Takes admin</h1>
+        <p className="login-sub">Edit every clip, line and number on the site. Changes go live instantly.</p>
+        {MODE === 'supabase' && <label className="af"><span>Email</span><input type="email" value={u} onChange={(e) => setU(e.target.value)} autoComplete="email" autoFocus /></label>}
+        <label className="af"><span>{MODE === 'supabase' ? 'Password' : 'Passcode'}</span><input type="password" value={p} onChange={(e) => setP(e.target.value)} autoComplete="current-password" autoFocus={MODE !== 'supabase'} /></label>
+        {err && <p className="login-err" role="alert">{err}</p>}
+        <button className="btn primary login-go" disabled={busy}>{busy ? 'Signing in' : 'Sign in'}</button>
+        {MODE === 'local' && <p className="login-demo">Demo mode. No server is connected, so edits are saved in this browser only. Passcode: <b>{DEMO_PASSCODE}</b></p>}
+        <Link className="login-back" to="/">Back to the site</Link>
+      </motion.form>
+    </div>
+  );
+}
+
+/* ───────── List section ───────── */
+function ListSection({ sec }) {
+  const { raw: content } = useContent();
+  const save = useSave();
+  const items = content[sec.key] || [];
+  const [editing, setEditing] = useState(null); // { index, draft }
+  const [confirm, setConfirm] = useState(null);
+  const toast = useToast();
+
+  const persist = (next, msg) => save(sec.key, next, msg);
+  const move = (i, d) => { const j = i + d; if (j < 0 || j >= items.length) return; const n = clone(items); [n[i], n[j]] = [n[j], n[i]]; sfx.soft(); persist(n, 'Order saved'); };
+  const toggleVis = (i) => { const n = clone(items); n[i].visible = n[i].visible === false; n[i].visible ? sfx.toggleOn() : sfx.toggleOff(); persist(n, n[i].visible ? 'Now visible' : 'Hidden from the site'); };
+  const add = () => {
+    sfx.sheet();
+    const draft = { id: newId(sec.prefix), visible: true };
+    sec.fields.forEach((f) => { if (draft[f.key] === undefined) draft[f.key] = f.type === 'tags' || f.type === 'lines' || f.type === 'scenes' || f.type === 'pairs' ? [] : f.type === 'toggle' ? (f.def ?? false) : f.type === 'select' ? f.options[0][0] : ''; });
+    setEditing({ index: -1, draft });
+  };
+  const commit = async () => {
+    const n = clone(items);
+    if (editing.index === -1) n.push(editing.draft); else n[editing.index] = editing.draft;
+    if (await persist(n, editing.index === -1 ? 'Added' : 'Saved')) setEditing(null);
+  };
+  const remove = async (i) => { const n = items.filter((_, j) => j !== i); if (await persist(n, 'Deleted')) setConfirm(null); };
+
+  return (
+    <div className="adm-sec">
+      <header className="adm-head">
+        <div><h2>{sec.label}</h2><p>{sec.blurb}</p></div>
+        <button className="btn primary" onClick={add}><I.plus />Add</button>
+      </header>
+      <div className="rows">
+        <AnimatePresence initial={false}>
+          {items.map((x, i) => (
+            <motion.div key={x.id || i} className={`row ${x.visible === false ? 'off' : ''}`} layout transition={{ type: 'spring', bounce: 0, duration: 0.35 }}>
+              <span className="row-n num">{String(i + 1).padStart(2, '0')}</span>
+              {sec.thumb && <span className="row-th" style={sec.thumb(x) ? { backgroundImage: `url("${sec.thumb(x)}")` } : undefined} />}
+              <button className="row-main" onClick={() => { sfx.sheet(); setEditing({ index: i, draft: clone(x) }); }}>
+                <b>{sec.title(x) || 'Untitled'}</b><span>{sec.sub?.(x)}</span>
+              </button>
+              <div className="row-act">
+                <button className="icon-btn" aria-label={x.visible === false ? 'Show on site' : 'Hide from site'} title={x.visible === false ? 'Hidden' : 'Visible'} onClick={() => toggleVis(i)}>{x.visible === false ? <I.eyeOff /> : <I.eye />}</button>
+                <button className="icon-btn" aria-label="Move up" onClick={() => move(i, -1)} disabled={i === 0}><I.up /></button>
+                <button className="icon-btn" aria-label="Move down" onClick={() => move(i, 1)} disabled={i === items.length - 1}><I.down /></button>
+                <button className="icon-btn danger" aria-label="Delete" onClick={() => { sfx.soft(); setConfirm(i); }}><I.trash /></button>
+              </div>
+              <AnimatePresence>
+                {confirm === i && (
+                  <motion.div className="confirm" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.15 }}>
+                    <span>Delete “{sec.title(x)}”? This cannot be undone.</span>
+                    <button className="btn" onClick={() => setConfirm(null)}>Cancel</button>
+                    <button className="btn primary danger" onClick={() => remove(i)}>Delete</button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+        {!items.length && <div className="rows-empty">Nothing here yet. Add the first one.</div>}
+      </div>
+
+      <AnimatePresence>
+        {editing && (
+          <>
+            <motion.div className="adm-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setEditing(null)} />
+            <motion.aside className="adm-sheet" role="dialog" aria-label={`Edit ${sec.label}`} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', bounce: 0, duration: 0.42 }}>
+              <header><b>{editing.index === -1 ? `New ${sec.label.toLowerCase().replace(/s$/, '')}` : sec.title(editing.draft) || 'Edit'}</b><button className="icon-btn" aria-label="Close" onClick={() => setEditing(null)}><I.close /></button></header>
+              <div className="adm-form" data-scroll>
+                {sec.fields.map((f) => <Field key={f.key} f={f} value={f.flat ? editing.draft : editing.draft[f.key]} onChange={(v) => setEditing((e) => ({ ...e, draft: { ...e.draft, [f.key]: v } }))} content={content} toast={toast} />)}
+              </div>
+              <footer><button className="btn" onClick={() => setEditing(null)}>Cancel</button><button className="btn primary" onClick={commit}><I.check />Save</button></footer>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/* ───────── Single section ───────── */
+function SingleSection({ sec }) {
+  const { raw: content } = useContent();
+  const save = useSave();
+  const toast = useToast();
+  const [draft, setDraft] = useState(() => clone(content[sec.key]));
+  const base = useRef(JSON.stringify(content[sec.key]));
+  useEffect(() => { base.current = JSON.stringify(content[sec.key]); setDraft(clone(content[sec.key])); }, [sec.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const dirty = JSON.stringify(draft) !== base.current;
+  const commit = async () => { if (await save(sec.key, draft)) base.current = JSON.stringify(draft); setDraft((d) => ({ ...d })); };
+  return (
+    <div className="adm-sec">
+      <header className="adm-head"><div><h2>{sec.label}</h2><p>{sec.blurb}</p></div></header>
+      <div className="adm-card"><div className="adm-form inline">{sec.fields.map((f) => <Field key={f.key} f={f} value={f.flat ? draft : draft[f.key]} onChange={(v) => setDraft((d) => (f.flat ? { ...d, ...v } : { ...d, [f.key]: v }))} content={content} toast={toast} />)}</div></div>
+      <div className="savebar-wrap"><AnimatePresence>
+        {dirty && (
+          <motion.div className="savebar" initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} transition={{ type: 'spring', bounce: 0, duration: 0.4 }}>
+            <span>You have unsaved changes</span>
+            <button className="btn" onClick={() => { sfx.soft(); setDraft(JSON.parse(base.current)); }}>Discard</button>
+            <button className="btn primary" onClick={commit}><I.check />Save changes</button>
+          </motion.div>
+        )}
+      </AnimatePresence></div>
+    </div>
+  );
+}
+
+/* ───────── Backup ───────── */
+function Backup() {
+  const { raw: content, replaceLocal } = useContent();
+  const toast = useToast();
+  const file = useRef(null);
+  const download = () => {
+    const blob = new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `takes-content-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    sfx.chime(); toast('Backup downloaded');
+  };
+  const restore = async (f) => {
+    if (!f) return;
+    try { const data = JSON.parse(await f.text()); const n = await adminApi.saveAll(data); replaceLocal(n); sfx.chime(); toast('Content restored'); } catch (e) { sfx.error(); toast(e.message || 'That file is not a Takes backup.'); }
+  };
+  const pack = useRef(null);
+  const importPack = async (f) => {
+    if (!f) return;
+    try {
+      const vp = JSON.parse(await f.text());
+      let hit = 0;
+      const chapters = content.chapters.map((c) => { const v = vp[c.id]; if (!v) return c; hit++; return { ...c, voice: { url: v.url, duration: v.duration, cues: v.cues || [] } }; });
+      if (!hit) throw new Error('No chapter ids in that file match your chapters.');
+      const n = await adminApi.saveSection('chapters', chapters, content); replaceLocal(n); sfx.chime(); toast(`Voice-over linked to ${hit} chapters`);
+    } catch (e) { sfx.error(); toast(e.message || 'That is not a voice pack.'); }
+  };
+  const reset = async () => {
+    if (MODE === 'local') { replaceLocal(adminApi.resetLocal()); sfx.toggleOff(); toast('Back to the original content'); return; }
+    try { const n = await adminApi.saveAll(seed); replaceLocal(n); toast('Server content reset'); } catch (e) { toast(e.message); }
+  };
+  return (
+    <div className="adm-sec">
+      <header className="adm-head"><div><h2>Backup</h2><p>Download everything as one JSON file, restore it later, or move it between demo mode and Supabase. On a fresh Supabase project, Reset loads the starting content.</p></div></header>
+      <div className="backup-grid">
+        <div className="adm-card bk"><I.export /><b>Download a backup</b><p>Every section, as a single file.</p><button className="btn primary" onClick={download}>Download JSON</button></div>
+        <div className="adm-card bk"><I.upload /><b>Restore from a file</b><p>Replaces all content with the file.</p><button className="btn" onClick={() => file.current?.click()}>Choose file</button><input ref={file} type="file" accept="application/json" hidden onChange={(e) => restore(e.target.files?.[0])} /></div>
+        <div className="adm-card bk"><I.soundOn /><b>Import a voice pack</b><p>The voice-pack.json made by the Goonj voice tool. Links every chapter's audio and caption timing at once.</p><button className="btn" onClick={() => pack.current?.click()}>Choose voice-pack.json</button><input ref={pack} type="file" accept="application/json" hidden onChange={(e) => importPack(e.target.files?.[0])} /></div>
+        <div className="adm-card bk"><I.trash /><b>Reset to original</b><p>{MODE === 'local' ? 'Forget the edits saved in this browser.' : 'Overwrite Supabase with the starting content.'}</p><button className="btn ghost danger-t" onClick={reset}>Reset</button></div>
+      </div>
+    </div>
+  );
+}
+
+/* ───────── Shell ───────── */
+function SectionRoute() {
+  const { key } = useParams();
+  const sec = byKey[key];
+  if (!sec) return <Navigate to="/admin/profile" replace />;
+  return sec.kind === 'list' ? <ListSection key={key} sec={sec} /> : <SingleSection key={key} sec={sec} />;
+}
+
+function Shell({ onOut }) {
+  const nav = useNavigate();
+  const { status, raw } = useContent();
+  const [menu, setMenu] = useState(false);
+  const signOut = () => { adminApi.logout(); sfx.close(); onOut(); nav('/admin/login'); };
+  return (
+    <div className="adm">
+      <aside className={`adm-side ${menu ? 'open' : ''}`}>
+        <div className="adm-brand"><Mark size={26} /><div><b>{raw.settings?.appName || 'Takes'}</b><span>Admin</span></div></div>
+        <nav onClick={() => setMenu(false)}>
+          {GROUPS.map((g) => (
+            <div key={g} className="adm-group">
+              <div className="adm-gh">{g}</div>
+              {SECTIONS.filter((s) => s.group === g).map((s) => { const Ico = I[s.icon] || I.edits; return <NavLink key={s.key} to={`/admin/${s.key}`} onClick={() => sfx.soft()}><Ico />{s.label}</NavLink>; })}
+            </div>
+          ))}
+          <div className="adm-group"><div className="adm-gh">Data</div><NavLink to="/admin/backup" onClick={() => sfx.soft()}><I.copy />Backup</NavLink></div>
+        </nav>
+        <div className="adm-mode">
+          <span className={`mode-dot ${MODE === 'supabase' ? (status === 'live' ? 'ok' : 'warn') : 'demo'}`} />
+          <div><b>{MODE === 'supabase' ? (status === 'live' ? 'Supabase connected' : 'Supabase unreachable') : 'Demo mode'}</b><span>{MODE === 'supabase' ? 'Edits are live for everyone' : 'Edits save to this browser'}</span></div>
+        </div>
+      </aside>
+      <div className="adm-main">
+        <header className="adm-top">
+          <button className="icon-btn adm-burger" aria-label="Menu" onClick={() => setMenu((m) => !m)}><I.sidebar /></button>
+          <div className="adm-top-r">
+            <a className="btn ghost" href={import.meta.env.VITE_ROUTER === 'hash' ? '#/' : '/'} target="_blank" rel="noopener noreferrer"><I.eye />View site</a>
+            <button className="btn" onClick={signOut}><I.logout />Sign out</button>
+          </div>
+        </header>
+        <div className="adm-scroll" data-scroll>
+          <Routes>
+            <Route path="backup" element={<Backup />} />
+            <Route path=":key" element={<SectionRoute />} />
+            <Route path="*" element={<Navigate to="profile" replace />} />
+          </Routes>
+        </div>
+      </div>
+      {menu && <div className="adm-menu-scrim" onClick={() => setMenu(false)} />}
+    </div>
+  );
+}
+
+export default function Admin() {
+  const [authed, setAuthed] = useState(null);
+  useEffect(() => { adminApi.verify().then(setAuthed); }, []);
+  useEffect(() => { document.body.classList.add('admin-mode'); return () => document.body.classList.remove('admin-mode'); }, []);
+  const routes = useMemo(() => (
+    <Routes>
+      <Route path="login" element={authed ? <Navigate to="/admin/profile" replace /> : <Login onIn={() => setAuthed(true)} />} />
+      <Route path="*" element={authed ? <Shell onOut={() => setAuthed(false)} /> : <Navigate to="/admin/login" replace />} />
+    </Routes>
+  ), [authed]);
+  if (authed === null) return <div className="adm-boot" />;
+  return routes;
+}
