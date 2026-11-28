@@ -44,6 +44,20 @@ export const I = {
   copy: P(<><rect x="7" y="7" width="9.5" height="9.5" rx="2" /><path d="M13 7V5a1.5 1.5 0 0 0-1.5-1.5h-6A1.5 1.5 0 0 0 4 5v6A1.5 1.5 0 0 0 5.5 12.5H7" /></>),
 };
 
+/**
+ * The Takes wordmark. Pure type: the name set in the display serif, with a small
+ * tally light after it that glows like a camera's REC lamp while an edit plays.
+ */
+export function Wordmark({ name = 'Takes', by, live = false, size = 'md' }) {
+  return (
+    <span className={`wm wm-${size} ${live ? 'is-live' : ''}`} aria-label={by ? `${name} by ${by}` : name}>
+      <span className="wm-name" aria-hidden="true">{name}</span>
+      <span className="wm-rec" aria-hidden="true" />
+      {by && <span className="wm-by" aria-hidden="true">by {by}</span>}
+    </span>
+  );
+}
+
 /** The Takes mark: a clapperboard folded into a T. Original artwork. */
 export function Mark({ size = 22 }) {
   return (

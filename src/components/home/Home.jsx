@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import Window from '../ui/Window';
-import { I, Mark } from '../ui/Icons';
+import { I, Wordmark } from '../ui/Icons';
 import Artboard from '../editor/Artboard';
 import { Scene } from '../scenes/Scenes';
 import { StaticP } from '../../lib/clock';
@@ -14,10 +14,10 @@ import { sfx } from '../../lib/sound';
 import { rich } from '../../lib/tokens';
 
 
-function useIST() {
-  const get = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+function useHomeClock(tz = 'Asia/Kolkata') {
+  const get = () => { try { return new Date(new Date().toLocaleString('en-US', { timeZone: tz || 'Asia/Kolkata' })); } catch { return new Date(); } };
   const [d, setD] = useState(get);
-  useEffect(() => { const id = setInterval(() => setD(get()), 30_000); return () => clearInterval(id); }, []);
+  useEffect(() => { setD(get()); const id = setInterval(() => setD(get()), 30_000); return () => clearInterval(id); }, [tz]); // eslint-disable-line react-hooks/exhaustive-deps
   const h = d.getHours();
   const part = h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Up late';
   const time = d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }).toLowerCase();
@@ -74,7 +74,7 @@ export default function Home() {
   const pr = usePrefs();
   const [q, setQ] = useState('');
   const [view, setView] = useState('edits');
-  const { part, time } = useIST();
+  const { part, time } = useHomeClock(content.settings?.timezone);
   const p = content.profile;
   const cp = content.copy || {};
 
@@ -96,7 +96,7 @@ export default function Home() {
 
   const toolbar = (
     <>
-      <div className="tb-brand"><Mark size={22} /><b>{content.settings.appName || 'Takes'}</b><span className="hide-phone">by {p.shortName || p.name}</span></div>
+      <a className="tb-brand" href="/" onClick={(e) => { e.preventDefault(); setView('edits'); setQ(''); }} aria-label={`${content.settings.appName || 'Takes'} home`}><Wordmark name={content.settings.appName || 'Takes'} by={p.shortName || p.name} /></a>
       <label className="tb-search hide-phone"><I.search /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search edits" aria-label="Search edits" /></label>
       <div className="tb-right">
         <button className="icon-btn" aria-label={pr.sound ? 'Mute sounds' : 'Turn sounds on'} onClick={toggleSound}>{pr.sound ? <I.soundOn /> : <I.soundOff />}</button>
@@ -115,7 +115,7 @@ export default function Home() {
   ];
 
   return (
-    <Window className="home" toolbar={toolbar} onClose={() => sfx.error()} onMinimize={() => {}} onZoom={() => { const s = edits.find((e) => e.id === def); if (s) open(s); }} label="Takes, all edits">
+    <Window className="home" toolbar={toolbar} label={`${content.settings.appName || 'Takes'}, all edits`}>
       <div className="home-grid">
         <aside className="side" aria-label="Library">
           <div className="side-h">Library</div>
@@ -141,7 +141,7 @@ export default function Home() {
 
         <main className="home-main" data-scroll>
           <header className="home-head">
-            <p className="home-hello">{part} from {p.location?.split(',')[0] || 'Bengaluru'} · {time}</p>
+            <p className="home-hello">{part} from {p.location?.split(',')[0] || 'home'} · {time}</p>
             <h1>{rich(cp.homeHeadline)}</h1>
             <p className="home-sub">{cp.homeSub}</p>
             <label className="tb-search show-phone"><I.search /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search edits" aria-label="Search edits" /></label>

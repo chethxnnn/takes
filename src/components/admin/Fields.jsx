@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { I } from '../ui/Icons';
 import { adminApi } from '../../lib/content';
 import { availableRefs, visibleSequences } from '../../lib/sequence';
+import { projectScript } from '../../lib/narrate';
 import { sfx } from '../../lib/sound';
 
 const COLORS = ['#cc785c', '#c48a5c', '#4f9e8f', '#6f8551', '#5a86b8', '#a0687b', '#3d3d3a'];
@@ -36,10 +37,25 @@ export function Field({ f, value, onChange, content, toast }) {
       </fieldset>
     );
     case 'scenes': input = <SceneRefs value={value || []} onChange={onChange} content={content} />; break;
+    case 'narration': {
+      // flat: `value` is the whole project draft, so the auto script can be previewed live.
+      const auto = projectScript(value || {});
+      const own = (value || {})[f.key] || '';
+      input = (
+        <div className="narr">
+          <textarea id={id} rows={5} value={own} placeholder={auto} onChange={(e) => onChange(e.target.value)} />
+          <div className="img-btns">
+            {!own && <button type="button" className="btn" onClick={() => { sfx.soft(); onChange(auto); }}>Edit this script</button>}
+            {own && <button type="button" className="btn ghost" onClick={() => { sfx.soft(); onChange(''); }}>Use the auto script</button>}
+          </div>
+        </div>
+      );
+      break;
+    }
     default: input = <input {...common} type="text" />;
   }
   return (
-    <div className={`af ${['textarea', 'tags', 'lines', 'image', 'pairs', 'scenes'].includes(f.type) ? 'wide' : ''}`}>
+    <div className={`af ${['textarea', 'tags', 'lines', 'image', 'pairs', 'scenes', 'narration', 'voice'].includes(f.type) ? 'wide' : ''}`}>
       <label htmlFor={id}>{f.label}</label>
       {input}
       {f.hint && <p className="af-hint">{f.hint}</p>}

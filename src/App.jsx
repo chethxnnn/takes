@@ -5,10 +5,11 @@ import { ContentProvider, useContent, ss } from './lib/content';
 import { prefs } from './lib/prefs';
 import Loader from './components/ui/Loader';
 import Home from './components/home/Home';
-import Editor from './components/editor/Editor';
-import ReadMode from './components/read/ReadMode';
 
+const Editor = lazy(() => import('./components/editor/Editor'));
+const ReadMode = lazy(() => import('./components/read/ReadMode'));
 const Admin = lazy(() => import('./components/admin/Admin'));
+const Blank = () => <div className="desk" />;
 const Router = import.meta.env.VITE_ROUTER === 'hash' ? HashRouter : BrowserRouter;
 
 const ToastCtx = createContext(() => {});
@@ -67,8 +68,8 @@ export default function App() {
         <Router>
           <Routes>
             <Route path="/" element={<Public><Home /></Public>} />
-            <Route path="/edit/:id" element={<Public><Editor /></Public>} />
-            <Route path="/read" element={<ReadMode />} />
+            <Route path="/edit/:id" element={<Public><Suspense fallback={<Blank />}><Editor /></Suspense></Public>} />
+            <Route path="/read" element={<Suspense fallback={<Blank />}><ReadMode /></Suspense>} />
             <Route path="/admin/*" element={<Suspense fallback={<div className="adm-boot" />}><Admin /></Suspense>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

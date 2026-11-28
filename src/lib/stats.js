@@ -80,7 +80,14 @@ export function useLiveStats(cfg) {
     (async () => {
       let v = null;
       if (MODE === 'supabase') v = await fetch('/api/stats').then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      if (!v) v = await localFetch(cfg).catch(() => null);
+      // Fill whatever the server could not fetch (for example GitHub rate-limiting a shared server IP) from the browser.
+      const c = cfg || {};
+      const missGh = !v?.github && c.githubUser;
+      const missYt = !(v?.youtube || []).length && (c.youtubeHandles || []).length && import.meta.env.VITE_YOUTUBE_API_KEY;
+      if (!v || missGh || missYt) {
+        const l = await localFetch(c).catch(() => null);
+        if (l) v = v ? { ...v, github: v.github || l.github, youtube: (v.youtube || []).length ? v.youtube : l.youtube } : l;
+      }
       if (!dead && v) { setRaw(v); try { sessionStorage.setItem(CACHE, JSON.stringify({ t: Date.now(), v })); } catch { /* ignore */ } }
     })();
     return () => { dead = true; };

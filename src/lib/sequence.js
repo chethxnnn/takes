@@ -1,5 +1,6 @@
 /** Turns an edit definition (a list of scene references) into timed clips. */
 import { sortJobs, currentJob } from './tokens';
+import { projectScript } from './narrate';
 
 export const TONES = {
   clay: '#cc785c', kraft: '#d4a27f', teal: '#5db8a6', amber: '#e8a55a', olive: '#788c5d', fig: '#b07a8c', sky: '#6a9bcc', heather: '#9d9bc4', ink: '#3d3d3a',
@@ -26,14 +27,22 @@ const slug = (s = '') => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_
 const vis = (arr = []) => arr.filter((x) => x && x.visible !== false);
 
 export function sentences(text = '') {
-  return (text.match(/[^.!?।]+(?:[.!?।]+|$)["'”’)🙏\s]*/gu) || [text]).map((s) => s.trim()).filter(Boolean);
+  // A full stop only ends a sentence when no letter or digit follows it, so "apnodhun.in" and "9.01" stay whole.
+  return (text.match(/(?:[^.!?।]|[.!?।](?=[\p{L}\p{N}]))+(?:[.!?।]+|$)["'”’)🙏\s]*/gu) || [text]).map((s) => s.trim()).filter(Boolean);
 }
 
-function dur(type, data) {
+/** What a clip says out loud and in its captions. Only chapters and projects speak. */
+export function scriptOf(type, data) {
+  if (type === 'chapter') return data.text || '';
+  if (type === 'project') return projectScript(data);
+  return '';
+}
+
+function dur(type, data, script) {
   switch (type) {
     case 'title': return 9;
-    case 'chapter': return data.voice?.duration > 0 ? data.voice.duration + 0.8 : clamp(words(data.text) / 2.6, 12, 32);
-    case 'project': return 10;
+    case 'chapter': return data.voice?.duration > 0 ? data.voice.duration + 0.8 : clamp(words(script) / 2.6, 12, 32);
+    case 'project': return data.voice?.duration > 0 ? data.voice.duration + 0.8 : clamp(words(script) / 2.6, 10, 26);
     case 'job': return 11;
     case 'education': return 10;
     case 'toolkit': return 12;
@@ -122,10 +131,11 @@ export function buildScenes(c, seq) {
   let t = 0;
   return raw.map(([type, data], i) => {
     seen[type] = (seen[type] || 0) + 1;
-    const d = dur(type, data);
+    const script = scriptOf(type, data);
+    const d = dur(type, data, script);
     const meta = TYPE_META[type];
     const s = {
-      key: `${type}-${data?.id || i}-${i}`, i, type, data, dur: d, start: t, end: t + d,
+      key: `${type}-${data?.id || i}-${i}`, i, type, data, script, dur: d, start: t, end: t + d,
       label: label(type, data), file: file(type, data), group: meta.group, tone: meta.tone, color: TONES[meta.tone],
       n: seen[type], of: totals[type], allChapters: vis(c.chapters), copy: c.copy || {}, facts: c._facts || {},
     };
@@ -142,7 +152,7 @@ export function visibleSequences(c) { return vis(c.sequences); }
  * proportion to their length (better than equal slices).
  */
 export function captionIndex(scene, p) {
-  const lines = sentences(scene.data.text);
+  const lines = sentences(scene.script ?? scene.data.text);
   if (!lines.length) return 0;
   const local = p * scene.dur;
   const cues = scene.data.voice?.cues;

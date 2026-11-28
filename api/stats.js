@@ -97,9 +97,13 @@ export default async function handler(req, res) {
   if (stale) {
     const cfg = await config();
     const [yt, gh, ig] = await Promise.all([youtube(cfg.youtubeHandles), github(cfg.githubUser), instagram(cfg.instagramUsernames)]);
-    v = { youtube: yt, github: gh, instagram: ig, fetchedAt: new Date().toISOString(), source: 'server' };
-    await store(v);
+    const fresh = { youtube: yt, github: gh, instagram: ig, fetchedAt: new Date().toISOString(), source: 'server' };
+    const live = (x) => (x?.youtube || []).length + (x?.instagram || []).length + (x?.github ? 1 : 0);
+    // Never let a failed round (rate limit, expired token) replace good numbers.
+    if (live(fresh) >= live(v) || !v) { v = fresh; if (live(fresh)) await store(v); }
   }
-  res.setHeader('Cache-Control', `public, s-maxage=${TTL}, stale-while-revalidate=86400`);
+  const anyLive = (v?.youtube || []).length || (v?.instagram || []).length || v?.github;
+  // Only let the CDN hold on to an answer for long when it actually has live numbers.
+  res.setHeader('Cache-Control', force ? 'no-store' : anyLive ? `public, s-maxage=${TTL}, stale-while-revalidate=86400` : 'public, s-maxage=300');
   res.status(200).json(v);
 }

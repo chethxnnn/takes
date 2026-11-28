@@ -4,6 +4,7 @@ body.admin-mode { font-size: 14px; }
 .adm-login { position: fixed; inset: 0; display: grid; place-items: center; padding: 20px; background: radial-gradient(ellipse 90% 70% at 50% 0%, #fff, var(--canvas) 60%); overflow: auto; }
 .login-card { width: min(400px, 100%); background: var(--paper); border-radius: 18px; padding: 36px 32px 26px; box-shadow: var(--shadow-window); display: flex; flex-direction: column; gap: 14px; }
 .login-card h1 { font-family: var(--serif); font-weight: 400; font-size: 34px; letter-spacing: -.02em; margin-top: 10px; }
+.login-card .wm + h1 { font-size: 20px; color: var(--muted); margin-top: 2px; font-style: italic; }
 .login-sub { color: var(--muted); font-size: 14px; line-height: 1.5; margin-top: -6px; margin-bottom: 4px; }
 .login-card .af span { font-size: 13px; font-weight: 500; color: var(--body); }
 .login-go { height: 40px; font-size: 14px; margin-top: 4px; }
@@ -16,8 +17,7 @@ body.admin-mode { font-size: 14px; }
 .adm { position: fixed; inset: 0; display: grid; grid-template-columns: 248px minmax(0, 1fr); background: var(--canvas); }
 .adm-side { background: var(--side); border-right: 1px solid var(--line-soft); display: flex; flex-direction: column; min-height: 0; }
 .adm-brand { display: flex; align-items: center; gap: 10px; padding: 18px 18px 10px; }
-.adm-brand b { display: block; font-size: 15px; font-weight: 600; }
-.adm-brand span { display: block; font-size: 12px; color: var(--faint); margin-top: -2px; }
+.adm-brand .adm-tag { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding-left: 10px; border-left: 1px solid var(--line); }
 .adm-side nav { flex: 1; overflow: auto; padding: 6px 10px 12px; }
 .adm-group { margin-top: 12px; }
 .adm-gh { font-size: 12px; font-weight: 600; color: var(--faint); padding: 0 10px 6px; }

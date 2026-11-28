@@ -9,6 +9,8 @@ import { I } from '../ui/Icons';
 import { useToast } from '../../App';
 
 const pad = (n) => String(n).padStart(2, '0');
+const hostOf = (u = '') => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+const slugName = (s = '') => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24);
 const Ext = ({ href, children, primary }) => (href ? <a className={`sb ${primary ? 'pri' : ''}`} href={href} target="_blank" rel="noopener noreferrer" onClick={() => sfx.tap()}>{children}</a> : null);
 
 /* Fire a sound once when progress crosses a point while playing. */
@@ -37,12 +39,23 @@ function Title({ s, f }) {
   );
 }
 
+/* Burned-in captions that follow the voice-over (or the reading pace without one). */
+function Captions({ s }) {
+  const lines = sentences(s.script ?? s.data.text);
+  const k = useP((p) => captionIndex(s, p));
+  if (!lines.length) return null;
+  return (
+    <div className="caps" aria-live="polite">
+      <p className="cap" key={k}><span>{lines[k]}</span></p>
+      <div className="cap-dots">{lines.map((_, i) => <i key={i} className={i <= k ? 'on' : ''} />)}</div>
+    </div>
+  );
+}
+
 /* ───────── Chapter, with live captions ───────── */
 function Chapter({ s, captions }) {
   const d = s.data;
   const Art = CHAPTER_ART[d.art] || CHAPTER_ART.diary;
-  const lines = sentences(d.text);
-  const k = useP((p) => captionIndex(s, p));
   const idx = s.allChapters.findIndex((c) => c.id === d.id);
   return (
     <div className={`sc sc-chap ${idx % 2 ? 'alt' : ''}`}>
@@ -52,21 +65,17 @@ function Chapter({ s, captions }) {
         <h2 className="ch-title">{d.title}</h2>
       </div>
       <div className="ch-art"><Art label={d.artLabel || undefined} image={d.image} text={d.text} /></div>
-      {captions && (
-        <div className="caps" aria-live="polite">
-          <p className="cap" key={k}><span>{lines[k]}</span></p>
-          <div className="cap-dots">{lines.map((_, i) => <i key={i} className={i <= k ? 'on' : ''} />)}</div>
-        </div>
-      )}
+      {captions && <Captions s={s} />}
     </div>
   );
 }
 
-/* ───────── Project ───────── */
-function Project({ s }) {
+/* ───────── Project, narrated ───────── */
+function Project({ s, captions, thumb }) {
   const d = s.data;
+  const caps = captions && !thumb && !!s.script;
   return (
-    <div className="sc sc-proj">
+    <div className={`sc sc-proj ${caps ? 'has-caps' : ''}`}>
       <div className="pj-device">
         <div className="pj-screen">
           {d.image ? <div className="pj-shot" style={{ backgroundImage: `url("${d.image}")` }} role="img" aria-label={`${d.title} screenshot`} />
@@ -81,8 +90,9 @@ function Project({ s }) {
         <p className="pj-sub">{d.subtitle} <span className="pj-tag">{d.status}</span></p>
         <p className="pj-sum">{d.summary}</p>
         <div className="pills">{(d.stack || []).slice(0, 5).map((x) => <span key={x}>{x}</span>)}</div>
-        <div className="sbs"><Ext href={d.liveUrl} primary>Visit {d.liveUrl ? new URL(d.liveUrl).hostname.replace('www.', '') : ''}</Ext><Ext href={d.codeUrl}>Source</Ext></div>
+        <div className="sbs"><Ext href={d.liveUrl} primary>{hostOf(d.liveUrl) ? `Visit ${hostOf(d.liveUrl)}` : 'Visit'}</Ext><Ext href={d.codeUrl}>Source</Ext></div>
       </div>
+      {caps && <Captions s={s} />}
     </div>
   );
 }
@@ -341,7 +351,9 @@ function Contact({ s, thumb }) {
   const [fmtSel, setFmt] = useState(0);
   const [who, setWho] = useState('');
   const [pct, setPct] = useState(0);
-  const name = (who.trim() || 'you').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24) || 'you';
+  const name = slugName(who.trim()) || 'you';
+  const first = s.facts?.firstName || (d.name || '').split(' ')[0] || 'there';
+  const me = slugName(first) || 'me';
   const go = () => {
     if (pct > 0 && pct < 100) return;
     sfx.tap();
@@ -351,7 +363,7 @@ function Contact({ s, thumb }) {
       if (Math.random() > 0.6) sfx.tick();
       if (v >= 100) {
         clearInterval(id); sfx.chime();
-        setTimeout(() => { location.href = `mailto:${d.email}?subject=${encodeURIComponent(`${FORMATS[fmtSel]}: chethan-x-${name}.mp4`)}&body=${encodeURIComponent(`Hi Chethan,\n\nI watched the edit. I would like to talk about: ${FORMATS[fmtSel].toLowerCase()}.\n\n${who.trim() || ''}`)}`; setTimeout(() => setPct(0), 1500); }, 450);
+        setTimeout(() => { location.href = `mailto:${d.email}?subject=${encodeURIComponent(`${FORMATS[fmtSel]}: ${me}-x-${name}.mp4`)}&body=${encodeURIComponent(`Hi ${first},\n\nI watched the edit. I would like to talk about: ${FORMATS[fmtSel].toLowerCase()}.\n\n${who.trim() || ''}`)}`; setTimeout(() => setPct(0), 1500); }, 450);
       }
     }, 60);
   };
@@ -369,7 +381,7 @@ function Contact({ s, thumb }) {
           <div className="sd-seg">{FORMATS.map((f, i) => <button key={f} aria-pressed={fmtSel === i} tabIndex={thumb ? -1 : 0} onClick={() => { sfx.soft(); setFmt(i); }}>{f}</button>)}</div>
         </div>
         <div className="sd-row"><label htmlFor={thumb ? undefined : 'ex-who'}>File name</label>
-          <div className="sd-field">chethan-x-<input id={thumb ? undefined : 'ex-who'} tabIndex={thumb ? -1 : 0} value={who} onChange={(e) => setWho(e.target.value)} placeholder="your-name" maxLength={30} spellCheck={false} />.mp4</div>
+          <div className="sd-field">{me}-x-<input id={thumb ? undefined : 'ex-who'} tabIndex={thumb ? -1 : 0} value={who} onChange={(e) => setWho(e.target.value)} placeholder="your-name" maxLength={30} spellCheck={false} />.mp4</div>
         </div>
         <div className="sd-row"><label>Destination</label>
           <div className="sd-field"><span className="sd-email">{d.email}</span><button className="sd-copy" tabIndex={thumb ? -1 : 0} onClick={copy}>Copy</button></div>

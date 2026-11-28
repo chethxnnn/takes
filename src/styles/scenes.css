@@ -92,6 +92,15 @@
 .port .pj-title { font-size: 104px; margin-top: 22px; }
 .port .pj-sum { font-size: 32px; margin: 24px 0; }
 .port .pj-text .sbs { margin-top: 26px; }
+/* narrated project: the captions take the bottom band, the summary steps aside for them */
+.sc-proj.has-caps .pj-device { top: 110px; }
+.sc-proj.has-caps .pj-text { bottom: 230px; }
+.sc-proj.has-caps .pj-sum { display: none; }
+.port .sc-proj.has-caps .pj-device { top: 90px; }
+.port .sc-proj.has-caps .pj-text { top: 660px; bottom: 260px; }
+.port .sc-proj.has-caps .pills { display: none; }
+.tall .sc-proj.has-caps .pj-text { top: 800px; bottom: 380px; }
+.tall .sc-proj.has-caps .pills { display: flex; }
 .tall .pj-device { top: 200px; }
 .tall .pj-text { top: 880px; }
 .tall .pj-title { font-size: 120px; }

@@ -51,9 +51,16 @@
       "artLabel": "Engineer",
       "image": "",
       "voice": {
-        "url": "",
-        "duration": 0,
-        "cues": []
+        "url": "/voice/ch-declaration.mp3",
+        "duration": 23.95,
+        "cues": [
+          0.0,
+          2.53,
+          8.41,
+          11.34,
+          17.5,
+          20.85
+        ]
       }
     },
     {
@@ -70,9 +77,17 @@
       "artLabel": "",
       "image": "",
       "voice": {
-        "url": "",
-        "duration": 0,
-        "cues": []
+        "url": "/voice/ch-cracked.mp3",
+        "duration": 33.34,
+        "cues": [
+          0.0,
+          4.46,
+          11.96,
+          14.94,
+          17.2,
+          24.93,
+          30.96
+        ]
       }
     },
     {
@@ -89,9 +104,15 @@
       "artLabel": "",
       "image": "",
       "voice": {
-        "url": "",
-        "duration": 0,
-        "cues": []
+        "url": "/voice/ch-kinemaster.mp3",
+        "duration": 30.6,
+        "cues": [
+          0.0,
+          4.13,
+          9.48,
+          18.66,
+          24.62
+        ]
       }
     },
     {
@@ -108,9 +129,12 @@
       "artLabel": "",
       "image": "",
       "voice": {
-        "url": "",
-        "duration": 0,
-        "cues": []
+        "url": "/voice/ch-captain.mp3",
+        "duration": 12.51,
+        "cues": [
+          0.0,
+          8.3
+        ]
       }
     },
     {
@@ -127,9 +151,17 @@
       "artLabel": "",
       "image": "",
       "voice": {
-        "url": "",
-        "duration": 0,
-        "cues": []
+        "url": "/voice/ch-camera-off.mp3",
+        "duration": 29.04,
+        "cues": [
+          0.0,
+          4.93,
+          7.11,
+          10.29,
+          15.24,
+          19.75,
+          23.61
+        ]
       }
     },
     {
@@ -146,9 +178,17 @@
       "artLabel": "",
       "image": "",
       "voice": {
-        "url": "",
-        "duration": 0,
-        "cues": []
+        "url": "/voice/ch-samandar.mp3",
+        "duration": 27.71,
+        "cues": [
+          0.0,
+          2.58,
+          5.74,
+          7.79,
+          16.5,
+          23.68,
+          25.66
+        ]
       }
     },
     {
@@ -165,9 +205,16 @@
       "artLabel": "",
       "image": "",
       "voice": {
-        "url": "",
-        "duration": 0,
-        "cues": []
+        "url": "/voice/ch-36h.mp3",
+        "duration": 26.78,
+        "cues": [
+          0.0,
+          2.46,
+          8.44,
+          14.69,
+          21.57,
+          24.2
+        ]
       }
     },
     {
@@ -184,9 +231,12 @@
       "artLabel": "KPMG India",
       "image": "",
       "voice": {
-        "url": "",
-        "duration": 0,
-        "cues": []
+        "url": "/voice/ch-boss.mp3",
+        "duration": 13.21,
+        "cues": [
+          0.0,
+          4.11
+        ]
       }
     }
   ],
@@ -214,7 +264,13 @@
       ],
       "image": "https://i.postimg.cc/vTNkVWHk/Screenshot-2026-08-16-121638.png",
       "liveUrl": "https://apnodhun.in",
-      "codeUrl": "https://github.com/chethxnnn/Apno-Dhun"
+      "codeUrl": "https://github.com/chethxnnn/Apno-Dhun",
+      "narration": "Apno Dhun is nostalgia, in a browser tab. Folk, wedding and devotional music from Rajasthan, streaming with zero login and zero distraction. Open it, pick a dhun, let it play. Under the hood runs a headless YouTube audio engine I built myself, with queueing, lock screen controls and live listener counts. Shake your phone and it shuffles. It is live at apnodhun.in, so go on, press play.",
+      "voice": {
+        "url": "",
+        "duration": 0,
+        "cues": []
+      }
     },
     {
       "id": "pj-billdost",
@@ -236,7 +292,13 @@
       ],
       "image": "https://i.postimg.cc/vZB4vfHP/Screenshot-2026-06-22-131246.png",
       "liveUrl": "http://billdost.in",
-      "codeUrl": "https://github.com/chethxnnn/BillDost-Landing-Page"
+      "codeUrl": "https://github.com/chethxnnn/BillDost-Landing-Page",
+      "narration": "BillDost is for every small business owner who is tired of fighting their own accounts. Billing and invoicing, without an accountant on speed dial. React up front, Node, Express and MongoDB behind it. It is still in progress. Abhi kaam chal raha hai, but every invoice it makes already has to add up.",
+      "voice": {
+        "url": "",
+        "duration": 0,
+        "cues": []
+      }
     },
     {
       "id": "pj-mateup",
@@ -258,7 +320,13 @@
       ],
       "image": "https://i.postimg.cc/Cx1R4kLQ/Screenshot-2026-06-22-131435.png",
       "liveUrl": "https://mateup-jurj.onrender.com",
-      "codeUrl": "https://github.com/chethxnnn/MateUp"
+      "codeUrl": "https://github.com/chethxnnn/MateUp",
+      "narration": "Every college student knows this problem. The wrong roommate can ruin a whole semester. So I built MateUp, a platform that matches students with roommates they will actually get along with, using an algorithm instead of luck. Node, Express and MySQL, with secure sessions and server side rendering. It shipped, and fewer people had to fight over the AC remote.",
+      "voice": {
+        "url": "",
+        "duration": 0,
+        "cues": []
+      }
     },
     {
       "id": "pj-frustochat",
@@ -279,7 +347,13 @@
       ],
       "image": "https://i.postimg.cc/vTBJKYg9/Screenshot-2026-06-22-132354.png",
       "liveUrl": "https://frusto-chat.vercel.app/",
-      "codeUrl": "https://github.com/chethxnnn/FrustoChat"
+      "codeUrl": "https://github.com/chethxnnn/FrustoChat",
+      "narration": "FrustoChat is a real time chat app, and yes, the name says it all. Messages land almost instantly, the interface stays quiet, and nothing gets in the way of the conversation. Next.js and Socket.io do the heavy lifting. Shipped, and live on Vercel.",
+      "voice": {
+        "url": "",
+        "duration": 0,
+        "cues": []
+      }
     },
     {
       "id": "pj-profileforge",
@@ -299,7 +373,13 @@
       ],
       "image": "https://i.postimg.cc/RZrY7QTk/Screenshot-2026-06-22-132514.png",
       "liveUrl": "https://profile-forge.vercel.app",
-      "codeUrl": "https://github.com/chethxnnn/ProfileForge"
+      "codeUrl": "https://github.com/chethxnnn/ProfileForge",
+      "narration": "ProfileForge is a portfolio generator. Slightly ironic, considering you are watching mine. Pick a template, fill in your story, and you have a professional online presence in minutes. Built with React and Tailwind, and shipped on Vercel.",
+      "voice": {
+        "url": "",
+        "duration": 0,
+        "cues": []
+      }
     },
     {
       "id": "pj-ecoscore",
@@ -320,7 +400,13 @@
       ],
       "image": "",
       "liveUrl": "",
-      "codeUrl": "https://github.com/chethxnnn/EcoScore"
+      "codeUrl": "https://github.com/chethxnnn/EcoScore",
+      "narration": "EcoScore asks a slightly uncomfortable question. How sustainable is your lifestyle, really? I cleaned the data, trained a Random Forest model and wrapped it in a Flask backend, with a chatbot that tells you exactly what to change. Machine learning, with a conscience.",
+      "voice": {
+        "url": "",
+        "duration": 0,
+        "cues": []
+      }
     },
     {
       "id": "pj-assistant",
@@ -340,7 +426,13 @@
       ],
       "image": "",
       "liveUrl": "",
-      "codeUrl": "https://github.com/chethxnnn/Vitual-Assisstant"
+      "codeUrl": "https://github.com/chethxnnn/Vitual-Assisstant",
+      "narration": "Before every app came with an AI assistant, I built my own. It listens to plain English commands, fetches information and automates the boring desktop tasks. Python, speech recognition and a lot of patience. Not quite Jarvis, but it did answer back.",
+      "voice": {
+        "url": "",
+        "duration": 0,
+        "cues": []
+      }
     },
     {
       "id": "pj-timetable",
@@ -359,7 +451,13 @@
       ],
       "image": "",
       "liveUrl": "",
-      "codeUrl": "https://github.com/chethxnnn/Timetable-Generator"
+      "codeUrl": "https://github.com/chethxnnn/Timetable-Generator",
+      "narration": "Every college has one impossible puzzle. The timetable. Rooms, teachers, courses, and a hundred constraints that all want the same Monday morning. I wrote a Java system that solves it automatically. Pure algorithms, zero chaos.",
+      "voice": {
+        "url": "",
+        "duration": 0,
+        "cues": []
+      }
     }
   ],
   "experience": [
@@ -922,6 +1020,7 @@
     "scriptBased": "Based on a true story, still being filmed",
     "scriptEnd": "THE END",
     "scriptEnd2": "or, more accurately, to be continued.",
-    "sequelLabel": "Write the next scene"
+    "sequelLabel": "Write the next scene",
+    "scoreTrack": "kinemaster_mix_FINAL_final_2.mp3"
   }
 }

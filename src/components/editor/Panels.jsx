@@ -65,7 +65,7 @@ export function Bin({ scenes, idx, onPick, content, seqId }) {
 const SWATCHES = [['Clay', '#cc785c'], ['Kraft', '#c48a5c'], ['Teal', '#4f9e8f'], ['Olive', '#6f8551'], ['Sky', '#5a86b8'], ['Fig', '#a0687b'], ['Ink', '#3d3d3a']];
 
 function Transcript({ scene }) {
-  const lines = sentences(scene.data.text);
+  const lines = sentences(scene.script ?? scene.data.text);
   const k = useP((p) => captionIndex(scene, p));
   return <p className="ins-text">{lines.map((l, i) => <span key={i} className={`tr ${i === k ? 'on' : ''}`}>{l} </span>)}</p>;
 }
@@ -84,10 +84,10 @@ export function Inspector({ scene, stats }) {
       body = <><div className="ins-k">Transcript{d.voice?.url ? ' · voice-over' : ''}</div><Transcript scene={scene} /></>;
       break;
     case 'project':
-      body = <>{d.description.split('\n').filter(Boolean).map((x, i) => <p key={i} className="ins-text">{x}</p>)}<div className="ins-k">Built with</div><div className="chips">{d.stack.map((x) => <span key={x}>{x}</span>)}</div><div className="ins-links"><L href={d.liveUrl} pri>Live site</L><L href={d.codeUrl}>Source</L></div></>;
+      body = <><div className="ins-k">Narration{d.voice?.url ? ' · voice-over' : ''}</div><Transcript scene={scene} />{String(d.description || '').split('\n').filter(Boolean).map((x, i) => <p key={i} className="ins-text">{x}</p>)}<div className="ins-k">Built with</div><div className="chips">{(d.stack || []).map((x) => <span key={x}>{x}</span>)}</div><div className="ins-links"><L href={d.liveUrl} pri>Live site</L><L href={d.codeUrl}>Source</L></div></>;
       break;
     case 'job':
-      body = <><p className="ins-text">{d.summary}</p><ul className="ins-list">{d.points.map((x, i) => <li key={i}>{x}</li>)}</ul><div className="ins-k">Kit</div><div className="chips">{d.stack.map((x) => <span key={x}>{x}</span>)}</div></>;
+      body = <><p className="ins-text">{d.summary}</p><ul className="ins-list">{(d.points || []).map((x, i) => <li key={i}>{x}</li>)}</ul><div className="ins-k">Kit</div><div className="chips">{(d.stack || []).map((x) => <span key={x}>{x}</span>)}</div></>;
       break;
     case 'education':
       body = <ul className="ins-list">{d.map((e) => <li key={e.id}><b>{e.degree}</b>, {e.school}. {e.score} {e.scoreLabel}. {e.notes}</li>)}</ul>;
@@ -103,7 +103,7 @@ export function Inspector({ scene, stats }) {
       body = <><p className="ins-text">{d.description}</p><dl className="kv"><div><dt>Handle</dt><dd>{d.handle}</dd></div><div><dt>Signal</dt><dd>{d.statValue} {d.statLabel}</dd></div></dl><div className="ins-links"><L href={d.url} pri>Open profile</L></div></>;
       break;
     case 'passion':
-      body = <><p className="ins-text">{d.description}</p><div className="ins-k">Lens</div><div className="chips">{d.tools.map((x) => <span key={x}>{x}</span>)}</div></>;
+      body = <><p className="ins-text">{d.description}</p><div className="ins-k">Lens</div><div className="chips">{(d.tools || []).map((x) => <span key={x}>{x}</span>)}</div></>;
       break;
     case 'video':
       body = <><p className="ins-text">{d.caption}</p><div className="ins-links"><L href={d.url}>Open original</L></div></>;

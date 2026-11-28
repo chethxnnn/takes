@@ -93,11 +93,13 @@ const Timeline = forwardRef(function Timeline({ scenes, T, idx, onUserScrub, onS
     if (e.ctrlKey || e.metaKey) { e.preventDefault(); setPps((v) => Math.max(4, Math.min(80, v * (e.deltaY > 0 ? 0.9 : 1.1)))); return; }
     if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); el.scrollLeft += e.deltaY; }
   };
+  const wheelRef = useRef(onWheel); wheelRef.current = onWheel;
   useEffect(() => {
     const el = scroller.current;
-    el.addEventListener('wheel', onWheel, { passive: false });
-    return () => el.removeEventListener('wheel', onWheel);
-  });
+    const h = (e) => wheelRef.current(e);
+    el.addEventListener('wheel', h, { passive: false });
+    return () => el.removeEventListener('wheel', h);
+  }, []);
 
   // Mouse drag to scrub (touch uses native momentum scrolling).
   const pd = (e) => {
@@ -188,7 +190,7 @@ const Timeline = forwardRef(function Timeline({ scenes, T, idx, onUserScrub, onS
           </div>
           {!compact && (
             <div className="lane lane-a2">
-              <div className="clip c-mus" style={{ left: X(0), width: W(0, T) }}><span className="mus-l">kinemaster_mix_FINAL_final_2.mp3</span><Wave seed={2} dur={T / 3} /></div>
+              <div className="clip c-mus" style={{ left: X(0), width: W(0, T) }}><span className="mus-l">{scenes[0]?.copy?.scoreTrack || 'score_FINAL_final_2.mp3'}</span><Wave seed={2} dur={T / 3} /></div>
             </div>
           )}
         </div>

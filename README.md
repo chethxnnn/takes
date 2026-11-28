@@ -63,17 +63,22 @@ Tokens you can type anywhere: `{role} {company} {age} {years} {yearsWords} {name
 
 Your age is never typed anywhere: it comes from Profile > Date of birth and goes up on your birthday at midnight in Settings > Home time zone (India by default), for every visitor.
 
-## Voice-over with Goonj (free, Apache 2.0)
-Goonj-1-82M is a Kokoro finetune for Indian English, Hindi and Hinglish. It speaks each chapter one sentence at a time, so captions switch exactly when the voice does.
+## Voice-over (free, Apache 2.0)
+Kokoro-82M speaks every chapter and every project one sentence at a time, so captions switch exactly when the voice does. Default voice is `am_michael` (clear English, male); Hindi sentences use `hm_omega`. `--engine goonj` switches back to the Indian English Goonj voices.
+
+Every project has a narration script. Type your own in `/admin > Projects > Narration`, or leave it empty and Takes writes one from the project's fields in the same voice as your chapters, so future projects are narrated the moment you save them.
 
 1. `/admin > Backup > Download JSON`.
-2. Open `tools/goonj_voiceover.ipynb` in Google Colab (free T4 GPU), upload `tools/voiceover.py` and the JSON, pick a voice (`en_kabir`, `en_arjun`, `hi_ravi`, ...), run all, download `voice.zip`.
+2. Open `tools/goonj_voiceover.ipynb` in Google Colab (free T4 GPU), upload the JSON, pick a voice (`am_michael`, `am_fenrir`, `bm_george`, ...), run all, download `voice.zip`.
 3. Unzip into `public/voice/`, commit, push. Vercel redeploys.
 4. `/admin > Backup > Import a voice pack`, choose `public/voice/voice-pack.json`.
 
 Or upload a single MP3 on any chapter in `/admin > Chapters > Voice-over`. Visitors can switch voice-over off in the editor's Details panel. Regenerate after editing chapter text: `--only ch-id1,ch-id2` redoes just those.
 
-Local instead of Colab: `pip install "kokoro>=0.9.4" "misaki[en]" huggingface_hub soundfile` plus `espeak-ng` and `ffmpeg`, then `npm run voice -- --content takes-content.json --voice en_kabir`.
+Local instead of Colab: `pip install "kokoro>=0.9.4" "misaki[en]" huggingface_hub soundfile` plus `espeak-ng` and `ffmpeg`, then `npm run voice -- --content takes-content.json --voice am_michael`.
+
+## SEO and AI search
+Every build reads the live content and writes the title, description, social cards, JSON-LD (Person, ProfilePage, projects) and a readable copy of the whole portfolio into `index.html`, plus `robots.txt`, `sitemap.xml` and `llms.txt`. Set `SITE_URL` in Vercel if you use a custom domain. Content edits reach search engines on the next deploy: add a Vercel deploy hook (see DEPLOY.md, section 12).
 
 ## Layout
 ```
