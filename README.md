@@ -63,6 +63,18 @@ Tokens you can type anywhere: `{role} {company} {age} {years} {yearsWords} {name
 
 Your age is never typed anywhere: it comes from Profile > Date of birth and goes up on your birthday at midnight in Settings > Home time zone (India by default), for every visitor.
 
+## The cinema (`/cinema`)
+A separate, end-to-end movie night built from your content:
+box office (poster, showtimes, seat map, a downloadable ticket) → phones notice → a parody certificate → academy-leader countdown → **an animated short film of the whole story** → **interval**, where the visitor picks which scenes play in part two → present day → rolling credits (with the visitor's name) → post-credits scene.
+
+- Every chapter gets an animated set chosen by its illustration (`diary`, `wifi`, `km`, `badge`, `cams`, `sea`, `hack`, `boss`), so new chapters join the film by themselves. Featured projects become the "Things I built" choice.
+- Voice-overs and captions are the same ones the edits use. The score is synthesised live in the browser.
+- **Watch together**: "Watch with friends" makes a party link. Friends pick seats next to each other, the host's playback is mirrored for everyone, reactions float on every screen, and guests vote at the interval. It uses Supabase Realtime (free tier, no tables). In demo mode it works across tabs of one browser.
+- Edit every line in `/admin > Cinema`.
+
+## Read it as… (`/read/...`)
+The same story in seven formats: screenplay, newspaper, comic, interview, letter (addressed to the visitor by name if they booked a ticket), radio (plays the voice-overs back to back, screen off, lock-screen controls) and a printable résumé. Quotes are always your own sentences from the chapters.
+
 ## Voice-over (free, Apache 2.0)
 Kokoro-82M speaks every chapter and every project one sentence at a time, so captions switch exactly when the voice does. Default voice is `am_michael` (clear English, male); Hindi sentences use `hm_omega`. `--engine goonj` switches back to the Indian English Goonj voices.
 

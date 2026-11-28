@@ -1022,5 +1022,30 @@
     "scriptEnd2": "or, more accurately, to be continued.",
     "sequelLabel": "Write the next scene",
     "scoreTrack": "kinemaster_mix_FINAL_final_2.mp3"
+  },
+  "cinema": {
+    "theatre": "Takes Talkies",
+    "screen": "Audi 1",
+    "rating": "U/A 13+",
+    "genres": "Biography · Comedy · Drama",
+    "languages": "English, Hindi, Hinglish",
+    "warnings": [
+      "Strong opinions on tabs versus spaces",
+      "Scenes of extreme debugging",
+      "Hinglish, throughout",
+      "One copyright strike, dramatised"
+    ],
+    "silence": "Phones on silent, please. Unless a recruiter is calling. Then pick up.",
+    "intervalAfter": "ch-camera-off",
+    "intervalTitle": "Interval",
+    "intervalLine": "Chai, samosa, and one decision. What should play after the break?",
+    "stingerLine": "Some stories are still in post-production.",
+    "returnLine": "{firstName} will return.",
+    "thanks": [
+      "Everyone who shared the samandar",
+      "Every teammate awake at 3 am",
+      "You, for buying a ticket"
+    ],
+    "disclaimer": "No apps were harmed in the making of this film. Probably."
   }
 }

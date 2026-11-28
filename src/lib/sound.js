@@ -92,6 +92,8 @@ export const sfx = {
   clap() { noise({ f: 1500, q: 0.8, a: 0.0005, d: 0.06, peak: 0.5, type: 'highpass' }); tone(140, { a: 0.001, d: 0.12, peak: 0.25, slide: 0.5 }); },
   key() { noise({ f: 3400 + Math.random() * 800, q: 3, d: 0.014, peak: 0.11 }); tone(220, { d: 0.02, peak: 0.03 }); },
   stamp() { tone(110, { a: 0.001, d: 0.14, peak: 0.3, slide: 0.6 }); noise({ f: 900, q: 0.8, d: 0.05, peak: 0.25, type: 'lowpass' }); },
+  /** The 1 kHz leader beep on the 2. */
+  beep() { tone(1000, { type: 'sine', a: 0.002, d: 0.09, peak: 0.12 }); },
   chime() { tone(1046.5, { a: 0.004, d: 0.6, peak: 0.08 }); tone(1568, { a: 0.004, d: 0.8, peak: 0.06, at: 0.09 }); tone(2093, { a: 0.004, d: 0.9, peak: 0.03, at: 0.18 }); },
   error() { tone(240, { type: 'triangle', d: 0.12, peak: 0.08 }); tone(200, { type: 'triangle', d: 0.16, peak: 0.08, at: 0.11 }); },
   sheet() { noise({ f: 900, q: 0.6, a: 0.02, d: 0.16, peak: 0.07, type: 'lowpass', sweep: 2600 }); },

@@ -155,6 +155,26 @@ export const SECTIONS = [
     ],
   },
   {
+    key: 'cinema', group: 'The film', label: 'Cinema', kind: 'single', icon: 'film',
+    blurb: 'The /cinema experience: box office, certificate, interval and credits. The film itself is built from your chapters and featured projects, so it updates by itself. ' + TOKEN_HELP,
+    fields: [
+      { key: 'theatre', label: 'Theatre name', type: 'text', hint: 'Shown on the box office, the poster and the ticket.' },
+      { key: 'screen', label: 'Screen', type: 'text', hint: 'For example "Audi 1".' },
+      { key: 'rating', label: 'Certificate', type: 'text', hint: 'For example "U/A 13+". The board on the certificate is fictional.' },
+      { key: 'genres', label: 'Genres', type: 'text' },
+      { key: 'languages', label: 'Languages', type: 'text' },
+      { key: 'warnings', label: 'Certificate notes', type: 'tags', hint: 'The funny "contains" lines on the certificate. Up to four show.' },
+      { key: 'silence', label: 'Phones notice', type: 'text', hint: 'The first card in the hall.' },
+      { key: 'intervalAfter', label: 'Interval after chapter', type: 'chapterSelect', hint: 'Every chapter after this one becomes a choice at the interval, with Things I built and Meri media.' },
+      { key: 'intervalTitle', label: 'Interval title', type: 'text' },
+      { key: 'intervalLine', label: 'Interval line', type: 'text' },
+      { key: 'thanks', label: 'Special thanks', type: 'tags', hint: 'Rolled in the end credits, after the visitor\'s own name.' },
+      { key: 'disclaimer', label: 'Credits disclaimer', type: 'text' },
+      { key: 'stingerLine', label: 'Post-credits line', type: 'text', hint: 'Under "Coming soon" and your in-progress project.' },
+      { key: 'returnLine', label: 'Last line of the film', type: 'text' },
+    ],
+  },
+  {
     key: 'settings', group: 'Site', label: 'Settings', kind: 'single', icon: 'settings',
     blurb: 'Page title, the loading screen lines and defaults.',
     fields: [

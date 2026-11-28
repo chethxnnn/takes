@@ -8,6 +8,7 @@ import { useLiveStats, fmt } from '../../lib/stats';
 import { sfx } from '../../lib/sound';
 import { usePrefs, toggleSound } from '../../lib/prefs';
 import { I } from '../ui/Icons';
+import { FormatStrip } from './Formats';
 
 const up = (s = '') => s.toUpperCase();
 const host = (u) => { try { return new URL(u).hostname.replace('www.', ''); } catch { return u; } };
@@ -154,6 +155,7 @@ export default function ReadMode() {
           <button className="btn" onClick={() => { sfx.tap(); window.print(); }}>Print the script</button>
         </div>
       </header>
+      <FormatStrip current="screenplay" />
 
       <div className="rd-desk">
         {/* Title page */}

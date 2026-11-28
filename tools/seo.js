@@ -93,7 +93,7 @@ function staticBody(c) {
 <p class="seo-k">${esc(p.headline)} · ${esc(p.location)} · ${esc(p.status)}</p>
 <p>${esc(plain(p.lede))}</p>
 <p>${esc(plain(p.bio))}</p>
-<nav><a href="/edit/${esc(c.settings.defaultSequence || 'pilot')}">Play the portfolio</a> · <a href="/read">Read the screenplay</a> · ${link(p.resumeUrl, 'Résumé')}</nav>
+<nav><a href="/edit/${esc(c.settings.defaultSequence || 'pilot')}">Play the portfolio</a> · <a href="/cinema">Watch the film</a> · <a href="/read">Read the screenplay</a> · <a href="/read/resume">Résumé</a></nav>
 <h2>Projects</h2>
 <ul>${vis(c.projects).map((x) => li(`<b>${link(x.liveUrl || x.codeUrl, x.title)}</b> (${esc(x.year)}, ${esc(x.status)}): ${esc(plain(projectScript(x)))} <i>Stack: ${esc((x.stack || []).join(', '))}.</i>${x.codeUrl ? ` ${link(x.codeUrl, 'Source code')}` : ''}`)).join('')}</ul>
 <h2>Experience</h2>
@@ -117,7 +117,7 @@ function llmsTxt(c, url) {
   L.push(`# ${p.name}`, '', `> ${plain(p.headline)}. ${plain(p.tagline || '')} Based in ${p.location}. ${p.status}.`, '');
   L.push(plain(p.bio), '');
   L.push('This site (Takes) is an interactive portfolio presented as a video editor: each "edit" plays the portfolio like a film, and /read shows it as a screenplay.', '');
-  L.push('## Key pages', `- [Home: all edits](${url}/)`, `- [Screenplay, full text](${url}/read)`, ...vis(c.sequences).map((s) => `- [${s.name}](${url}/edit/${s.id}): ${plain(s.logline)}`), '');
+  L.push('## Key pages', `- [Home: all edits](${url}/)`, `- [The film: an animated short of the whole story](${url}/cinema)`, `- [Screenplay, full text](${url}/read)`, `- [Résumé](${url}/read/resume)`, `- [Interview, Q&A format](${url}/read/interview)`, `- [Newspaper format](${url}/read/newspaper)`, ...vis(c.sequences).map((s) => `- [${s.name}](${url}/edit/${s.id}): ${plain(s.logline)}`), '');
   L.push('## Experience', ...sortJobs(vis(c.experience)).map((j) => `- ${j.role}, ${j.company} (${j.start} to ${j.end || 'present'}, ${j.location}). ${j.summary}`), '');
   L.push('## Projects', ...vis(c.projects).map((x) => `- [${x.title}](${x.liveUrl || x.codeUrl || url}) (${x.year}, ${x.status}): ${plain(x.summary)} Stack: ${(x.stack || []).join(', ')}.${x.codeUrl ? ` Code: ${x.codeUrl}` : ''}`), '');
   L.push('## Education', ...vis(c.education).map((e) => `- ${e.degree}, ${e.school} (${e.years}). ${e.score} ${e.scoreLabel}.`), '');
@@ -172,9 +172,9 @@ export default function seo(env) {
     },
     generateBundle() {
       const c = content; if (!c) return;
-      const pages = ['/', '/read', ...vis(c.sequences).map((s) => `/edit/${s.id}`)];
+      const pages = ['/', '/cinema', '/read', '/read/resume', '/read/interview', '/read/newspaper', '/read/comic', '/read/letter', '/read/radio', ...vis(c.sequences).map((s) => `/edit/${s.id}`)];
       const today = new Date().toISOString().slice(0, 10);
-      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((u, i) => `  <url><loc>${url}${u}</loc><lastmod>${today}</lastmod><priority>${i === 0 ? '1.0' : i === 1 ? '0.9' : '0.7'}</priority></url>`).join('\n')}\n</urlset>\n` });
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((u, i) => `  <url><loc>${url}${u}</loc><lastmod>${today}</lastmod><priority>${i === 0 ? '1.0' : i < 4 ? '0.9' : '0.7'}</priority></url>`).join('\n')}\n</urlset>\n` });
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `# Everyone is welcome, search engines and AI assistants alike.\nUser-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: ${url}/sitemap.xml\n` });
       this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llmsTxt(c, url) });
     },

@@ -272,5 +272,8 @@ Search engines, link previews and AI assistants read the copy of your content ba
 3. Check: `https://<your-site>/llms.txt`, `/sitemap.xml`, and paste your URL into the LinkedIn Post Inspector or opengraph.xyz to see the card.
 4. Google Search Console (free): add the site, submit `/sitemap.xml`.
 
+## 13. Watch together (Supabase Realtime)
+Nothing to set up on a new project: Realtime broadcast and presence work with the public key and need no tables. If watch parties never connect, open Supabase > **Realtime** > **Settings** and make sure public channels are allowed (the "Private channels only" option is off).
+
 ## 11. Updating the code later
 Any change pushed to `main` deploys automatically. Pull requests get their own preview URL. Content in Supabase is never touched by a deploy.
