@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import Window, { Segmented } from '../ui/Window';
-import { I } from '../ui/Icons';
+import { I, Wordmark } from '../ui/Icons';
 import Artboard from './Artboard';
 import Timeline from './Timeline';
 import { Bin, Inspector } from './Panels';
@@ -58,7 +58,7 @@ export default function Editor() {
   const barRef = useRef(null);
   const scenesRef = useRef(scenes); scenesRef.current = scenes;
   // Small hook for automated UI tests.
-  useEffect(() => { window.__takes = { scenes, seek: (t) => { anim.current = null; tRef.current = t; tlRef.current?.setTime(t); }, setFormat }; }, [scenes]);
+  useEffect(() => { if (import.meta.env.DEV) window.__takes = { scenes, seek: (t) => { anim.current = null; tRef.current = t; tlRef.current?.setTime(t); }, setFormat }; }, [scenes]);
 
   const locate = useCallback((t) => {
     const q = scenesRef.current; let lo = 0, hi = q.length - 1;
@@ -79,7 +79,7 @@ export default function Editor() {
   const voiceTick = (s, t) => {
     const a = voiceRef.current;
     if (!a) return;
-    const v = s?.type === 'chapter' && s.data.voice?.url ? s.data.voice : null;
+    const v = (s?.type === 'chapter' || s?.type === 'project') && s.data.voice?.url ? s.data.voice : null;
     const want = v && voiceOn.current && playRef.current && rateRef.current === 1 && !anim.current && skimRef.current == null;
     const at = v ? t - s.start - 0.3 : 0;
     if (!want || at < 0 || at > (v.duration || 1e9)) { if (!a.paused) a.pause(); return; }
@@ -184,7 +184,7 @@ export default function Editor() {
 
   const scene = scenes[idx];
   if (!seq || !scene) {
-    return <Window onClose={() => nav('/')} toolbar={<div className="tb-title"><b>Nothing to play</b></div>}><div className="empty-edit"><p>This edit has no visible clips yet.</p><button className="btn" onClick={() => nav('/')}>Back to projects</button></div></Window>;
+    return <Window toolbar={<div className="tb-title"><b>Nothing to play</b></div>}><div className="empty-edit"><p>This edit has no visible clips yet.</p><button className="btn" onClick={() => nav('/')}>Back to projects</button></div></Window>;
   }
 
   const formats = phone && portrait ? [['4:5', '4:5'], ['9:16', '9:16'], ['16:9', '16:9']] : [['16:9', '16:9'], ['4:5', '4:5'], ['9:16', '9:16']];
@@ -216,7 +216,8 @@ export default function Editor() {
 
   const toolbar = (
     <>
-      <button className="tb-back" onClick={() => { sfx.close(); nav('/'); }} aria-label="All edits"><I.back /><span>Edits</span></button>
+      <button className="tb-back" onClick={() => { sfx.close(); nav('/'); }} aria-label="All edits"><I.back /><span className="hide-phone">Edits</span></button>
+      <span className="tb-brand hide-phone"><Wordmark name={content.settings.appName || 'Takes'} size="sm" live={playing} /></span>
       <div className="tb-title"><b>{seq.name}</b><span className="hide-phone">{seq.logline}</span></div>
       <div className="tb-right">
         <button className="icon-btn hide-phone" aria-label="Toggle panels" aria-pressed={panels} onClick={() => { sfx.soft(); setPanels((p) => !p); }}><I.sidebar /></button>
@@ -230,7 +231,7 @@ export default function Editor() {
   );
 
   return (
-    <Window className={`editor ${panels ? '' : 'no-panels'}`} toolbar={toolbar} onClose={() => nav('/')} onMinimize={() => setPanels((p) => !p)} onZoom={() => setCinema(true)} label={`${content.settings.appName || 'Takes'} editor, ${seq.name}`}>
+    <Window className={`editor ${panels ? '' : 'no-panels'}`} toolbar={toolbar} label={`${content.settings.appName || 'Takes'} editor, ${seq.name}`}>
       <audio ref={voiceRef} preload="auto" hidden />
       <div className="ed-grid">
         {!phone && <Bin scenes={scenes} idx={idx} onPick={jumpClip} content={content} seqId={seq.id} />}

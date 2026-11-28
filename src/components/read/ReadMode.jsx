@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useContent } from '../../lib/content';
 import { sortJobs } from '../../lib/tokens';
 import { buildScenes, sentences, visibleSequences } from '../../lib/sequence';
+import { projectScript } from '../../lib/narrate';
 import { useLiveStats, fmt } from '../../lib/stats';
 import { sfx } from '../../lib/sound';
 import { usePrefs, toggleSound } from '../../lib/prefs';
@@ -14,6 +15,7 @@ const vis = (a = []) => a.filter((x) => x && x.visible !== false);
 
 /** Turns the content into screenplay blocks. Every number and word comes from the CMS. */
 function buildScript(c, stats, director) {
+  const first = up(c._facts?.firstName || (c.profile?.name || '').split(' ')[0] || 'Narrator');
   const at = (pred) => { const s = director.find(pred); return s ? +(s.start + 0.01).toFixed(2) : null; };
   const out = [];
   let n = 0;
@@ -26,7 +28,7 @@ function buildScript(c, stats, director) {
     if (ch.action) out.push({ k: 'action', text: ch.action });
     const lines = sentences(ch.text);
     const half = Math.ceil(lines.length / 2);
-    out.push({ k: 'char', text: 'CHETHAN (V.O.)' });
+    out.push({ k: 'char', text: `${first} (V.O.)` });
     out.push({ k: 'dia', text: lines.slice(0, half).join(' ') });
     if (lines.length > 3) { out.push({ k: 'paren', text: '(beat)' }); out.push({ k: 'dia', text: lines.slice(half).join(' ') }); }
     out.push({ k: 'trans', text: trans[i % trans.length] });
@@ -36,7 +38,7 @@ function buildScript(c, stats, director) {
   if (pj.length) {
     scene('MONTAGE - THINGS HE BUILT', at((s) => s.type === 'project'), { note: 'Every one of these shipped. Some even still work.' });
     pj.forEach((p) => {
-      out.push({ k: 'insert', title: `INSERT - SCREEN: ${up(p.liveUrl ? host(p.liveUrl) : p.title)}`, text: p.summary, project: p, t: at((s) => s.type === 'project' && s.data.id === p.id) });
+      out.push({ k: 'insert', title: `INSERT - SCREEN: ${up(p.liveUrl ? host(p.liveUrl) : p.title)}`, text: p.summary, vo: projectScript(p), who: `${first} (V.O.)`, project: p, t: at((s) => s.type === 'project' && s.data.id === p.id) });
     });
     out.push({ k: 'action', text: 'END MONTAGE.' });
     out.push({ k: 'trans', text: 'CUT TO:' });
@@ -70,7 +72,7 @@ function buildScript(c, stats, director) {
 
   const ps = vis(c.passions);
   if (ps.length) {
-    scene("INT. CHETHAN'S ROOM - 3:00 AM", at((s) => s.type === 'passion'));
+    scene(`INT. ${first}'S ROOM - 3:00 AM`, at((s) => s.type === 'passion'));
     ps.forEach((p) => out.push({ k: 'action', text: `${p.title}. ${p.description}`, bullet: true }));
   }
 
@@ -197,6 +199,7 @@ export default function ReadMode() {
                   <div key={i} className="insert rv">
                     <p className="ins-h">{b.title}</p>
                     <p className="act">{b.text}</p>
+                    {b.vo && <><p className="char">{b.who}</p><p className="dia">{b.vo}</p></>}
                     <p className="act links">
                       {b.project.liveUrl && <a href={b.project.liveUrl} target="_blank" rel="noopener noreferrer">(visit the set)</a>}
                       {b.project.codeUrl && <a href={b.project.codeUrl} target="_blank" rel="noopener noreferrer">(read the source)</a>}

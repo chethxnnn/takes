@@ -1,14 +1,28 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
 import seed from '../data/seed.json';
 import { applyTokens, today } from './tokens';
 
 const SB_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
 const SB_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 export const MODE = SB_URL && SB_KEY ? 'supabase' : 'local';
-export const supabase = MODE === 'supabase'
-  ? createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'takes.auth' } })
-  : null;
+
+// Visitors only ever read, so they get a plain fetch. The full Supabase client
+// (auth, storage) is loaded on demand, which keeps it out of the public bundle.
+let client = null;
+export async function getSupabase() {
+  if (MODE !== 'supabase') return null;
+  if (!client) {
+    const { createClient } = await import('@supabase/supabase-js');
+    client = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'takes.auth' } });
+  }
+  return client;
+}
+const sbHeaders = () => (SB_KEY.startsWith('eyJ') ? { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } : { apikey: SB_KEY });
+async function fetchSections() {
+  const r = await fetch(`${SB_URL}/rest/v1/sections?select=key,data`, { headers: sbHeaders() });
+  if (!r.ok) throw new Error(`Supabase ${r.status}`);
+  return r.json();
+}
 
 const LOCAL_KEY = 'takes.content.v2';
 const CACHE_KEY = 'takes.cache.v2';
@@ -45,8 +59,7 @@ export function ContentProvider({ children }) {
   const load = useCallback(async () => {
     if (MODE === 'local') { setRaw(normalise(read(LOCAL_KEY))); setStatus('local'); return; }
     try {
-      const { data, error } = await supabase.from('sections').select('key,data');
-      if (error) throw error;
+      const data = await fetchSections();
       const obj = {};
       (data || []).forEach((r) => { if (!r.key.startsWith('_')) obj[r.key] = r.data; });
       const next = normalise(obj);
@@ -95,6 +108,7 @@ const TOKEN_KEY = 'takes.admin.token';
 export const DEMO_PASSCODE = 'chethan';
 
 async function assertAdmin() {
+  const supabase = await getSupabase();
   const { data, error } = await supabase.rpc('is_admin');
   if (error) throw new Error('Could not check admin access. Did you run supabase/schema.sql?');
   if (!data) { await supabase.auth.signOut(); throw new Error('This account is not on the admin list. Add its email to the admins table.'); }
@@ -107,6 +121,7 @@ export const adminApi = {
       ss.set(TOKEN_KEY, 'local');
       return true;
     }
+    const supabase = await getSupabase();
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     if (error) throw new Error(error.message === 'Invalid login credentials' ? 'Wrong email or password.' : error.message);
     await assertAdmin();
@@ -114,10 +129,11 @@ export const adminApi = {
   },
   async logout() {
     ss.del(TOKEN_KEY);
-    if (MODE === 'supabase') await supabase.auth.signOut();
+    if (MODE === 'supabase') await (await getSupabase()).auth.signOut();
   },
   async verify() {
     if (MODE === 'local') return ss.get(TOKEN_KEY) === 'local';
+    const supabase = await getSupabase();
     const { data } = await supabase.auth.getSession();
     if (!data.session) return false;
     try { await assertAdmin(); return true; } catch { return false; }
@@ -125,6 +141,7 @@ export const adminApi = {
   async saveSection(key, data, current) {
     const next = normalise({ ...current, [key]: data });
     if (MODE === 'local') { write(LOCAL_KEY, next); return next; }
+    const supabase = await getSupabase();
     const { error } = await supabase.from('sections').upsert({ key, data, updated_at: new Date().toISOString() });
     if (error) throw new Error(/row-level security|permission|JWT/i.test(error.message) ? 'Not allowed. Sign in again with your admin account.' : error.message);
     return next;
@@ -133,6 +150,7 @@ export const adminApi = {
     const n = normalise(all);
     if (MODE === 'local') { write(LOCAL_KEY, n); return n; }
     const rows = SECTIONS.map((key) => ({ key, data: n[key], updated_at: new Date().toISOString() }));
+    const supabase = await getSupabase();
     const { error } = await supabase.from('sections').upsert(rows);
     if (error) throw new Error(error.message);
     return n;
@@ -145,6 +163,7 @@ export const adminApi = {
     }
     const safe = file.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-');
     const path = `uploads/${Date.now().toString(36)}-${safe}`;
+    const supabase = await getSupabase();
     const { error } = await supabase.storage.from('media').upload(path, file, { contentType: file.type, upsert: false });
     if (error) throw new Error(error.message);
     return supabase.storage.from('media').getPublicUrl(path).data.publicUrl;

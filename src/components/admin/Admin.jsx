@@ -4,9 +4,10 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { adminApi, MODE, DEMO_PASSCODE, useContent, seed } from '../../lib/content';
 import { SECTIONS, GROUPS } from './schema';
 import { Field } from './Fields';
-import { I, Mark } from '../ui/Icons';
+import { I, Wordmark } from '../ui/Icons';
 import { sfx, unlockAudio } from '../../lib/sound';
 import { useToast } from '../../App';
+import { writtenNarration } from '../../lib/narrate';
 
 const byKey = Object.fromEntries(SECTIONS.map((s) => [s.key, s]));
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -39,8 +40,8 @@ function Login({ onIn }) {
   return (
     <div className="adm-login">
       <motion.form className="login-card" onSubmit={submit} initial={{ opacity: 0, y: 12, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', bounce: 0, duration: 0.5 }}>
-        <Mark size={40} />
-        <h1>Takes admin</h1>
+        <Wordmark size="lg" />
+        <h1>Admin</h1>
         <p className="login-sub">Edit every clip, line and number on the site. Changes go live instantly.</p>
         {MODE === 'supabase' && <label className="af"><span>Email</span><input type="email" value={u} onChange={(e) => setU(e.target.value)} autoComplete="email" autoFocus /></label>}
         <label className="af"><span>{MODE === 'supabase' ? 'Password' : 'Passcode'}</span><input type="password" value={p} onChange={(e) => setP(e.target.value)} autoComplete="current-password" autoFocus={MODE !== 'supabase'} /></label>
@@ -165,7 +166,9 @@ function Backup() {
   const toast = useToast();
   const file = useRef(null);
   const download = () => {
-    const blob = new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' });
+    // Projects saved before narration existed get their written script in the backup, so the voice tool reads the same words.
+    const out = { ...content, projects: (content.projects || []).map((p) => (p.narration === undefined && writtenNarration(p.id) ? { ...p, narration: writtenNarration(p.id) } : p)) };
+    const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `takes-content-${new Date().toISOString().slice(0, 10)}.json`; a.click();
     sfx.chime(); toast('Backup downloaded');
   };
@@ -179,14 +182,21 @@ function Backup() {
     try {
       const vp = JSON.parse(await f.text());
       let hit = 0;
-      const chapters = content.chapters.map((c) => { const v = vp[c.id]; if (!v) return c; hit++; return { ...c, voice: { url: v.url, duration: v.duration, cues: v.cues || [] } }; });
-      if (!hit) throw new Error('No chapter ids in that file match your chapters.');
-      const n = await adminApi.saveSection('chapters', chapters, content); replaceLocal(n); sfx.chime(); toast(`Voice-over linked to ${hit} chapters`);
+      const link = (list) => list.map((c) => { const v = vp[c.id]; if (!v) return c; hit++; return { ...c, voice: { url: v.url, duration: v.duration, cues: v.cues || [] } }; });
+      const chapters = link(content.chapters); const ch = hit;
+      const projects = link(content.projects); const pj = hit - ch;
+      if (!hit) throw new Error('No chapter or project ids in that file match your content.');
+      let n = await adminApi.saveSection('chapters', chapters, content);
+      n = await adminApi.saveSection('projects', projects, n);
+      replaceLocal(n); sfx.chime(); toast(`Voice-over linked to ${ch} chapters and ${pj} projects`);
     } catch (e) { sfx.error(); toast(e.message || 'That is not a voice pack.'); }
   };
   const reset = async () => {
     if (MODE === 'local') { replaceLocal(adminApi.resetLocal()); sfx.toggleOff(); toast('Back to the original content'); return; }
-    try { const n = await adminApi.saveAll(seed); replaceLocal(n); toast('Server content reset'); } catch (e) { toast(e.message); }
+    // Keep voice-overs that are already linked, so a reset never silences the edit.
+    const voices = Object.fromEntries((content.chapters || []).filter((c) => c.voice?.url).map((c) => [c.id, c.voice]));
+    const fresh = { ...seed, chapters: seed.chapters.map((c) => (voices[c.id] ? { ...c, voice: voices[c.id] } : c)) };
+    try { const n = await adminApi.saveAll(fresh); replaceLocal(n); toast('Server content reset'); } catch (e) { toast(e.message); }
   };
   return (
     <div className="adm-sec">
@@ -194,7 +204,7 @@ function Backup() {
       <div className="backup-grid">
         <div className="adm-card bk"><I.export /><b>Download a backup</b><p>Every section, as a single file.</p><button className="btn primary" onClick={download}>Download JSON</button></div>
         <div className="adm-card bk"><I.upload /><b>Restore from a file</b><p>Replaces all content with the file.</p><button className="btn" onClick={() => file.current?.click()}>Choose file</button><input ref={file} type="file" accept="application/json" hidden onChange={(e) => restore(e.target.files?.[0])} /></div>
-        <div className="adm-card bk"><I.soundOn /><b>Import a voice pack</b><p>The voice-pack.json made by the Goonj voice tool. Links every chapter's audio and caption timing at once.</p><button className="btn" onClick={() => pack.current?.click()}>Choose voice-pack.json</button><input ref={pack} type="file" accept="application/json" hidden onChange={(e) => importPack(e.target.files?.[0])} /></div>
+        <div className="adm-card bk"><I.soundOn /><b>Import a voice pack</b><p>The voice-pack.json made by the voice tool. Links every chapter's and project's audio and caption timing at once.</p><button className="btn" onClick={() => pack.current?.click()}>Choose voice-pack.json</button><input ref={pack} type="file" accept="application/json" hidden onChange={(e) => importPack(e.target.files?.[0])} /></div>
         <div className="adm-card bk"><I.trash /><b>Reset to original</b><p>{MODE === 'local' ? 'Forget the edits saved in this browser.' : 'Overwrite Supabase with the starting content.'}</p><button className="btn ghost danger-t" onClick={reset}>Reset</button></div>
       </div>
     </div>
@@ -217,7 +227,7 @@ function Shell({ onOut }) {
   return (
     <div className="adm">
       <aside className={`adm-side ${menu ? 'open' : ''}`}>
-        <div className="adm-brand"><Mark size={26} /><div><b>{raw.settings?.appName || 'Takes'}</b><span>Admin</span></div></div>
+        <div className="adm-brand"><Wordmark name={raw.settings?.appName || 'Takes'} size="sm" /><span className="adm-tag">Admin</span></div>
         <nav onClick={() => setMenu(false)}>
           {GROUPS.map((g) => (
             <div key={g} className="adm-group">

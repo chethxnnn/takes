@@ -125,6 +125,7 @@ Before clicking Deploy, open **Environment Variables** and add:
 | `IG_USER_ID` | see 6.2 | Optional |
 | `GITHUB_TOKEN` | see 6.3 | Optional |
 | `STATS_TTL_MINUTES` | `360` | Optional (how often numbers refresh) |
+| `SITE_URL` | `https://your-domain` | Optional, only for a custom domain (used in SEO tags, sitemap, llms.txt) |
 
 Leave them applied to Production, Preview and Development.
 
@@ -263,6 +264,13 @@ Set once in **Profile > Date of birth** (`YYYY-MM-DD`). Every `{age}`, `{years}`
 | Voice-over silent | Voice-over switched off in Details, or the pack points at files you have not pushed. Open `https://<your-site>/voice/ch-declaration.mp3` to test. |
 | Voice-over out of sync | You edited chapter text after generating. Regenerate that chapter (7.3). |
 | Refreshing `/edit/...` gives 404 | `vercel.json` missing from the repo. It must be in the root. |
+
+## 12. SEO and AI search: refresh after content edits
+Search engines, link previews and AI assistants read the copy of your content baked in at build time. To refresh it after editing in `/admin`:
+1. Vercel > Project > Settings > Git > **Deploy Hooks** > name `content`, branch `main` > Create. Copy the URL.
+2. Open it once in a browser (or `curl -X POST <url>`) whenever you want search results to catch up. Visitors always see live content regardless.
+3. Check: `https://<your-site>/llms.txt`, `/sitemap.xml`, and paste your URL into the LinkedIn Post Inspector or opengraph.xyz to see the card.
+4. Google Search Console (free): add the site, submit `/sitemap.xml`.
 
 ## 11. Updating the code later
 Any change pushed to `main` deploys automatically. Pull requests get their own preview URL. Content in Supabase is never touched by a deploy.
