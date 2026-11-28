@@ -1,92 +1,192 @@
 {
   "ch-declaration": {
-    "url": "/voice/ch-declaration.mp3",
-    "duration": 23.95,
+    "url": "/voice/ch-declaration.mp3?v=a5cdd781",
+    "duration": 22.28,
     "cues": [
       0.0,
-      2.53,
-      8.41,
-      11.34,
-      17.5,
-      20.85
-    ]
+      1.69,
+      8.04,
+      11.35,
+      17.17,
+      19.84
+    ],
+    "voice": "am_michael"
   },
   "ch-cracked": {
-    "url": "/voice/ch-cracked.mp3",
-    "duration": 33.34,
+    "url": "/voice/ch-cracked.mp3?v=8041b03e",
+    "duration": 31.68,
     "cues": [
       0.0,
-      4.46,
-      11.96,
-      14.94,
-      17.2,
-      24.93,
-      30.96
-    ]
+      4.12,
+      12.1,
+      14.56,
+      16.35,
+      23.95,
+      29.78
+    ],
+    "voice": "am_michael"
   },
   "ch-kinemaster": {
-    "url": "/voice/ch-kinemaster.mp3",
-    "duration": 30.6,
+    "url": "/voice/ch-kinemaster.mp3?v=3705a139",
+    "duration": 28.86,
     "cues": [
       0.0,
-      4.13,
-      9.48,
-      18.66,
-      24.62
-    ]
+      4.33,
+      9.14,
+      18.23,
+      23.16
+    ],
+    "voice": "am_michael"
   },
   "ch-captain": {
-    "url": "/voice/ch-captain.mp3",
-    "duration": 12.51,
+    "url": "/voice/ch-captain.mp3?v=653b6c99",
+    "duration": 12.65,
     "cues": [
       0.0,
-      8.3
-    ]
+      8.77
+    ],
+    "voice": "am_michael"
   },
   "ch-camera-off": {
-    "url": "/voice/ch-camera-off.mp3",
-    "duration": 29.04,
+    "url": "/voice/ch-camera-off.mp3?v=31b01d6d",
+    "duration": 26.39,
     "cues": [
       0.0,
-      4.93,
-      7.11,
-      10.29,
-      15.24,
-      19.75,
-      23.61
-    ]
+      4.85,
+      6.62,
+      9.39,
+      13.05,
+      17.66,
+      21.16
+    ],
+    "voice": "am_michael"
   },
   "ch-samandar": {
-    "url": "/voice/ch-samandar.mp3",
-    "duration": 27.71,
+    "url": "/voice/ch-samandar.mp3?v=fa16fa0a",
+    "duration": 25.78,
     "cues": [
       0.0,
-      2.58,
-      5.74,
-      7.79,
-      16.5,
-      23.68,
-      25.66
-    ]
+      2.14,
+      5.25,
+      6.92,
+      15.09,
+      22.45,
+      24.01
+    ],
+    "voice": "am_michael"
   },
   "ch-36h": {
-    "url": "/voice/ch-36h.mp3",
-    "duration": 26.78,
+    "url": "/voice/ch-36h.mp3?v=ad9e8b03",
+    "duration": 25.91,
     "cues": [
       0.0,
-      2.46,
-      8.44,
-      14.69,
-      21.57,
-      24.2
-    ]
+      2.16,
+      7.39,
+      13.15,
+      23.33
+    ],
+    "voice": "am_michael"
   },
   "ch-boss": {
-    "url": "/voice/ch-boss.mp3",
-    "duration": 13.21,
+    "url": "/voice/ch-boss.mp3?v=5913413f",
+    "duration": 13.53,
     "cues": [
       0.0,
-      4.11
-    ]
+      3.54
+    ],
+    "voice": "am_michael"
+  },
+  "pj-apnodhun": {
+    "url": "/voice/pj-apnodhun.mp3?v=c750eb78",
+    "duration": 29.8,
+    "cues": [
+      0.0,
+      3.82,
+      11.44,
+      14.09,
+      23.43,
+      25.66
+    ],
+    "voice": "am_michael"
+  },
+  "pj-billdost": {
+    "url": "/voice/pj-billdost.mp3?v=710607ed",
+    "duration": 22.22,
+    "cues": [
+      0.0,
+      5.95,
+      10.12,
+      14.92,
+      16.93
+    ],
+    "voice": "am_michael"
+  },
+  "pj-mateup": {
+    "url": "/voice/pj-mateup.mp3?v=4cb20810",
+    "duration": 24.95,
+    "cues": [
+      0.0,
+      2.99,
+      5.87,
+      15.22,
+      21.05
+    ],
+    "voice": "am_michael"
+  },
+  "pj-frustochat": {
+    "url": "/voice/pj-frustochat.mp3?v=06662376",
+    "duration": 18.89,
+    "cues": [
+      0.0,
+      5.19,
+      12.95,
+      16.75
+    ],
+    "voice": "am_michael"
+  },
+  "pj-profileforge": {
+    "url": "/voice/pj-profileforge.mp3?v=a7487ce6",
+    "duration": 16.52,
+    "cues": [
+      0.0,
+      3.37,
+      7.17,
+      13.13
+    ],
+    "voice": "am_michael"
+  },
+  "pj-ecoscore": {
+    "url": "/voice/pj-ecoscore.mp3?v=eb92579b",
+    "duration": 19.38,
+    "cues": [
+      0.0,
+      3.84,
+      6.94,
+      16.86
+    ],
+    "voice": "am_michael"
+  },
+  "pj-assistant": {
+    "url": "/voice/pj-assistant.mp3?v=b1ed5cee",
+    "duration": 18.25,
+    "cues": [
+      0.0,
+      4.59,
+      11.59,
+      15.24
+    ],
+    "voice": "am_michael"
+  },
+  "pj-timetable": {
+    "url": "/voice/pj-timetable.mp3?v=5a9e4aff",
+    "duration": 17.31,
+    "cues": [
+      0.0,
+      3.29,
+      4.81,
+      11.21,
+      14.86
+    ],
+    "voice": "am_michael"
   }
 }

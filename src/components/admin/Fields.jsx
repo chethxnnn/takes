@@ -21,6 +21,7 @@ export function Field({ f, value, onChange, content, toast }) {
       </div>
     );
     case 'select': input = <select {...common}>{f.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>; break;
+    case 'chapterSelect': input = <select {...common}>{(content.chapters || []).map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select>; break;
     case 'sequenceSelect': input = <select {...common}>{visibleSequences(content).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>; break;
     case 'tags': input = <Tags value={value || []} onChange={onChange} id={id} />; break;
     case 'lines': input = <textarea id={id} rows={f.rows || 4} value={(value || []).join('\n')} onChange={(e) => onChange(e.target.value.split('\n'))} onBlur={(e) => onChange(e.target.value.split('\n').map((s) => s.trim()).filter(Boolean))} />; break;

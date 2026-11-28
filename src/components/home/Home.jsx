@@ -12,6 +12,7 @@ import { useLiveStats, fmt } from '../../lib/stats';
 import { usePrefs, toggleSound } from '../../lib/prefs';
 import { sfx } from '../../lib/sound';
 import { rich } from '../../lib/tokens';
+import { buildFilm, runtimeLabel } from '../cinema/film';
 
 
 function useHomeClock(tz = 'Asia/Kolkata') {
@@ -83,6 +84,7 @@ export default function Home() {
   const ordered = [...edits].sort((a, b) => (a.id === def ? -1 : b.id === def ? 1 : 0));
   const shown = ordered.filter((e) => !q || `${e.name} ${e.logline}`.toLowerCase().includes(q.toLowerCase()));
   const footage = content.videos.filter((v) => v.visible !== false);
+  const runtime = useMemo(() => runtimeLabel(buildFilm(content).runtime), [content]);
 
   const open = (seq, t) => { sfx.open(); nav(`/edit/${seq.id}${t ? `?t=${t}` : ''}`); };
   const newProject = () => {
@@ -100,7 +102,8 @@ export default function Home() {
       <label className="tb-search hide-phone"><I.search /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search edits" aria-label="Search edits" /></label>
       <div className="tb-right">
         <button className="icon-btn" aria-label={pr.sound ? 'Mute sounds' : 'Turn sounds on'} onClick={toggleSound}>{pr.sound ? <I.soundOn /> : <I.soundOff />}</button>
-        <button className="btn ghost" onClick={() => { sfx.tap(); nav('/read'); }}><I.book /><span className="hide-xs">Read the script</span></button>
+        <button className="btn ghost" onClick={() => { sfx.tap(); nav('/cinema'); }}><I.film /><span className="hide-xs">Cinema</span></button>
+        <button className="btn ghost hide-phone" onClick={() => { sfx.tap(); nav('/read'); }}><I.book /><span className="hide-xs">Read the script</span></button>
         <button className="btn primary" onClick={() => { sfx.tap(); newProject(); }}><I.plus /><span className="hide-xs">{cp.newProjectTitle}</span></button>
       </div>
     </>
@@ -110,7 +113,8 @@ export default function Home() {
     ['edits', 'All edits', I.edits, edits.length, () => setView('edits')],
     ['footage', 'Raw footage', I.film, footage.length, () => setView('footage')],
     ['numbers', 'Live numbers', I.chart, stats.anyLive ? 'live' : '', () => media && open(media)],
-    ['script', 'The script', I.book, '', () => nav('/read')],
+    ['cinema', 'Cinema', I.film, 'new', () => nav('/cinema')],
+    ['script', 'Read it as…', I.book, '', () => nav('/read')],
     ['trash', 'Trash', I.trash, content.notes.filter((n) => n.visible !== false).length, () => bloopers && open(bloopers)],
   ];
 
@@ -121,7 +125,7 @@ export default function Home() {
           <div className="side-h">Library</div>
           {side.map(([k, label, Icon, count, fn]) => (
             <button key={k} className={`side-row ${view === k ? 'on' : ''}`} onClick={() => { sfx.soft(); fn(); }}>
-              <Icon /><span>{label}</span>{count !== '' && <em className={count === 'live' ? 'live-pill' : 'num'}>{count === 'live' ? 'Live' : count}</em>}
+              <Icon /><span>{label}</span>{count !== '' && <em className={count === 'live' ? 'live-pill' : count === 'new' ? 'new-pill' : 'num'}>{count === 'live' ? 'Live' : count === 'new' ? 'New' : count}</em>}
             </button>
           ))}
           <div className="side-h">At a glance</div>
@@ -147,6 +151,17 @@ export default function Home() {
             <label className="tb-search show-phone"><I.search /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search edits" aria-label="Search edits" /></label>
           </header>
 
+          {view === 'edits' && !q && (
+            <motion.button type="button" className="promo" onClick={() => { sfx.open(); nav('/cinema'); }} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', bounce: 0, duration: 0.6 }}>
+              <span className="promo-poster" aria-hidden="true"><b>{content.settings.appName || 'Takes'}</b><i /></span>
+              <span className="promo-txt">
+                <em>Now showing at {content.cinema?.theatre || 'Takes Talkies'}</em>
+                <b>The whole story, as an animated short film.</b>
+                <span>{runtime}. Book a seat, sit through the certificate, pick what plays after the interval, stay for the post-credits scene. Watch alone or with friends.</span>
+              </span>
+              <span className="promo-cta">Book a free ticket</span>
+            </motion.button>
+          )}
           {view === 'edits' && (
             <div className="cards">
               {shown.map((seq, i) => <EditCard key={seq.id} seq={seq} content={content} stats={stats} onOpen={open} big={i === 0 && !q} index={i} />)}

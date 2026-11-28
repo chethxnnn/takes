@@ -1,0 +1,100 @@
+/**
+ * The film's score, synthesised live with the Web Audio API. No files, no licences.
+ * A soft pad plays a chord progression per mood; a light pluck arpeggio rides on top.
+ * It ducks under the voice-over and fades between moods like a real mix.
+ */
+const NOTE = (n) => 440 * Math.pow(2, (n - 69) / 12);
+// MIDI roots per chord, voiced as triads in a warm mid register.
+const MOODS = {
+  open: { bpm: 60, chords: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]], pluck: false, level: 0.5 },
+  story: { bpm: 76, chords: [[48, 52, 55], [55, 59, 62], [57, 60, 64], [53, 57, 60]], pluck: true, level: 0.75 },
+  tense: { bpm: 84, chords: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [52, 56, 59]], pluck: true, level: 0.7 },
+  interval: { bpm: 104, chords: [[53, 57, 60], [55, 59, 62], [48, 52, 55], [57, 60, 64]], pluck: true, level: 0.8 },
+  rise: { bpm: 92, chords: [[48, 52, 55], [52, 55, 59], [57, 60, 64], [55, 59, 62]], pluck: true, level: 0.85 },
+  credits: { bpm: 70, chords: [[53, 57, 60], [48, 52, 55], [55, 59, 62], [48, 52, 55]], pluck: true, level: 0.7 },
+};
+
+let ctx = null; let bus = null; let duckGain = null; let timer = null;
+let mood = null; let step = 0; let nextAt = 0; let enabled = true; let volume = 0.55;
+
+function ensure() {
+  if (ctx) return ctx;
+  try {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    bus = ctx.createGain(); bus.gain.value = 0;
+    duckGain = ctx.createGain(); duckGain.gain.value = 1;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -24; comp.ratio.value = 2.5;
+    bus.connect(duckGain).connect(lp).connect(comp).connect(ctx.destination);
+  } catch { ctx = null; }
+  return ctx;
+}
+
+function pad(freqs, t, len, level) {
+  freqs.forEach((f, i) => {
+    [0, 1].forEach((d) => {
+      const o = ctx.createOscillator(); const g = ctx.createGain(); const f2 = ctx.createBiquadFilter();
+      o.type = d ? 'sine' : 'triangle'; o.frequency.value = NOTE(f - (d ? 12 : 0)); o.detune.value = (i - 1) * 5 + (d ? -3 : 3);
+      f2.type = 'lowpass'; f2.frequency.value = 900;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.022 * level, t + len * 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + len * 1.05);
+      o.connect(f2).connect(g).connect(bus); o.start(t); o.stop(t + len * 1.1);
+    });
+  });
+}
+function pluck(f, t, level) {
+  const o = ctx.createOscillator(); const g = ctx.createGain();
+  o.type = 'triangle'; o.frequency.value = NOTE(f + 12);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.03 * level, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+  o.connect(g).connect(bus); o.start(t); o.stop(t + 0.8);
+}
+
+function tick() {
+  if (!ctx || !mood) return;
+  const m = MOODS[mood];
+  const beat = 60 / m.bpm;
+  const bar = beat * 4;
+  while (nextAt < ctx.currentTime + 0.4) {
+    const chord = m.chords[Math.floor(step / 4) % m.chords.length];
+    if (step % 4 === 0) pad(chord, nextAt, bar, m.level);
+    if (m.pluck) {
+      const pat = [0, 2, 1, 2];
+      pluck(chord[pat[step % 4]], nextAt, m.level);
+      if (m.bpm > 90) pluck(chord[(step + 1) % 3], nextAt + beat / 2, m.level * 0.6);
+    }
+    step += 1; nextAt += beat;
+  }
+}
+
+export const score = {
+  /** Start or switch mood. Call after a user gesture. */
+  play(next = 'story') {
+    if (!enabled || !ensure()) return;
+    if (ctx.state === 'suspended') ctx.resume();
+    if (mood === next && timer) return;
+    const now = ctx.currentTime;
+    bus.gain.cancelScheduledValues(now);
+    bus.gain.setValueAtTime(bus.gain.value, now);
+    bus.gain.linearRampToValueAtTime(volume, now + 1.6);
+    mood = next; step = 0; nextAt = Math.max(nextAt, now + 0.05);
+    if (!timer) timer = setInterval(tick, 120);
+    tick();
+  },
+  stop(fade = 1.2) {
+    if (!ctx || !timer) return;
+    const now = ctx.currentTime;
+    bus.gain.cancelScheduledValues(now); bus.gain.setValueAtTime(bus.gain.value, now); bus.gain.linearRampToValueAtTime(0, now + fade);
+    setTimeout(() => { clearInterval(timer); timer = null; mood = null; }, fade * 1000 + 50);
+  },
+  /** Lower the music while someone is speaking. */
+  duck(on) {
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    duckGain.gain.cancelScheduledValues(now); duckGain.gain.setValueAtTime(duckGain.gain.value, now);
+    duckGain.gain.linearRampToValueAtTime(on ? 0.28 : 1, now + (on ? 0.25 : 0.8));
+  },
+  setEnabled(v) { enabled = v; if (!v) this.stop(0.4); },
+  get enabled() { return enabled; },
+  get mood() { return mood; },
+};

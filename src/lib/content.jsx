@@ -50,11 +50,33 @@ export function normalise(data) {
   return out;
 }
 
+/**
+ * The deployed voice pack (public/voice/voice-pack.json) is the truth about the audio
+ * files: their exact length and caption cues. Any chapter or project whose voice-over
+ * points at one of those files (or has none) is linked to it here, so regenerating the
+ * voices and pushing is enough; no admin import, and captions never drift from audio.
+ */
+const path = (u = '') => String(u).split('?')[0];
+export function withPack(data, pack) {
+  if (!pack || !data) return data;
+  const link = (list = []) => list.map((x) => {
+    const v = pack[x.id];
+    if (!v?.url || (x.voice?.url && path(x.voice.url) !== path(v.url))) return x;
+    if (x.voice?.url === v.url && x.voice?.duration === v.duration) return x;
+    return { ...x, voice: { url: v.url, duration: v.duration, cues: v.cues || [] } };
+  });
+  return { ...data, chapters: link(data.chapters), projects: link(data.projects) };
+}
+
 const Ctx = createContext(null);
 
 export function ContentProvider({ children }) {
   const [raw, setRaw] = useState(() => normalise(MODE === 'local' ? read(LOCAL_KEY) : read(CACHE_KEY)));
   const [status, setStatus] = useState(MODE === 'local' ? 'local' : 'loading');
+  const [pack, setPack] = useState(null);
+  useEffect(() => {
+    fetch(`${import.meta.env.BASE_URL}voice/voice-pack.json`, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then(setPack).catch(() => {});
+  }, []);
 
   const load = useCallback(async () => {
     if (MODE === 'local') { setRaw(normalise(read(LOCAL_KEY))); setStatus('local'); return; }
@@ -90,14 +112,15 @@ export function ContentProvider({ children }) {
   // `content` is what visitors see: tokens like {company} or {age} already filled in.
   // Re-fill tokens when the date changes in your home time zone, so {age} ticks over on
   // your birthday even if a visitor keeps the tab open past midnight.
+  const linked = useMemo(() => withPack(raw, pack), [raw, pack]);
   const tz = raw.settings?.timezone;
   const [day, setDay] = useState(() => today(tz).key);
   useEffect(() => {
     const id = setInterval(() => { const k = today(tz).key; setDay((d) => (d === k ? d : k)); }, 30000);
     return () => clearInterval(id);
   }, [tz]);
-  const content = useMemo(() => applyTokens(raw), [raw, day]); // eslint-disable-line react-hooks/exhaustive-deps
-  const value = useMemo(() => ({ content, raw, status, reload: load, replaceLocal }), [content, raw, status, load, replaceLocal]);
+  const content = useMemo(() => applyTokens(linked), [linked, day]); // eslint-disable-line react-hooks/exhaustive-deps
+  const value = useMemo(() => ({ content, raw: linked, status, reload: load, replaceLocal }), [content, linked, status, load, replaceLocal]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

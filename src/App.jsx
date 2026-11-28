@@ -9,6 +9,8 @@ import Home from './components/home/Home';
 const Editor = lazy(() => import('./components/editor/Editor'));
 const ReadMode = lazy(() => import('./components/read/ReadMode'));
 const Admin = lazy(() => import('./components/admin/Admin'));
+const Cinema = lazy(() => import('./components/cinema/Cinema'));
+const Formats = lazy(() => import('./components/read/Formats'));
 const Blank = () => <div className="desk" />;
 const Router = import.meta.env.VITE_ROUTER === 'hash' ? HashRouter : BrowserRouter;
 
@@ -70,6 +72,8 @@ export default function App() {
             <Route path="/" element={<Public><Home /></Public>} />
             <Route path="/edit/:id" element={<Public><Suspense fallback={<Blank />}><Editor /></Suspense></Public>} />
             <Route path="/read" element={<Suspense fallback={<Blank />}><ReadMode /></Suspense>} />
+            <Route path="/read/:style" element={<Suspense fallback={<Blank />}><Formats /></Suspense>} />
+            <Route path="/cinema" element={<Suspense fallback={<div className="cinema" />}><Cinema /></Suspense>} />
             <Route path="/admin/*" element={<Suspense fallback={<div className="adm-boot" />}><Admin /></Suspense>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

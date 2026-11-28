@@ -63,6 +63,18 @@ Tokens you can type anywhere: `{role} {company} {age} {years} {yearsWords} {name
 
 Your age is never typed anywhere: it comes from Profile > Date of birth and goes up on your birthday at midnight in Settings > Home time zone (India by default), for every visitor.
 
+## The cinema (`/cinema`)
+A separate, end-to-end movie night built from your content:
+box office (poster, showtimes, seat map, a downloadable ticket) → phones notice → a parody certificate → academy-leader countdown → **an animated short film of the whole story** → **interval**, where the visitor picks which scenes play in part two → present day → rolling credits (with the visitor's name) → post-credits scene.
+
+- Every chapter gets an animated set chosen by its illustration (`diary`, `wifi`, `km`, `badge`, `cams`, `sea`, `hack`, `boss`), so new chapters join the film by themselves. Featured projects become the "Things I built" choice.
+- Voice-overs and captions are the same ones the edits use. The score is synthesised live in the browser.
+- **Watch together**: "Watch with friends" makes a party link. Friends pick seats next to each other, the host's playback is mirrored for everyone, reactions float on every screen, and guests vote at the interval. It uses Supabase Realtime (free tier, no tables). In demo mode it works across tabs of one browser.
+- Edit every line in `/admin > Cinema`.
+
+## Read it as… (`/read/...`)
+The same story in seven formats: screenplay, newspaper, comic, interview, letter (addressed to the visitor by name if they booked a ticket), radio (plays the voice-overs back to back, screen off, lock-screen controls) and a printable résumé. Quotes are always your own sentences from the chapters.
+
 ## Voice-over (free, Apache 2.0)
 Kokoro-82M speaks every chapter and every project one sentence at a time, so captions switch exactly when the voice does. Default voice is `am_michael` (clear English, male); Hindi sentences use `hm_omega`. `--engine goonj` switches back to the Indian English Goonj voices.
 
@@ -71,11 +83,13 @@ Every project has a narration script. Type your own in `/admin > Projects > Narr
 1. `/admin > Backup > Download JSON`.
 2. Open `tools/goonj_voiceover.ipynb` in Google Colab (free T4 GPU), upload the JSON, pick a voice (`am_michael`, `am_fenrir`, `bm_george`, ...), run all, download `voice.zip`.
 3. Unzip into `public/voice/`, commit, push. Vercel redeploys.
-4. `/admin > Backup > Import a voice pack`, choose `public/voice/voice-pack.json`.
+4. That's it: the site reads `public/voice/voice-pack.json` on load and links every chapter and project to its file. (`/admin > Backup > Import a voice pack` still works if you want the links saved in Supabase too.)
 
 Or upload a single MP3 on any chapter in `/admin > Chapters > Voice-over`. Visitors can switch voice-over off in the editor's Details panel. Regenerate after editing chapter text: `--only ch-id1,ch-id2` redoes just those.
 
-Local instead of Colab: `pip install "kokoro>=0.9.4" "misaki[en]" huggingface_hub soundfile` plus `espeak-ng` and `ffmpeg`, then `npm run voice -- --content takes-content.json --voice am_michael`.
+**Easiest, on your own computer (any CPU, no GPU, no Hugging Face):** `pip install kokoro-onnx soundfile` and have `ffmpeg` installed, then `npm run voice -- --content takes-content.json --voice am_michael`. The model downloads once from GitHub (about 350 MB) and all chapters and projects take about four minutes. Push `public/voice` and the site links the new files by itself: no admin import needed.
+
+`tools/pronounce.json` decides how things are *said* without changing a single caption: Hinglish phrases are spoken by the Hindi voice from the Devanagari you give, and acronyms are spelled out (`DSATM` → "D S A T M"). Add a line there whenever a word comes out wrong, then regenerate.
 
 ## SEO and AI search
 Every build reads the live content and writes the title, description, social cards, JSON-LD (Person, ProfilePage, projects) and a readable copy of the whole portfolio into `index.html`, plus `robots.txt`, `sitemap.xml` and `llms.txt`. Set `SITE_URL` in Vercel if you use a custom domain. Content edits reach search engines on the next deploy: add a Vercel deploy hook (see DEPLOY.md, section 12).
