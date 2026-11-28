@@ -83,11 +83,13 @@ Every project has a narration script. Type your own in `/admin > Projects > Narr
 1. `/admin > Backup > Download JSON`.
 2. Open `tools/goonj_voiceover.ipynb` in Google Colab (free T4 GPU), upload the JSON, pick a voice (`am_michael`, `am_fenrir`, `bm_george`, ...), run all, download `voice.zip`.
 3. Unzip into `public/voice/`, commit, push. Vercel redeploys.
-4. `/admin > Backup > Import a voice pack`, choose `public/voice/voice-pack.json`.
+4. That's it: the site reads `public/voice/voice-pack.json` on load and links every chapter and project to its file. (`/admin > Backup > Import a voice pack` still works if you want the links saved in Supabase too.)
 
 Or upload a single MP3 on any chapter in `/admin > Chapters > Voice-over`. Visitors can switch voice-over off in the editor's Details panel. Regenerate after editing chapter text: `--only ch-id1,ch-id2` redoes just those.
 
-Local instead of Colab: `pip install "kokoro>=0.9.4" "misaki[en]" huggingface_hub soundfile` plus `espeak-ng` and `ffmpeg`, then `npm run voice -- --content takes-content.json --voice am_michael`.
+**Easiest, on your own computer (any CPU, no GPU, no Hugging Face):** `pip install kokoro-onnx soundfile` and have `ffmpeg` installed, then `npm run voice -- --content takes-content.json --voice am_michael`. The model downloads once from GitHub (about 350 MB) and all chapters and projects take about four minutes. Push `public/voice` and the site links the new files by itself: no admin import needed.
+
+`tools/pronounce.json` decides how things are *said* without changing a single caption: Hinglish phrases are spoken by the Hindi voice from the Devanagari you give, and acronyms are spelled out (`DSATM` → "D S A T M"). Add a line there whenever a word comes out wrong, then regenerate.
 
 ## SEO and AI search
 Every build reads the live content and writes the title, description, social cards, JSON-LD (Person, ProfilePage, projects) and a readable copy of the whole portfolio into `index.html`, plus `robots.txt`, `sitemap.xml` and `llms.txt`. Set `SITE_URL` in Vercel if you use a custom domain. Content edits reach search engines on the next deploy: add a Vercel deploy hook (see DEPLOY.md, section 12).
