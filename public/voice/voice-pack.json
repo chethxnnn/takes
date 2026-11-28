@@ -1,0 +1,92 @@
+{
+  "ch-declaration": {
+    "url": "/voice/ch-declaration.mp3",
+    "duration": 23.95,
+    "cues": [
+      0.0,
+      2.53,
+      8.41,
+      11.34,
+      17.5,
+      20.85
+    ]
+  },
+  "ch-cracked": {
+    "url": "/voice/ch-cracked.mp3",
+    "duration": 33.34,
+    "cues": [
+      0.0,
+      4.46,
+      11.96,
+      14.94,
+      17.2,
+      24.93,
+      30.96
+    ]
+  },
+  "ch-kinemaster": {
+    "url": "/voice/ch-kinemaster.mp3",
+    "duration": 30.6,
+    "cues": [
+      0.0,
+      4.13,
+      9.48,
+      18.66,
+      24.62
+    ]
+  },
+  "ch-captain": {
+    "url": "/voice/ch-captain.mp3",
+    "duration": 12.51,
+    "cues": [
+      0.0,
+      8.3
+    ]
+  },
+  "ch-camera-off": {
+    "url": "/voice/ch-camera-off.mp3",
+    "duration": 29.04,
+    "cues": [
+      0.0,
+      4.93,
+      7.11,
+      10.29,
+      15.24,
+      19.75,
+      23.61
+    ]
+  },
+  "ch-samandar": {
+    "url": "/voice/ch-samandar.mp3",
+    "duration": 27.71,
+    "cues": [
+      0.0,
+      2.58,
+      5.74,
+      7.79,
+      16.5,
+      23.68,
+      25.66
+    ]
+  },
+  "ch-36h": {
+    "url": "/voice/ch-36h.mp3",
+    "duration": 26.78,
+    "cues": [
+      0.0,
+      2.46,
+      8.44,
+      14.69,
+      21.57,
+      24.2
+    ]
+  },
+  "ch-boss": {
+    "url": "/voice/ch-boss.mp3",
+    "duration": 13.21,
+    "cues": [
+      0.0,
+      4.11
+    ]
+  }
+}

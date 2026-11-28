@@ -14,6 +14,7 @@ Locally:
   pip install "kokoro>=0.9.4" misaki[en] huggingface_hub soundfile numpy torch
   (plus espeak-ng and ffmpeg on your PATH)
   python tools/voiceover.py --content takes-content.json --voice en_kabir
+  (Kokoro needs Python 3.10 to 3.12)
 
 --content  a backup JSON from /admin > Backup (or src/data/seed.json)
 --voice    en_aman en_ananya en_arjun en_dev en_divya en_kabir en_nisha en_priya
@@ -79,6 +80,12 @@ def speakable(s):
 
 
 def load(voice):
+    try:
+        import torch  # noqa: F401
+        import kokoro  # noqa: F401
+    except ModuleNotFoundError as e:
+        sys.exit(f"{e.name} is not installed for this Python ({sys.version.split()[0]}).\n"
+                 "Kokoro needs Python 3.10 to 3.12. In Colab, run cell 1 and call /content/venv/bin/python voiceover.py ...")
     import torch
     from huggingface_hub import hf_hub_download
     from kokoro import KModel, KPipeline
