@@ -52,15 +52,15 @@
 .me span i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
 .side-foot .btn { width: 100%; }
 
-.home-main { overflow: auto; padding: 44px clamp(24px, 4vw, 56px) 60px; min-height: 0; }
+.home-main { overflow-y: auto; overflow-x: hidden; padding: 44px clamp(24px, 4vw, 56px) 60px; min-height: 0; }
 .home-head { max-width: 760px; margin-bottom: 30px; }
 .home-hello { font-size: 13px; color: var(--muted); }
 .home-head h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 3.6vw, 48px); line-height: 1.06; letter-spacing: -.025em; margin-top: 10px; text-wrap: balance; }
 .home-sub { font-size: 15px; color: var(--muted); margin-top: 12px; line-height: 1.55; max-width: 600px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 26px 22px; align-items: start; }
-.card { text-align: left; display: flex; flex-direction: column; gap: 12px; border-radius: 14px; outline-offset: 4px; cursor: var(--cur-point); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 26px 22px; align-items: start; }
+.card { min-width: 0; text-align: left; display: flex; flex-direction: column; gap: 12px; border-radius: 14px; outline-offset: 4px; cursor: var(--cur-point); }
 .card.big { grid-column: span 2; grid-row: span 2; }
-.card-thumb { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; transition: transform .25s var(--ease-out); }
+.card-thumb { position: relative; width: 100%; min-width: 0; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; transition: transform .25s var(--ease-out); }
 .card:hover .card-thumb { transform: translateY(-2px); }
 .card:active .card-thumb { transform: scale(.985); }
 .card-thumb .ab-frame { box-shadow: 0 0 0 1px rgba(20, 20, 19, .07), 0 2px 4px rgba(20, 20, 19, .04), 0 18px 40px -22px rgba(60, 40, 20, .35); transition: box-shadow .25s; }
@@ -252,7 +252,7 @@
   .tb-title { max-width: 46%; }
   .home-main { padding: 26px 16px 40px; }
   .home-head .tb-search { width: 100%; margin: 18px 0 0; height: 38px; }
-  .cards { grid-template-columns: 1fr; gap: 26px; }
+  .cards { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .ed-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "center" "tl"; }
   .viewer { padding: 10px 10px 4px; }
   .transport { height: 48px; padding: 0 10px; grid-template-columns: auto 1fr auto; }
