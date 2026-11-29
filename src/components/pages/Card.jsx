@@ -7,6 +7,7 @@ import { download } from '../../lib/exporters';
 import { sfx } from '../../lib/sound';
 import { useToast } from '../../App';
 import { I } from '../ui/Icons';
+import { reachLabel, hasEmail } from '../../lib/guest';
 
 const host = (u = '') => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
 
@@ -15,7 +16,7 @@ function vcard(c) {
   const [first, ...rest] = (p.name || '').split(' ');
   const esc = (s = '') => String(s).replace(/([,;\\])/g, '\\$1');
   return ['BEGIN:VCARD', 'VERSION:3.0', `N:${esc(rest.join(' '))};${esc(first)};;;`, `FN:${esc(p.name)}`,
-    f.role && `TITLE:${esc(f.role)}`, f.company && `ORG:${esc(f.company)}`, `EMAIL;TYPE=INTERNET:${p.email}`,
+    f.role && `TITLE:${esc(f.role)}`, f.company && `ORG:${esc(f.company)}`, hasEmail(c) && `EMAIL;TYPE=INTERNET:${p.email}`,
     `URL:${siteUrl('/')}`, ...(p.socials || []).map((s) => `X-SOCIALPROFILE;TYPE=${esc(s.label.toLowerCase())}:${s.url}`),
     p.location && `ADR;TYPE=HOME:;;;${esc(p.location.split(',')[0])};;;${esc(p.location.split(',').slice(1).join(',').trim())}`,
     `NOTE:${esc(p.tagline || '')}`, 'END:VCARD'].filter(Boolean).join('\r\n');
@@ -46,7 +47,7 @@ export default function Card() {
       <QR value={url} size={128} fg="#141413" bg="#fffefb" label="QR code to the portfolio" />
       <div className="bc-lines">
         <b>Scan to watch the edit</b>
-        <span>{p.email}</span>
+        <span>{reachLabel(c)}</span>
         <span>{host(url)}</span>
         {(p.socials || []).slice(0, 2).map((s) => <span key={s.label}>{host(s.url)}{new URL(s.url, 'https://x.y').pathname.replace(/\/$/, '')}</span>)}
       </div>

@@ -5,7 +5,7 @@ import { buildScenes, visibleSequences } from '../../lib/sequence';
 import { cmd, getNow, ui } from '../../lib/bus';
 import { prefs, toggleSound } from '../../lib/prefs';
 import { visits } from '../../lib/visits';
-import { bookingHref } from '../../lib/guest';
+import { bookingHref, hasEmail, reach, reachLabel } from '../../lib/guest';
 import { sfx } from '../../lib/sound';
 import { useToast } from '../../App';
 import { FORMATS } from '../read/Formats';
@@ -56,13 +56,14 @@ export default function Palette({ onClose }) {
       ...FORMATS.map((f) => ({ g: 'Read', label: `Read as ${f.label.toLowerCase()}`, hint: f.note, icon: I.book, run: go(f.to) })),
       { g: 'Tools', label: 'Cut it for a job description', hint: 'Paste a JD, get a 60-second edit', icon: I.edits, run: go('/cut') },
       { g: 'Tools', label: 'Business card', hint: 'Flip it, scan it, save the contact', icon: I.card, run: go('/card') },
+      { g: 'Tools', label: 'Try BillDost', hint: 'A working sandbox, shop and team side', icon: I.play, run: go('/try/billdost') },
       { g: 'Tools', label: 'Press kit', hint: 'Fact sheet, synopsis, the junket', icon: I.quote, run: go('/press') },
       { g: 'Tools', label: 'Editing lab', hint: 'The Kuleshov experiment', icon: I.eye, run: go('/lab') },
       { g: 'Tools', label: 'Control room', hint: 'Phone remote, voice, clap, hand, tilt', icon: I.phone, run: () => ui.open('control') },
       { g: 'Tools', label: 'Awards shelf', hint: 'What you have unlocked', icon: I.trophy, run: () => ui.open('awards') },
       { g: 'Tools', label: 'Time capsule', hint: 'Leave a note to be opened later', icon: I.calendar, run: () => ui.open('capsule') },
       { g: 'Actions', label: 'Book a screening', hint: 'A short call', icon: I.calendar, run: () => { location.href = bookingHref(c); } },
-      { g: 'Actions', label: 'Copy email', hint: c.profile.email, icon: I.copy, run: async () => { try { await navigator.clipboard.writeText(c.profile.email); toast('Email copied'); } catch { toast(c.profile.email); } } },
+      { g: 'Actions', label: hasEmail(c) ? 'Copy email' : 'Message on LinkedIn', hint: reachLabel(c), icon: hasEmail(c) ? I.copy : I.arrowUpRight, run: async () => { if (!hasEmail(c)) { window.open(reach(c), '_blank', 'noopener'); return; } try { await navigator.clipboard.writeText(c.profile.email); toast('Email copied'); } catch { toast(c.profile.email); } } },
       { g: 'Actions', label: 'Open the résumé', hint: 'PDF', icon: I.arrowUpRight, run: () => window.open(c.profile.resumeUrl, '_blank', 'noopener') },
       { g: 'Actions', label: 'Sound on or off', icon: I.soundOn, run: () => toggleSound() },
       { g: 'Actions', label: 'Captions on or off', icon: I.cc, run: () => prefs.set({ captions: !prefs.get().captions }) },

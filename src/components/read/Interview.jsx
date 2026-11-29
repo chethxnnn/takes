@@ -1,5 +1,6 @@
 import { Hero } from '../cinema/kit';
 import { story, quotable, trimDot, list, plain } from './story';
+import { reach, reachLabel, reachTarget, hasEmail } from '../../lib/guest';
 
 /* The questions are the interviewer's; every answer is the narrator's own text. */
 const ASK = {
@@ -49,7 +50,7 @@ export default function Interview({ c }) {
             <div><dt>Day job</dt><dd>{f.role}, {f.company}</dd></div>
             {s.skills.slice(0, 3).map((g) => <div key={g.id}><dt>{g.group}</dt><dd>{list(g.items.slice(0, 4))}</dd></div>)}
             {p.hindiLine && <div><dt>A line he lives by</dt><dd lang="hi">{p.hindiLine}<small>{p.hindiNote}</small></dd></div>}
-            <div><dt>Reach him</dt><dd><a href={`mailto:${p.email}`}>{p.email}</a></dd></div>
+            <div><dt>Reach him</dt><dd><a href={reach(c)} target={reachTarget(c)} rel="noopener noreferrer">{reachLabel(c)}</a></dd></div>
           </dl>
         </aside>
       </section>

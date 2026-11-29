@@ -155,6 +155,7 @@ export default function Home() {
     ['multiverse', 'Multiverse', I.spark, '', () => nav('/multiverse')],
     ['lab', 'Editing lab', I.eye, '', () => nav('/lab')],
     ['press', 'Press kit', I.quote, '', () => nav('/press')],
+    ['billdost', 'Try BillDost', I.play, 'new', () => nav('/try/billdost')],
     ['awards', 'Awards', I.trophy, Object.keys(visits.get().awards).length || '', () => ui.open('awards')],
   ];
 

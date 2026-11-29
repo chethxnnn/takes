@@ -110,14 +110,15 @@
     "voice": "am_michael"
   },
   "pj-billdost": {
-    "url": "/voice/pj-billdost.mp3?v=710607ed",
-    "duration": 22.22,
+    "url": "/voice/pj-billdost.mp3?v=e99b763b",
+    "duration": 31.7,
     "cues": [
       0.0,
-      5.95,
-      10.12,
-      14.92,
-      16.93
+      2.86,
+      11.29,
+      20.0,
+      25.65,
+      30.29
     ],
     "voice": "am_michael"
   },
@@ -134,24 +135,27 @@
     "voice": "am_michael"
   },
   "pj-frustochat": {
-    "url": "/voice/pj-frustochat.mp3?v=06662376",
-    "duration": 18.89,
+    "url": "/voice/pj-frustochat.mp3?v=26c23876",
+    "duration": 23.78,
     "cues": [
       0.0,
-      5.19,
-      12.95,
-      16.75
+      2.09,
+      3.46,
+      4.94,
+      11.91,
+      15.71,
+      21.65
     ],
     "voice": "am_michael"
   },
   "pj-profileforge": {
-    "url": "/voice/pj-profileforge.mp3?v=a7487ce6",
-    "duration": 16.52,
+    "url": "/voice/pj-profileforge.mp3?v=fc455f4e",
+    "duration": 21.64,
     "cues": [
       0.0,
-      3.37,
-      7.17,
-      13.13
+      2.97,
+      6.77,
+      18.25
     ],
     "voice": "am_michael"
   },
@@ -186,6 +190,43 @@
       4.81,
       11.21,
       14.86
+    ],
+    "voice": "am_michael"
+  },
+  "pj-chethanos": {
+    "url": "/voice/pj-chethanos.mp3?v=1a995dd7",
+    "duration": 24.1,
+    "cues": [
+      0.0,
+      2.29,
+      3.65,
+      13.36,
+      17.14,
+      21.2,
+      22.48
+    ],
+    "voice": "am_michael"
+  },
+  "pj-telebot": {
+    "url": "/voice/pj-telebot.mp3?v=16133c3c",
+    "duration": 24.63,
+    "cues": [
+      0.0,
+      3.95,
+      8.18,
+      18.91,
+      22.73
+    ],
+    "voice": "am_michael"
+  },
+  "pj-admybrand": {
+    "url": "/voice/pj-admybrand.mp3?v=005b844b",
+    "duration": 22.3,
+    "cues": [
+      0.0,
+      7.45,
+      14.58,
+      19.34
     ],
     "voice": "am_michael"
   }

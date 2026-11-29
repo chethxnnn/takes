@@ -8,7 +8,7 @@
     "bio": "Computer Science graduate (DSATM, 9.01 CGPA) who learns by building. I like the architecture, the failures and the reasoning behind every decision more than shortcuts. Comfortable across the stack, increasingly focused on making AI genuinely useful in production. Off the clock I run culture pages, shoot everything with a lens and edit until 3am.",
     "location": "Bengaluru, India",
     "born": "2004-04-20",
-    "email": "chethanseervi2004@gmail.com",
+    "email": "",
     "resumeUrl": "https://drive.google.com/file/d/1iOAhNYJY-ykLxXrJH_Xlak1K2yfj_-g6/view?usp=sharing",
     "status": "Open to new work",
     "hindiLine": "मैं इंजीनियर बनूँगा",
@@ -283,23 +283,26 @@
       "visible": true,
       "featured": true,
       "title": "BillDost",
-      "subtitle": "Billing and invoicing",
+      "subtitle": "Billing SaaS for Indian retailers",
       "type": "Personal",
-      "status": "In progress",
+      "status": "Shipped",
       "year": 2026,
-      "summary": "Billing and invoicing for small businesses that are tired of fighting their own accounts.",
+      "summary": "A multi-tenant billing app for Indian shops: GST bills, stock, udhaar and bills on WhatsApp, with every shop's data walled off by the database itself.",
       "description": "An advanced web application for billing and invoicing, designed so small businesses can streamline their accounting without an accountant on speed dial.",
       "stack": [
-        "React",
-        "Node.js",
-        "Express",
-        "MongoDB",
+        "Next.js 15",
+        "TypeScript",
+        "tRPC",
+        "Zod",
+        "Supabase",
+        "Postgres RLS",
+        "Docker",
         "Tailwind"
       ],
       "image": "https://i.postimg.cc/vZB4vfHP/Screenshot-2026-06-22-131246.png",
-      "liveUrl": "http://billdost.in",
-      "codeUrl": "https://github.com/chethxnnn/BillDost-Landing-Page",
-      "narration": "BillDost is for every small business owner who is tired of fighting their own accounts. Billing and invoicing, without an accountant on speed dial. React up front, Node, Express and MongoDB behind it. It is still in progress. Abhi kaam chal raha hai, but every invoice it makes already has to add up.",
+      "liveUrl": "https://billdost.in",
+      "codeUrl": "https://github.com/chethxnnn/billdost-app",
+      "narration": "BillDost is for the shop down your street. A billing app for Indian retailers: GST bills, stock, udhaar, and the bill lands on the customer's WhatsApp. Every shop's data is walled off by the database itself, so one shop can never see another's, even if my code slips. Next.js, TypeScript and Supabase, running live at billdost.in. And when billing stops at a counter at peak hour, there is no helpdesk. There is me.",
       "voice": {
         "url": "/voice/pj-billdost.mp3?v=710607ed",
         "duration": 22.22,
@@ -321,7 +324,7 @@
       "type": "College",
       "status": "Shipped",
       "year": 2025,
-      "summary": "Helps students find roommates they will actually get along with, using a matching algorithm instead of luck.",
+      "summary": "Roommate matching for students across 100+ profiles: secure sign-up, hashed passwords and a compatibility algorithm instead of luck.",
       "description": "A platform for students to find compatible roommates with an optimised matching algorithm. Secure REST APIs with session based authentication and server side rendering with EJS.",
       "stack": [
         "Node.js",
@@ -351,11 +354,11 @@
       "visible": true,
       "featured": false,
       "title": "FrustoChat",
-      "subtitle": "Real time chat",
+      "subtitle": "Anonymous venting, in real time",
       "type": "Personal",
       "status": "Shipped",
       "year": 2025,
-      "summary": "A real time chat app focused on low latency messaging and a calm interface.",
+      "summary": "Frustrated? Type, relief. Anonymous posts and comments in topic feeds, no account, no tracking, live updates.",
       "description": "A real time chat application with a seamless interface, focused on low latency messaging and a clean, quiet design.",
       "stack": [
         "Next.js",
@@ -366,7 +369,7 @@
       "image": "https://i.postimg.cc/vTBJKYg9/Screenshot-2026-06-22-132354.png",
       "liveUrl": "https://frusto-chat.vercel.app/",
       "codeUrl": "https://github.com/chethxnnn/FrustoChat",
-      "narration": "FrustoChat is a real time chat app, and yes, the name says it all. Messages land almost instantly, the interface stays quiet, and nothing gets in the way of the conversation. Next.js and Socket.io do the heavy lifting. Shipped, and live on Vercel.",
+      "narration": "FrustoChat has one rule. Frustrated? Type, relief. No account, no tracking, just anonymous posts and comments in topic feeds that update live. Next.js and Socket.io do the heavy lifting. It taught me to build things that react to events instead of asking the server every second. Shipped, and live on Vercel.",
       "voice": {
         "url": "/voice/pj-frustochat.mp3?v=06662376",
         "duration": 18.89,
@@ -383,11 +386,11 @@
       "visible": true,
       "featured": false,
       "title": "ProfileForge",
-      "subtitle": "Portfolio generator",
+      "subtitle": "Profile builder and template gallery",
       "type": "Personal",
       "status": "Shipped",
       "year": 2025,
-      "summary": "Forge a professional online presence in minutes from customisable templates.",
+      "summary": "A gamified GitHub profile builder with AI bio generation, a community template gallery with one-click remixing, and a live preview.",
       "description": "A dynamic portfolio generator that lets anyone build a professional online presence quickly from customisable templates.",
       "stack": [
         "React",
@@ -397,7 +400,7 @@
       "image": "https://i.postimg.cc/RZrY7QTk/Screenshot-2026-06-22-132514.png",
       "liveUrl": "https://profile-forge.vercel.app",
       "codeUrl": "https://github.com/chethxnnn/ProfileForge",
-      "narration": "ProfileForge is a portfolio generator. Slightly ironic, considering you are watching mine. Pick a template, fill in your story, and you have a professional online presence in minutes. Built with React and Tailwind, and shipped on Vercel.",
+      "narration": "ProfileForge builds GitHub profiles. Slightly ironic, considering you are watching mine. It turns writing a profile into a small game, writes your bio with AI, and lets you remix templates other people shared, with a live preview as you go. Built with React and Tailwind, and shipped on Vercel.",
       "voice": {
         "url": "/voice/pj-profileforge.mp3?v=a7487ce6",
         "duration": 16.52,
@@ -418,7 +421,7 @@
       "type": "College",
       "status": "Shipped",
       "year": 2024,
-      "summary": "A machine learning model that rates how sustainable your lifestyle is, then tells you what to change.",
+      "summary": "A Random Forest model that rates how sustainable your lifestyle is, about 85 percent accurate on held-out data, served to 100+ users with a carbon calculator and challenges.",
       "description": "Predicts a sustainable lifestyle rating with personalised insights. I preprocessed the data, trained a Random Forest model and wrapped it in a Flask backend with a chatbot API.",
       "stack": [
         "Python",
@@ -448,14 +451,15 @@
       "title": "Virtual Assistant",
       "subtitle": "Voice driven automation",
       "type": "College",
-      "status": "Shipped",
-      "year": 2023,
-      "summary": "Understands natural language commands, fetches information and automates desktop tasks.",
+      "status": "In progress",
+      "year": 2024,
+      "summary": "A desktop assistant that listens and acts: voice commands that control the computer, with search over local knowledge.",
       "description": "An AI powered assistant that understands natural language, fetches information and automates everyday desktop tasks.",
       "stack": [
         "Python",
-        "SpeechRecognition",
-        "NLP"
+        "Tkinter",
+        "FAISS",
+        "Embeddings"
       ],
       "image": "",
       "liveUrl": "",
@@ -480,12 +484,12 @@
       "subtitle": "Constraint scheduling",
       "type": "College",
       "status": "Shipped",
-      "year": 2023,
-      "summary": "Schedules a whole college around rooms, teachers and course constraints, automatically.",
+      "year": 2024,
+      "summary": "A Java program that fits every class into a slot around rooms, capacities and teacher availability, and honestly reports what could not be scheduled.",
       "description": "A Java system that builds timetables dynamically by balancing room availability, teacher schedules and course constraints.",
       "stack": [
         "Java",
-        "Algorithms"
+        "Constraint solving"
       ],
       "image": "",
       "liveUrl": "",
@@ -502,6 +506,71 @@
           14.86
         ]
       }
+    },
+    {
+      "id": "pj-chethanos",
+      "visible": true,
+      "featured": false,
+      "title": "chethanOS",
+      "subtitle": "The GitHub profile that boots",
+      "type": "Personal",
+      "status": "Shipped",
+      "year": 2025,
+      "summary": "A GitHub profile that boots like an operating system, drawn entirely in hand-written animated SVG, with a passphrase puzzle hidden in real repository data.",
+      "description": "No JavaScript, no GitHub Actions, no bots, no badge services. Every graphic is a hand-written SVG animated with CSS inside the file, a light-mode build behaves like a setup program, and every animation respects reduced motion. Sectors of the profile each hide one letter of a passphrase.",
+      "stack": [
+        "SVG",
+        "CSS animation",
+        "Python"
+      ],
+      "image": "",
+      "liveUrl": "https://github.com/chethxnnn",
+      "codeUrl": "https://github.com/chethxnnn/chethxnnn",
+      "narration": "Most GitHub profiles load. Mine boots. chethanOS is a profile that starts up like an old operating system, drawn entirely in hand-written animated SVG. No JavaScript, no bots, no badge services. And hidden across it, one letter at a time, is a passphrase. Go on. Try to crack it."
+    },
+    {
+      "id": "pj-telebot",
+      "visible": true,
+      "featured": false,
+      "title": "DSI Telebot",
+      "subtitle": "Placement drives, sorted",
+      "type": "College",
+      "status": "Shipped",
+      "year": 2026,
+      "summary": "Reads a messy college placement channel and turns every drive into a clean sheet: company, roles, pay, eligibility and deadlines, synced automatically.",
+      "description": "A Telethon scraper with a layered pattern parser, incremental sync so nothing repeats, a FastAPI backend on Vercel, a one-click dashboard and automatic sync to a styled Google Sheet. Built for a whole college batch.",
+      "stack": [
+        "Python",
+        "Telethon",
+        "FastAPI",
+        "Vercel",
+        "Google Sheets"
+      ],
+      "image": "",
+      "liveUrl": "https://dsi-telebot.vercel.app",
+      "codeUrl": "https://github.com/chethxnnn/dsi_telebot",
+      "narration": "Every placement season, our college channel was chaos. Hundreds of messy posts, deadlines buried in paragraphs. So I built a bot that reads the channel, pulls out the company, the roles, the pay, who can apply and by when, and drops it all into one clean sheet. It syncs by itself, and it never repeats a post. Built for my whole batch."
+    },
+    {
+      "id": "pj-admybrand",
+      "visible": true,
+      "featured": false,
+      "title": "ADmyBRAND AI Suite",
+      "subtitle": "An AI marketing landing page",
+      "type": "Personal",
+      "status": "Shipped",
+      "year": 2025,
+      "summary": "A complete AI marketing product page in plain HTML, CSS and JavaScript, no framework, with a component library and a written report of how AI helped build it.",
+      "description": "Features, analytics, pricing tiers, testimonials and FAQ, built framework-free.",
+      "stack": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "image": "",
+      "liveUrl": "https://admybrand-ai-suite-lilac.vercel.app",
+      "codeUrl": "https://github.com/chethxnnn/admybrand-ai-suite",
+      "narration": "ADmyBRAND is a full product page for an AI marketing suite, built with no framework at all. Plain HTML, CSS and JavaScript, pricing, analytics, testimonials, the lot. It even ships with a report of exactly how AI helped build it. Because if AI helped, you should say so."
     }
   ],
   "experience": [
@@ -509,41 +578,67 @@
       "id": "jb-kpmg",
       "visible": true,
       "company": "KPMG India",
-      "role": "Developer",
+      "role": "Analyst, Technology Enablement",
       "location": "Bengaluru",
-      "start": "Jan 2026",
+      "start": "Oct 2026",
       "end": "",
-      "summary": "Automating business processes and building AI on top of SAP.",
+      "summary": "Enterprise SAP applications, automation and applied AI in the SAP BTP practice.",
       "points": [
-        "Business Process Automation, ABAP, RAP and SAP UI5 Fiori",
-        "Backend developer on an AI powered SAP assistant built with Flask, FAISS and Next.js",
-        "Frontend developer on the FIEM Industries supplier portal in React and Node.js"
+        "Designed and built a five-app master-data suite for a telecom in-building coverage programme, and set the design standard the suite follows",
+        "Built an AI billing app on SAP BTP whose assistant answers from real data across 31 intents and cannot invent a figure",
+        "Rebuilt a static pricing prototype into a full project pricing and billing lifecycle app, verified by 232 automated checks",
+        "Validated AI-extracted invoice data and an 18-use-case procurement automation catalogue against real SAP scope"
       ],
       "stack": [
-        "SAP BPA",
-        "ABAP",
-        "RAP",
+        "React",
         "SAP UI5",
+        "SAP BTP",
+        "OData",
+        "SAP BPA",
+        "SAP AI Core",
+        "Vite",
+        "Cloud Foundry"
+      ]
+    },
+    {
+      "id": "jb-kpmg-intern",
+      "visible": true,
+      "company": "KPMG India",
+      "role": "Technology Enablement SAP Intern",
+      "location": "Bengaluru",
+      "start": "Jan 2026",
+      "end": "Jul 2026",
+      "summary": "Supplier portal frontend, an AI assistant backend and process automation on SAP.",
+      "points": [
+        "Owned the frontend of an enterprise supplier portal: 12 React apps over SAP ABAP OData services through one reusable, authenticated data layer",
+        "Built the backend of a retrieval assistant over 60+ SAP documents with Flask, SAP AI Core embeddings and FAISS",
+        "Deployed two SAP Build Process Automation bots that remove 4 to 5 hours of repetitive checking a month"
+      ],
+      "stack": [
+        "React",
+        "Node.js",
+        "OData",
         "Flask",
         "FAISS",
+        "SAP AI Core",
         "Next.js",
-        "React",
-        "Node.js"
+        "SAP BPA",
+        "SAP UI5"
       ]
     },
     {
       "id": "jb-varcons",
       "visible": true,
       "company": "Varcons Technologies",
-      "role": "Full Stack Developer",
+      "role": "Full Stack Developer Intern",
       "location": "Bengaluru",
       "start": "May 2024",
       "end": "Jul 2024",
       "summary": "First real client work, end to end.",
       "points": [
-        "Built a web template for Azayd IT Consulting Services",
+        "Shipped a production website for an IT consulting client, to someone else's spec",
         "Designed and integrated its MySQL database",
-        "Shipped frontend and backend features with the team"
+        "Built frontend and backend features in Node.js and Express"
       ],
       "stack": [
         "HTML",
@@ -593,9 +688,10 @@
       "visible": true,
       "group": "Languages",
       "items": [
-        "Java",
-        "Python",
         "JavaScript",
+        "TypeScript",
+        "Python",
+        "Java",
         "SQL"
       ]
     },
@@ -608,6 +704,7 @@
         "Next.js",
         "Node.js",
         "Express",
+        "tRPC",
         "Flask",
         "Tailwind"
       ]
@@ -617,10 +714,13 @@
       "visible": true,
       "group": "Data and AI",
       "items": [
+        "Postgres",
+        "Supabase",
         "MongoDB",
         "MySQL",
         "FAISS",
         "Embeddings",
+        "RAG",
         "LLMs"
       ]
     },
@@ -629,12 +729,13 @@
       "visible": true,
       "group": "SAP",
       "items": [
+        "SAP BTP",
         "UI5 Fiori",
-        "ABAP",
-        "RAP",
-        "BPA",
+        "OData",
+        "SAP BPA",
         "AI Core",
-        "BTP"
+        "ABAP (working)",
+        "RAP (working)"
       ]
     },
     {
@@ -671,8 +772,8 @@
       "handle": "apna.culturez",
       "url": "https://instagram.com/apna.culturez",
       "avatar": "",
-      "statValue": "5M+",
-      "statLabel": "views across pages",
+      "statValue": "5.4M+",
+      "statLabel": "views across the network",
       "description": "Celebrates the heritage, traditions and heartfelt moments of Marwadi culture. Wedding rituals, folk songs, collaborations and countless covered weddings. Rooted in culture, captured with love."
     },
     {
@@ -683,8 +784,8 @@
       "handle": "namma.culturez",
       "url": "https://instagram.com/namma.culturez",
       "avatar": "",
-      "statValue": "6K+",
-      "statLabel": "followers in the network",
+      "statValue": "Kannada",
+      "statLabel": "edition for an underserved audience",
       "description": "The same culture page formula, localised for a Kannada speaking audience with curated regional storytelling."
     },
     {
@@ -700,27 +801,15 @@
       "description": "A personal outlet for typography edits. I say whatever I want, edit it, and post it."
     },
     {
-      "id": "cn-confess-ig",
-      "visible": true,
-      "platform": "instagram",
-      "name": "dsatm.confess",
-      "handle": "dsatm.confess",
-      "url": "https://instagram.com/dsatm.confess",
-      "avatar": "",
-      "statValue": "Anon",
-      "statLabel": "campus confessions",
-      "description": "An anonymous confession page where students can speak freely. Privacy strictly protected, environment kept safe."
-    },
-    {
       "id": "cn-chethan-yt",
       "visible": true,
       "platform": "youtube",
-      "name": "Chethan Seervi",
+      "name": "ChethanLucky",
       "handle": "@ChethanLucky",
       "url": "https://www.youtube.com/@ChethanLucky",
       "avatar": "",
-      "statValue": "400K+",
-      "statLabel": "total views",
+      "statValue": "Since 2017",
+      "statLabel": "song mixes",
       "description": "Where it all began. Clash of Clans, Mini Militia and PUBG videos, song remixes and tech tutorials, then full blown entertainment. A documentary of a creative evolution."
     },
     {
@@ -743,8 +832,8 @@
       "handle": "in/chethxnnn",
       "url": "https://www.linkedin.com/in/chethxnnn/",
       "avatar": "",
-      "statValue": "9K+",
-      "statLabel": "connections",
+      "statValue": "Hire",
+      "statLabel": "the professional side",
       "description": "Purely for networking. Learning how the corporate world works by talking to as many different minds as I can."
     },
     {
@@ -1020,8 +1109,7 @@
     "instagramUsernames": [
       "apna.culturez",
       "namma.culturez",
-      "bakbak.exe",
-      "dsatm.confess"
+      "bakbak.exe"
     ],
     "manual": {
       "totalViews": 5400000,

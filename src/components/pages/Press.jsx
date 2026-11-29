@@ -10,6 +10,7 @@ import { buildFilm, runtimeLabel } from '../cinema/film';
 import { CHAPTER_SETS } from '../cinema/scenes';
 import { story, plain, quotable } from '../read/story';
 import { I } from '../ui/Icons';
+import { reach, reachLabel, reachTarget } from '../../lib/guest';
 
 /** One frame of the film, frozen, scaled to its box. */
 function Still({ s, p = 0.6 }) {
@@ -61,7 +62,7 @@ export default function Press() {
 
   const kit = () => {
     const md = [`# ${c.settings.appName || 'Takes'}: press kit`, '', `**Logline.** ${c.profile.tagline}`, '', `**Synopsis.** ${plain(c.profile.lede)} ${plain(c.profile.bio)}`, '', '## Fact sheet', ...facts.map(([k, v]) => `- ${k}: ${v}`), '',
-      '## Chapters', ...s.chapters.map((x, i) => `${i + 1}. ${x.title} (${x.when})`), '', '## Contact', `- ${c.profile.email}`, ...(c.profile.socials || []).map((x) => `- ${x.label}: ${x.url}`), `- ${location.origin}`, ''].join('\n');
+      '## Chapters', ...s.chapters.map((x, i) => `${i + 1}. ${x.title} (${x.when})`), '', '## Contact', `- ${reachLabel(c)}`, ...(c.profile.socials || []).map((x) => `- ${x.label}: ${x.url}`), `- ${location.origin}`, ''].join('\n');
     sfx.chime(); download('takes-press-kit.md', md, 'text/markdown');
   };
 
@@ -110,7 +111,7 @@ export default function Press() {
         <section className="pr-crew">
           <h2>Cast and crew</h2>
           <dl>{[['Written and directed by', f.name], ['Starring', `${f.name} as himself`], ['Edited by', f.name], ['Production', c.copy?.clapperProduction || 'Takes']].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-          <p className="pr-contact">Press and hiring: <a href={`mailto:${c.profile.email}`}>{c.profile.email}</a></p>
+          <p className="pr-contact">Press and hiring: <a href={reach(c)} target={reachTarget(c)} rel="noopener noreferrer">{reachLabel(c)}</a></p>
         </section>
       </main>
     </div>

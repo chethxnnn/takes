@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { I } from '../ui/Icons';
@@ -8,6 +8,7 @@ import { useP } from '../../lib/clock';
 import { usePrefs, prefs, toggleSound } from '../../lib/prefs';
 import { fmt, ago } from '../../lib/stats';
 import { sfx } from '../../lib/sound';
+import { reach, reachLabel, reachTarget, hasEmail } from '../../lib/guest';
 
 /* ───────── Bin (left) ───────── */
 export function Bin({ scenes, idx, onPick, content, seqId }) {
@@ -84,7 +85,7 @@ export function Inspector({ scene, stats }) {
       body = <><div className="ins-k">Transcript{d.voice?.url ? ' · voice-over' : ''}</div><Transcript scene={scene} /></>;
       break;
     case 'project':
-      body = <><div className="ins-k">Narration{d.voice?.url ? ' · voice-over' : ''}</div><Transcript scene={scene} />{String(d.description || '').split('\n').filter(Boolean).map((x, i) => <p key={i} className="ins-text">{x}</p>)}<div className="ins-k">Built with</div><div className="chips">{(d.stack || []).map((x) => <span key={x}>{x}</span>)}</div><div className="ins-links"><L href={d.liveUrl} pri>Live site</L><L href={d.codeUrl}>Source</L></div></>;
+      body = <><div className="ins-k">Narration{d.voice?.url ? ' · voice-over' : ''}</div><Transcript scene={scene} />{String(d.description || '').split('\n').filter(Boolean).map((x, i) => <p key={i} className="ins-text">{x}</p>)}<div className="ins-k">Built with</div><div className="chips">{(d.stack || []).map((x) => <span key={x}>{x}</span>)}</div><div className="ins-links">{/billdost/i.test(d.id || d.title || '') && <Link className="btn primary" to="/try/billdost" onClick={() => sfx.tap()}>Try it here</Link>}<L href={d.liveUrl} pri>Live site</L><L href={d.codeUrl}>Source</L></div></>;
       break;
     case 'job':
       body = <><p className="ins-text">{d.summary}</p><ul className="ins-list">{(d.points || []).map((x, i) => <li key={i}>{x}</li>)}</ul><div className="ins-k">Kit</div><div className="chips">{(d.stack || []).map((x) => <span key={x}>{x}</span>)}</div></>;
@@ -112,7 +113,7 @@ export function Inspector({ scene, stats }) {
       body = <p className="ins-text">{d.body}</p>;
       break;
     case 'contact':
-      body = <><dl className="kv"><div><dt>Email</dt><dd><a href={`mailto:${d.email}`}>{d.email}</a></dd></div><div><dt>Based in</dt><dd>{d.location}</dd></div></dl><div className="ins-links"><L href={d.resumeUrl} pri>Résumé</L>{(d.socials || []).map((s) => <L key={s.label} href={s.url}>{s.label}</L>)}</div></>;
+      body = <><dl className="kv"><div><dt>{hasEmail({ profile: d }) ? 'Email' : 'Write'}</dt><dd><a href={reach({ profile: d })} target={reachTarget({ profile: d })} rel="noopener noreferrer">{reachLabel({ profile: d })}</a></dd></div><div><dt>Based in</dt><dd>{d.location}</dd></div></dl><div className="ins-links"><L href={d.resumeUrl} pri>Résumé</L>{(d.socials || []).map((s) => <L key={s.label} href={s.url}>{s.label}</L>)}</div></>;
       break;
     case 'code':
       body = <><p className="ins-text">{d.note}</p><dl className="kv"><div><dt>File</dt><dd>{d.file}</dd></div><div><dt>Lines</dt><dd className="num">{d.code.split('\n').length}</dd></div></dl><div className="ins-links"><L href={`https://github.com/chethxnnn/takes/blob/main/${d.file}`} pri>Read the whole file</L></div></>;

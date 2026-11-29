@@ -6,6 +6,7 @@ import { sfx } from '../../lib/sound';
 import { timeline } from './film';
 import { Leader, Opening, ChapterScene, ProjectScene, MediaScene, NowScene, Stinger, PartTwo } from './scenes';
 import { C, prog, fadeIn, Title, Mono } from './kit';
+import GenreScene from './genre/GenreScene';
 
 /* ───────── The phone notice ───────── */
 function Silence({ s }) {
@@ -25,7 +26,7 @@ function Silence({ s }) {
 
 /* ───────── The certificate. A fictional board, clearly a parody ───────── */
 function Certificate({ s }) {
-  const cin = s.content.cinema || {};
+  const cin = s.film ? { ...(s.content.cinema || {}), rating: s.film.rating, languages: 'English', warnings: [s.film.ratingNote, `Genre: ${s.film.genre}`] } : (s.content.cinema || {});
   const no = `TK/${(s.facts.city || 'BLR').slice(0, 3).toUpperCase()}/${s.facts.year}/${String(s.runtime | 0).padStart(4, '0')}`;
   return (
     <svg className="fs" viewBox="0 0 1920 804" aria-hidden="true" style={{ background: '#07080b' }}>
@@ -38,7 +39,7 @@ function Certificate({ s }) {
         <text x="960" y="170" textAnchor="middle" fontFamily="var(--serif)" fontStyle="italic" fontSize="21" fill="#6b5640">A fictional board, for a true story</text>
         <g transform="translate(1370 168)"><circle r="64" fill="#3b2a1c" /><text y="-4" textAnchor="middle" fontFamily="var(--sans)" fontWeight="800" fontSize="46" fill="#f4ecd8">{(cin.rating || 'U/A').split(' ')[0]}</text><text y="34" textAnchor="middle" fontFamily="var(--sans)" fontWeight="700" fontSize="24" fill="#f4ecd8">{(cin.rating || '').split(' ').slice(1).join(' ')}</text></g>
         <path d="M520 220 H1400" stroke="#7a5b3a" strokeWidth="1.5" />
-        {[['Title of the film', (s.content.settings.appName || 'Takes').toUpperCase()], ['Language', cin.languages || 'English'], ['Length', s.runtimeLabel], ['Certificate no.', no]].map(([k, v], i) => (
+        {[['Title of the film', (s.film?.title || s.content.settings.appName || 'Takes').toUpperCase()], ['Language', cin.languages || 'English'], ['Length', s.runtimeLabel], ['Certificate no.', no]].map(([k, v], i) => (
           <g key={k}><text x="540" y={272 + i * 46} fontFamily="var(--sans)" fontSize="21" fill="#6b5640">{k}</text><text x="820" y={272 + i * 46} fontFamily="var(--serif)" fontSize="27" fill="#2a1f15">{v}</text></g>
         ))}
         <text x="540" y="480" fontFamily="var(--serif)" fontStyle="italic" fontSize="22" fill="#4a3826">Examined and found fit for public exhibition, with the following notes:</text>
@@ -59,12 +60,13 @@ function Credits({ s }) {
   const vis = (a = []) => a.filter((x) => x && x.visible !== false);
   const places = [...new Set([...vis(c.education).map((e) => e.school), ...vis(c.experience).map((j) => j.company), fx.city].filter(Boolean))];
   const kit = vis(c.skills).slice(0, 4);
-  const voiced = c.chapters.some((x) => x.voice?.url);
+  const voiced = s.film ? true : c.chapters.some((x) => x.voice?.url);
   const block = (role, names) => (names.length ? <div className="cr-b" key={role}><span>{role}</span>{names.map((n) => <b key={n}>{n}</b>)}</div> : null);
   return (
     <div className="credits">
       <div className="cr-roll">
-        <div className="cr-title">{c.settings.appName || 'Takes'}</div>
+        <div className="cr-title">{s.film?.title || c.settings.appName || 'Takes'}</div>
+        {s.film && block('A', [`${s.film.genre.toLowerCase()} cut of the same true story`])}
         {block('Written and directed by', [fx.name])}
         {block('Starring', [`${fx.name} as himself`])}
         {block('Edited by', [fx.name])}
@@ -72,8 +74,9 @@ function Credits({ s }) {
         {block('Original score', ['Synthesised live, in your browser'])}
         {block('Locations', places)}
         {kit.length ? block('Equipment', kit.map((g) => `${g.group}: ${(g.items || []).slice(0, 4).join(', ')}`)) : null}
-        {block('Also produced', vis(c.projects).map((p) => p.title))}
+        {!s.film && block('Also produced', vis(c.projects).map((p) => p.title))}
         {block('Special thanks', [s.guest, ...(cin.thanks || [])].filter(Boolean))}
+        {s.audience?.length ? <div className="cr-b cr-aud"><span>And the audience</span><p>{s.audience.map((n, i) => <b key={`${n}${i}`} className={n === s.guestFirst ? 'me' : ''}>{n}</b>)}</p></div> : null}
         <p className="cr-note">{cin.disclaimer}</p>
         <p className="cr-note">Filmed on location in {fx.location}. © {fx.year} {fx.name}.</p>
       </div>
@@ -113,7 +116,7 @@ function Intertitle({ s }) {
   return <div className="intertitle" aria-live="polite"><p key={k}>{lines[k]}</p></div>;
 }
 
-const SCENE = { tcard: TCard, silence: Silence, certificate: Certificate, leader: Leader, opening: Opening, chapter: ChapterScene, project: ProjectScene, media: MediaScene, now: NowScene, credits: Credits, stinger: Stinger, part2: PartTwo };
+const SCENE = { tcard: TCard, silence: Silence, certificate: Certificate, leader: Leader, opening: Opening, chapter: ChapterScene, project: ProjectScene, media: MediaScene, now: NowScene, credits: Credits, stinger: Stinger, part2: PartTwo, genre: GenreScene };
 
 /** Lower-third chapter card, the first few seconds of every chapter. */
 function ChapterCard({ card }) {
@@ -215,7 +218,7 @@ const Film = forwardRef(function Film({ reel, ctx, captions = true, voiceOn = tr
   return (
     <div className="film-stage" ref={stage}>
       <audio ref={audio} preload="auto" hidden />
-      <div className={`film-frame ${silent ? 'silent' : ''}`} ref={frame}>
+      <div className={`film-frame ${silent ? 'silent' : ''} ${scene.grade ? `fg-${scene.grade}` : ''}`} ref={frame}>
         <div className="film-scene" key={scene.key}><Comp s={s} /></div>
         {scene.card && <ChapterCard card={scene.card} />}
         {silent ? (scene.script && <Intertitle s={s} />) : (captions && scene.script && <Subtitles s={s} />)}

@@ -17,7 +17,7 @@ export const SECTIONS = [
       { key: 'bio', label: 'Bio', type: 'textarea', hint: TOKEN_HELP },
       { key: 'location', label: 'Location', type: 'text' },
       { key: 'status', label: 'Availability', type: 'text', hint: 'For example "Open to new work".' },
-      { key: 'email', label: 'Email', type: 'text' },
+      { key: 'email', label: 'Public email', type: 'text', hint: 'Only a professional inbox. Leave empty and every "write to me" goes to your LinkedIn instead, so no personal address appears anywhere.' },
       { key: 'resumeUrl', label: 'Résumé link', type: 'url' },
       { key: 'born', label: 'Date of birth', type: 'text', hint: 'YYYY-MM-DD. Your age is worked out from this every day, so every {age} and {yearsWords} on the site goes up on your birthday by itself.' },
       { key: 'hindiLine', label: 'Hindi line', type: 'text' },

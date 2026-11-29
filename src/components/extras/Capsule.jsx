@@ -3,6 +3,7 @@ import { useContent, publicInsert } from '../../lib/content';
 import { guest } from '../../lib/guest';
 import { sfx } from '../../lib/sound';
 import Modal from './Modal';
+import { reach, hasEmail } from '../../lib/guest';
 
 const WHEN = [['3m', 'In 3 months', 90], ['1y', 'In a year', 365], ['5y', 'In five years', 1826]];
 
@@ -27,7 +28,8 @@ export default function Capsule({ onClose }) {
     const ok = await publicInsert('capsules', { name: name.trim().slice(0, 60) || null, note: note.trim().slice(0, 1200), opens_at: at.toISOString().slice(0, 10), company: g.company || null });
     if (!ok) {
       const d = at.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
-      location.href = `mailto:${c.profile.email}?subject=${encodeURIComponent(`Time capsule: open on ${d}`)}&body=${encodeURIComponent(`${note.trim()}\n\n${name.trim()}`)}`;
+      if (hasEmail(c)) location.href = reach(c, `Time capsule: open on ${d}`, `${note.trim()}\n\n${name.trim()}`);
+      else { try { await navigator.clipboard.writeText(`Time capsule, open on ${d}:\n\n${note.trim()}\n\n${name.trim()}`); } catch { /* ignore */ } window.open(reach(c), '_blank', 'noopener'); }
     }
     setTimeout(() => { sfx.chime(); setState(ok ? 'sealed' : 'mailed'); }, 900);
   };

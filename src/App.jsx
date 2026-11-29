@@ -19,6 +19,7 @@ const Card = lazy(() => import('./components/pages/Card'));
 const Press = lazy(() => import('./components/pages/Press'));
 const Lab = lazy(() => import('./components/pages/Lab'));
 const Multiverse = lazy(() => import('./components/pages/Multiverse'));
+const TryBillDost = lazy(() => import('./components/billdost/Sandbox'));
 const Blank = () => <div className="desk" />;
 const Router = import.meta.env.VITE_ROUTER === 'hash' ? HashRouter : BrowserRouter;
 
@@ -90,6 +91,7 @@ export default function App() {
             <Route path="/press" element={<Suspense fallback={<Blank />}><Press /></Suspense>} />
             <Route path="/lab" element={<Suspense fallback={<Blank />}><Lab /></Suspense>} />
             <Route path="/multiverse" element={<Suspense fallback={<div className="mv" />}><Multiverse /></Suspense>} />
+            <Route path="/try/billdost" element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#f5f5f7' }} />}><TryBillDost /></Suspense>} />
             <Route path="/admin/*" element={<Suspense fallback={<div className="adm-boot" />}><Admin /></Suspense>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

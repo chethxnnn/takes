@@ -1,0 +1,142 @@
+{
+ "id": "repository",
+ "title": "The Repository",
+ "genre": "Horror",
+ "grade": "horror",
+ "mood": "horror",
+ "rating": "A",
+ "ratingNote": "Contains bugs, 3 am deploys and one typo that refuses to die",
+ "tagline": "Nothing he ever built is allowed to die.",
+ "logline": "A boy writes the same word in every school diary. Twenty years later, nothing he builds is allowed to die. Not the typos. Not the bugs.",
+ "voice": {
+  "name": "am_onyx",
+  "speed": 0.82,
+  "fx": "aecho=0.8:0.85:60|120:0.35|0.25,lowpass=f=5200,volume=1.4"
+ },
+ "poster": {
+  "bg": "#0a0b10",
+  "fg": "#e6e8ee",
+  "accent": "#d64a3a",
+  "art": "crypt"
+ },
+ "trailer": [
+  "Nineteen repositories.",
+  "None of them deleted.",
+  "Typos and all."
+ ],
+ "scenes": [
+  {
+   "id": "s01",
+   "set": "card",
+   "text": "",
+   "props": {
+    "lines": [
+     "Some things you build",
+     "never leave you."
+    ]
+   },
+   "dur": 4.5
+  },
+  {
+   "id": "s02",
+   "set": "chapter",
+   "text": "Every horror story starts with a birth. This one starts in 2004, in Bengaluru, with a baby who would one day refuse to let anything he made die.",
+   "props": {
+    "art": "diary"
+   },
+   "p": [
+    0.0,
+    0.45
+   ]
+  },
+  {
+   "id": "s03",
+   "set": "chapter",
+   "text": "Every school diary had one field called AIM. Every year, the same answer appeared. Main engineer banunga. Nobody wrote it for him. It just kept coming back.",
+   "props": {
+    "art": "diary"
+   },
+   "p": [
+    0.45,
+    1.0
+   ]
+  },
+  {
+   "id": "s04",
+   "set": "chapter",
+   "text": "At eleven he learned the first rule of the dark. Every locked door has a weakness. He found the neighbour's WiFi password before he found algebra. He called it learning. The house called it a very high electricity bill.",
+   "props": {
+    "art": "wifi"
+   }
+  },
+  {
+   "id": "s05",
+   "set": "chapter",
+   "text": "At fifteen he started a YouTube channel and edited on a phone. Then the strikes came. One. Two. Three. He never understood why. He kept uploading anyway.",
+   "props": {
+    "art": "km"
+   }
+  },
+  {
+   "id": "s06",
+   "set": "chapter",
+   "text": "Then the whole world went silent. A year and a half of online coaching. Camera off. Mic muted. The dream college slipped away in a room full of people who were not really there.",
+   "props": {
+    "art": "cams"
+   }
+  },
+  {
+   "id": "s07",
+   "set": "chapter",
+   "text": "He survived. Computer science. A sea of people smarter than him. He topped the first semester anyway.",
+   "props": {
+    "art": "sea"
+   }
+  },
+  {
+   "id": "s08",
+   "set": "firstrepo",
+   "text": "This is where it gets frightening. In February 2024 he started building in public. His very first repository had a typo in its description. A normal person would delete it. He did not. It is still there. Watching."
+  },
+  {
+   "id": "s09",
+   "set": "crypt",
+   "text": "Nineteen repositories in twenty-one months. Not one deleted. Typos and all. He keeps his worst work alive on purpose, because the learning is the interesting part."
+  },
+  {
+   "id": "s10",
+   "set": "shop",
+   "text": "Now he has users. Real shops run their counters on BillDost, a billing app he built alone. And when billing stops at peak hour, there is no helpdesk behind him. There is no one else in the building.",
+   "props": {
+    "fixedAt": 1.2
+   }
+  },
+  {
+   "id": "s11",
+   "set": "doors",
+   "text": "The worst thing that can haunt a billing app is one shop seeing another shop's money. Early on he found a path where only his own code stood guard. It worked. But working is not safe. So he moved the lock into the database itself. Now every door refuses a stranger, even if his code ever forgets."
+  },
+  {
+   "id": "s12",
+   "set": "deploy",
+   "text": "At work, the monster wears a different face. Enterprise deploys that fail at three in the morning. He does not guess. He takes the failure apart, layer by layer, until he can explain every file by what breaks without it. Then he writes it down, so it never costs anyone twice."
+  },
+  {
+   "id": "s13",
+   "set": "dawn",
+   "text": "So here is the truth about the horror. Nothing he builds is allowed to die. Not the typos. Not the bugs. Not the boy who wrote the same word in every diary.",
+   "props": {
+    "now": ""
+   }
+  }
+ ],
+ "stinger": {
+  "id": "s99",
+  "set": "dawn",
+  "text": "",
+  "props": {
+   "now": "Analyst, KPMG India"
+  },
+  "dur": 7
+ }
+}

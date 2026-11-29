@@ -3,6 +3,7 @@ import { fmt } from '../../lib/stats';
 import { buildScenes, visibleSequences } from '../../lib/sequence';
 import { QR, siteUrl } from '../../lib/qr';
 import { story, host, plain } from './story';
+import { reach, reachLabel, hasEmail } from '../../lib/guest';
 
 /** Paper that plays: a QR code beside each line that opens the edit at that exact second. */
 function useMoments(c) {
@@ -34,7 +35,7 @@ export default function Resume({ c, stats }) {
         <a className="cv-qr cv-qr-top" href={home} aria-label="Open the interactive version"><QR value={home} size={72} fg="#141413" bg="#fff" margin={1} label="QR code: the interactive version" /><span>This résumé plays. Scan any code.</span></a>
         <ul className="cv-contact">
           <li>{p.location}</li>
-          <li><a href={`mailto:${p.email}`}>{p.email}</a></li>
+          {hasEmail(c) && <li><a href={reach(c)}>{reachLabel(c)}</a></li>}
           {(p.socials || []).slice(0, 3).map((x) => <li key={x.label}><a href={x.url}>{host(x.url)}{new URL(x.url, 'https://x.y').pathname.replace(/\/$/, '')}</a></li>)}
         </ul>
       </header>

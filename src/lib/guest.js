@@ -34,5 +34,20 @@ export function bookingHref(c, topic = 'A screening') {
     } catch { return url; }
   }
   const first = c._facts?.firstName || 'there';
+  if (!hasEmail(c)) return reach(c);
   return `mailto:${c.profile.email}?subject=${encodeURIComponent(`${topic}${g.company ? `: ${g.company}` : ''}`)}&body=${encodeURIComponent(`Hi ${first},\n\nI would like to book a short call. A few times that work for me:\n\n- \n- \n\n${g.name || ''}`)}`;
 }
+
+/**
+ * Where "write to me" goes. A public email only if one is set in the admin (a professional
+ * inbox); otherwise LinkedIn, so no personal address ever appears on the page.
+ */
+const linkedin = (c) => (c.profile?.socials || []).find((s) => /linkedin/i.test(s.label + s.url))?.url || 'https://www.linkedin.com/in/chethxnnn/';
+export const hasEmail = (c) => !!(c.profile?.email || '').trim();
+export function reach(c, subject = '', body = '') {
+  if (!hasEmail(c)) return linkedin(c);
+  const q = [subject && `subject=${encodeURIComponent(subject)}`, body && `body=${encodeURIComponent(body)}`].filter(Boolean).join('&');
+  return `mailto:${c.profile.email.trim()}${q ? `?${q}` : ''}`;
+}
+export const reachLabel = (c) => (hasEmail(c) ? c.profile.email.trim() : linkedin(c).replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''));
+export const reachTarget = (c) => (hasEmail(c) ? undefined : '_blank');

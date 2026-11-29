@@ -1,0 +1,106 @@
+{
+ "id": "engineers-cut",
+ "title": "The Engineer's Cut",
+ "genre": "Documentary",
+ "grade": "docu",
+ "mood": "docu",
+ "rating": "U",
+ "ratingNote": "Contains diagrams, numbers and no exaggeration",
+ "tagline": "Every system, every number, every decision, explained properly.",
+ "logline": "The fully technical cut, for hiring managers and engineers: the stack, the architecture and the numbers behind the work.",
+ "voice": {
+  "name": "am_michael",
+  "speed": 0.97,
+  "fx": "volume=1.1"
+ },
+ "poster": {
+  "bg": "#0f1726",
+  "fg": "#f2f5fb",
+  "accent": "#e8a55a",
+  "art": "dg-rag"
+ },
+ "trailer": [
+  "12 apps.",
+  "60 documents.",
+  "31 intents.",
+  "232 checks."
+ ],
+ "scenes": [
+  {
+   "id": "s01",
+   "set": "card",
+   "text": "",
+   "props": {
+    "lines": [
+     "The Engineer's Cut",
+     "For the people who want the diagrams."
+    ],
+    "size": 70
+   },
+   "dur": 4
+  },
+  {
+   "id": "s02",
+   "set": "dg-arch",
+   "text": "Chethan P is an Analyst in KPMG India's Technology Enablement SAP practice, on the SAP BTP module, since 5 October 2026, after a TE SAP internship from January to July 2026. His hands-on layer is the web and application tier: React and SAP UI5 frontends against ABAP OData services, application design, automation, AI features and deployment. ABAP and RAP are working knowledge, not authorship depth, and he states that plainly."
+  },
+  {
+   "id": "s03",
+   "set": "dg-portal",
+   "text": "Twelve React applications for an enterprise supplier portal, each integrated with SAP ABAP OData services through one reusable, authenticated fetch layer. Integration issues were debugged layer by layer: network, payload, service, UI."
+  },
+  {
+   "id": "s04",
+   "set": "dg-rag",
+   "text": "Sixty plus SAP functional specifications and code files are chunked and embedded through SAP AI Core, and the vectors are stored in FAISS. A query is embedded the same way, the nearest chunks are retrieved by cosine similarity, and the model answers only from those chunks. Flask backend, Next.js frontend, MongoDB Atlas. Grounding is the hallucination control."
+  },
+  {
+   "id": "s05",
+   "set": "dg-bots",
+   "text": "Two SAP Build Process Automation bots took over repetitive verification steps, saving four to five hours of manual work per month. Plus SAP UI5 and Fiori screens and RAP-based OData exposure in a platform team."
+  },
+  {
+   "id": "s06",
+   "set": "dg-suite",
+   "text": "Five SAP-backed master-data apps for a telecom in-building coverage programme. The lead app has nine sections, fifty-seven fields and thirteen lifecycle statuses shown as a stepper, with value helps, attachments with size limits and full audit history. Deployed on SAP BTP through the HTML5 Applications Repository with a Work Zone wrapper, using SAP 72 fonts and Horizon size tokens. It became the standard the other four follow."
+  },
+  {
+   "id": "s07",
+   "set": "dg-intents",
+   "text": "An AI billing app on SAP BTP Cloud Foundry and Vercel whose assistant is deterministic: thirty-one intents, answers from real data, provenance on challenge. And a full rebuild of a static pricing prototype into a working lifecycle app: purchase-order balances, part payments, credit memos, percentage-of-completion revenue, verified by two hundred and thirty-two automated checks."
+  },
+  {
+   "id": "s08",
+   "set": "dg-validate",
+   "text": "Validation of AI-extracted invoice JSON against source PDFs and the OData integration contract, field by field, over two rounds. And an eighteen-use-case procurement automation catalogue checked against S/4HANA Sourcing and Procurement scope and SAP Activate, delivered as a restructured second version."
+  },
+  {
+   "id": "s09",
+   "set": "dg-tenants",
+   "text": "BillDost, a multi-tenant billing SaaS. Next.js 15 and TypeScript, tRPC with Zod at runtime, Supabase Postgres with Row Level Security enforcing tenant isolation in the database. Money in integer paise with correct GST. Client-side PDF invoices for A4 and thermal printers. A Dockerised Node service for WhatsApp delivery, cutting per-message cost to near zero. Founder-only activation links, every approval audit-logged. Zero infrastructure cost on free tiers."
+  },
+  {
+   "id": "s10",
+   "set": "dg-repos",
+   "text": "Nineteen public repositories in twenty-one months, none of them forks. Apno Dhun in React 19 with the YouTube IFrame API, Ably presence and MediaSession controls. A Telethon and FastAPI placement scraper used by his college batch. chethanOS, a GitHub profile in hand-written animated SVG with a metadata-driven passphrase. And this site: React and Vite, one clock driving a CSS variable, captions timed to the voice, content in Supabase with its own admin."
+  },
+  {
+   "id": "s11",
+   "set": "dg-method",
+   "text": "His method: write the problem in simple words, analyse the source completely, design the signature moments, build the whole flow, test like a user, deploy properly, support it. AI-first, verification-heavy. If he cannot explain a line, it does not ship."
+  }
+ ],
+ "stinger": {
+  "id": "s99",
+  "set": "card",
+  "text": "",
+  "props": {
+   "lines": [
+    "Full résumé, source code and live links",
+    "are one click away."
+   ],
+   "size": 60
+  },
+  "dur": 6
+ }
+}

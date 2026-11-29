@@ -1,0 +1,145 @@
+{
+ "s02": {
+  "url": "/voice/films/repository/s02.mp3?v=60f015d2",
+  "duration": 11.99,
+  "cues": [
+   0.0,
+   3.54
+  ],
+  "voice": "am_onyx"
+ },
+ "s03": {
+  "url": "/voice/films/repository/s03.mp3?v=88b2af8b",
+  "duration": 15.52,
+  "cues": [
+   0.0,
+   4.21,
+   7.73,
+   10.12,
+   13.11
+  ],
+  "voice": "am_onyx"
+ },
+ "s04": {
+  "url": "/voice/films/repository/s04.mp3?v=c8830193",
+  "duration": 19.11,
+  "cues": [
+   0.0,
+   4.1,
+   7.37,
+   12.77,
+   14.97
+  ],
+  "voice": "am_onyx"
+ },
+ "s05": {
+  "url": "/voice/films/repository/s05.mp3?v=e2e5a24a",
+  "duration": 15.83,
+  "cues": [
+   0.0,
+   4.87,
+   7.11,
+   8.12,
+   9.13,
+   10.24,
+   12.95
+  ],
+  "voice": "am_onyx"
+ },
+ "s06": {
+  "url": "/voice/films/repository/s06.mp3?v=4d0b2475",
+  "duration": 15.57,
+  "cues": [
+   0.0,
+   3.25,
+   6.81,
+   8.31,
+   9.95
+  ],
+  "voice": "am_onyx"
+ },
+ "s07": {
+  "url": "/voice/films/repository/s07.mp3?v=ddbf1790",
+  "duration": 10.46,
+  "cues": [
+   0.0,
+   1.71,
+   3.76,
+   7.03
+  ],
+  "voice": "am_onyx"
+ },
+ "s08": {
+  "url": "/voice/films/repository/s08.mp3?v=3437d3be",
+  "duration": 21.78,
+  "cues": [
+   0.0,
+   3.07,
+   8.33,
+   13.62,
+   16.84,
+   18.47,
+   20.41
+  ],
+  "voice": "am_onyx"
+ },
+ "s09": {
+  "url": "/voice/films/repository/s09.mp3?v=7434b5cd",
+  "duration": 15.05,
+  "cues": [
+   0.0,
+   4.31,
+   6.55,
+   8.86
+  ],
+  "voice": "am_onyx"
+ },
+ "s10": {
+  "url": "/voice/films/repository/s10.mp3?v=bc8d91be",
+  "duration": 16.89,
+  "cues": [
+   0.0,
+   2.37,
+   8.3,
+   13.68
+  ],
+  "voice": "am_onyx"
+ },
+ "s11": {
+  "url": "/voice/films/repository/s11.mp3?v=8b984aae",
+  "duration": 24.51,
+  "cues": [
+   0.0,
+   5.59,
+   10.54,
+   11.89,
+   14.71,
+   18.81
+  ],
+  "voice": "am_onyx"
+ },
+ "s12": {
+  "url": "/voice/films/repository/s12.mp3?v=c9d95095",
+  "duration": 22.2,
+  "cues": [
+   0.0,
+   3.82,
+   8.22,
+   10.23,
+   17.59
+  ],
+  "voice": "am_onyx"
+ },
+ "s13": {
+  "url": "/voice/films/repository/s13.mp3?v=1e359446",
+  "duration": 15.12,
+  "cues": [
+   0.0,
+   3.5,
+   7.07,
+   9.01,
+   10.57
+  ],
+  "voice": "am_onyx"
+ }
+}
