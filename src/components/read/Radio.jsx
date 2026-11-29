@@ -106,7 +106,7 @@ export default function Radio({ c }) {
             </li>
           ))}
         </ol>
-        <p className="rd-note">Works with the screen off and from the lock screen. Episodes without a recording are read aloud by your device.</p>
+        <p className="rd-note">Works with the screen off and from the lock screen. Episodes without a recording are read aloud by your device. <a href="/feed.xml">Subscribe as a podcast</a>: paste the feed link into any podcast app.</p>
       </section>
     </div>
   );

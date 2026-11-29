@@ -13,6 +13,23 @@ import { usePrefs, toggleSound } from '../../lib/prefs';
 import { sfx } from '../../lib/sound';
 import { rich } from '../../lib/tokens';
 import { buildFilm, runtimeLabel } from '../cinema/film';
+import { AnimatePresence } from 'framer-motion';
+import { ss } from '../../lib/content';
+import { visits } from '../../lib/visits';
+import { ui } from '../../lib/bus';
+import { getFor, setFor } from '../../lib/guest';
+import { ago } from '../../lib/stats';
+import { GoldenReel, useOnSet } from '../extras/bits';
+import PreviouslyOn from '../extras/PreviouslyOn';
+
+const EXTRAS = [
+  ['cut', 'Cut it for a job', 'Paste a job description. Get a 60-second edit that fits it.', '/cut', 'new'],
+  ['trailer', 'The trailer', 'The whole film, cut down to under a minute.', '/cinema?trailer=1'],
+  ['multiverse', 'Multiverse', 'Turn the dial. See what changes if one thing went differently.', '/multiverse'],
+  ['lab', 'Editing lab', 'One face, three cuts. Find out what the Kuleshov effect does to you.', '/lab'],
+  ['control', 'Control room', 'Pair your phone as a remote. Or clap, talk, or wave to cut.', null],
+  ['card', 'Business card', 'Flip it, scan it, save the contact.', '/card'],
+];
 
 
 function useHomeClock(tz = 'Asia/Kolkata') {
@@ -25,7 +42,7 @@ function useHomeClock(tz = 'Asia/Kolkata') {
   return { part, time };
 }
 
-function EditCard({ seq, content, stats, onOpen, big, index }) {
+function EditCard({ seq, content, stats, onOpen, big, index, fresh }) {
   const scenes = useMemo(() => buildScenes(content, seq), [content, seq]);
   const T = scenes.length ? scenes[scenes.length - 1].end : 0;
   const [h, setH] = useState(null);
@@ -36,6 +53,7 @@ function EditCard({ seq, content, stats, onOpen, big, index }) {
   const s = scenes[i];
   const p = Math.max(0, Math.min(1, (t - s.start) / s.dur));
   const tone = TONES[seq.tone] || TONES.clay;
+  const isNew = fresh?.size && scenes.some((x) => fresh.has(`${x.type}:${x.data?.id}`));
   return (
     <motion.div
       role="button"
@@ -58,6 +76,7 @@ function EditCard({ seq, content, stats, onOpen, big, index }) {
         </StaticP.Provider>
         {h != null && <div className="skim" style={{ left: `${h * 100}%` }}><span className="num">{s.label}</span></div>}
         <span className="card-dur num">{humanDur(T)}</span>
+        {isNew && <span className="card-new">New since your last visit</span>}
       </div>
       <div className="card-meta">
         <i style={{ background: tone }} />
@@ -78,6 +97,17 @@ export default function Home() {
   const { part, time } = useHomeClock(content.settings?.timezone);
   const p = content.profile;
   const cp = content.copy || {};
+  const onSet = useOnSet(content);
+  const [forCo, setForCo] = useState(getFor);
+  // What is new since the last visit, and the "Previously on" recap for returning visitors.
+  const fresh = useMemo(() => new Set(visits.know([...content.chapters.map((x) => `chapter:${x.id}`), ...content.projects.map((x) => `project:${x.id}`)])), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [recap, setRecap] = useState(false);
+  useEffect(() => {
+    const st = visits.get();
+    if (!visits.returning() || ss.get('takes.prevon') || !((st.recentPrev || []).length || fresh.size)) return undefined;
+    const id = setInterval(() => { if (ss.get('takes.booted') === '1') { clearInterval(id); ss.set('takes.prevon', '1'); setRecap(true); } }, 300);
+    return () => clearInterval(id);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const edits = visibleSequences(content);
   const def = content.settings.defaultSequence;
@@ -99,9 +129,11 @@ export default function Home() {
   const toolbar = (
     <>
       <a className="tb-brand" href="/" onClick={(e) => { e.preventDefault(); setView('edits'); setQ(''); }} aria-label={`${content.settings.appName || 'Takes'} home`}><Wordmark name={content.settings.appName || 'Takes'} by={p.shortName || p.name} /></a>
-      <label className="tb-search hide-phone"><I.search /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search edits" aria-label="Search edits" /></label>
+      <label className="tb-search hide-phone"><I.search /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search edits" aria-label="Search edits" /><button type="button" className="kbd-hint" onClick={() => ui.open('palette')} aria-label="Open the command palette">⌘K</button></label>
       <div className="tb-right">
         <button className="icon-btn" aria-label={pr.sound ? 'Mute sounds' : 'Turn sounds on'} onClick={toggleSound}>{pr.sound ? <I.soundOn /> : <I.soundOff />}</button>
+        <button className="icon-btn show-phone-inline" aria-label="Open the command palette" onClick={() => ui.open('palette')}><I.cmd /></button>
+        <button className="icon-btn hide-phone" aria-label="Control room: phone remote and new senses" onClick={() => { sfx.tap(); ui.open('control'); }}><I.phone /></button>
         <button className="btn ghost" onClick={() => { sfx.tap(); nav('/cinema'); }}><I.film /><span className="hide-xs">Cinema</span></button>
         <button className="btn ghost hide-phone" onClick={() => { sfx.tap(); nav('/read'); }}><I.book /><span className="hide-xs">Read the script</span></button>
         <button className="btn primary" onClick={() => { sfx.tap(); newProject(); }}><I.plus /><span className="hide-xs">{cp.newProjectTitle}</span></button>
@@ -117,6 +149,14 @@ export default function Home() {
     ['script', 'Read it as…', I.book, '', () => nav('/read')],
     ['trash', 'Trash', I.trash, content.notes.filter((n) => n.visible !== false).length, () => bloopers && open(bloopers)],
   ];
+  const side2 = [
+    ['cut', 'Cut for a job', I.edits, 'new', () => nav('/cut')],
+    ['making', 'The Making Of', I.layers, '', () => nav('/edit/making')],
+    ['multiverse', 'Multiverse', I.spark, '', () => nav('/multiverse')],
+    ['lab', 'Editing lab', I.eye, '', () => nav('/lab')],
+    ['press', 'Press kit', I.quote, '', () => nav('/press')],
+    ['awards', 'Awards', I.trophy, Object.keys(visits.get().awards).length || '', () => ui.open('awards')],
+  ];
 
   return (
     <Window className="home" toolbar={toolbar} label={`${content.settings.appName || 'Takes'}, all edits`}>
@@ -126,6 +166,12 @@ export default function Home() {
           {side.map(([k, label, Icon, count, fn]) => (
             <button key={k} className={`side-row ${view === k ? 'on' : ''}`} onClick={() => { sfx.soft(); fn(); }}>
               <Icon /><span>{label}</span>{count !== '' && <em className={count === 'live' ? 'live-pill' : count === 'new' ? 'new-pill' : 'num'}>{count === 'live' ? 'Live' : count === 'new' ? 'New' : count}</em>}
+            </button>
+          ))}
+          <div className="side-h">Extras</div>
+          {side2.map(([k, label, Icon, count, fn]) => (
+            <button key={k} className="side-row" onClick={() => { sfx.soft(); fn(); }}>
+              <Icon /><span>{label}</span>{count !== '' && <em className={count === 'new' ? 'new-pill' : 'num'}>{count === 'new' ? 'New' : count}</em>}
             </button>
           ))}
           <div className="side-h">At a glance</div>
@@ -145,7 +191,18 @@ export default function Home() {
 
         <main className="home-main" data-scroll>
           <header className="home-head">
-            <p className="home-hello">{part} from {p.location?.split(',')[0] || 'home'} · {time}</p>
+            <p className="home-hello">{part} from {p.location?.split(',')[0] || 'home'} · {time}<GoldenReel n={1} className="gr-home" label="Something shiny next to the clock" /></p>
+            {forCo && (
+              <p className="for-banner"><span>This copy of the edit was prepared for <b>{forCo}</b>.</span>
+                <button type="button" onClick={() => nav(`/cut?for=${encodeURIComponent(forCo)}`)}>Cut it to your job description</button>
+                <button type="button" className="x" aria-label="Remove the dedication" onClick={() => { setFor(''); setForCo(''); }}>×</button></p>
+            )}
+            {(onSet.text || onSet.push) && (
+              <p className="on-set"><span className="rec"><i />On set</span>
+                {onSet.text && <span>{onSet.text}</span>}
+                {onSet.push && <a href={`https://github.com/${onSet.push.repo}`} target="_blank" rel="noopener noreferrer">{onSet.text ? '· ' : ''}Last push to {onSet.push.repo.split('/')[1]} {ago(onSet.push.at)}</a>}
+              </p>
+            )}
             <h1>{rich(cp.homeHeadline)}</h1>
             <p className="home-sub">{cp.homeSub}</p>
             <label className="tb-search show-phone"><I.search /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search edits" aria-label="Search edits" /></label>
@@ -164,7 +221,7 @@ export default function Home() {
           )}
           {view === 'edits' && (
             <div className="cards">
-              {shown.map((seq, i) => <EditCard key={seq.id} seq={seq} content={content} stats={stats} onOpen={open} big={i === 0 && !q} index={i} />)}
+              {shown.map((seq, i) => <EditCard key={seq.id} seq={seq} content={content} stats={stats} onOpen={open} big={i === 0 && !q} index={i} fresh={fresh} />)}
               {!q && (
                 <motion.button className="card new" onClick={() => { sfx.tap(); newProject(); }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.35 }}>
                   <div className="new-in"><span className="new-plus"><I.plus /></span><b>{cp.newProjectTitle}</b><span>{cp.newProjectSub}</span></div>
@@ -172,6 +229,20 @@ export default function Home() {
               )}
               {!shown.length && <p className="home-empty">No edit matches “{q}”.</p>}
             </div>
+          )}
+          {view === 'edits' && !q && (
+            <section className="xtiles" aria-label="Extras">
+              <h2>More ways in</h2>
+              <div className="xt-grid">
+                {EXTRAS.map(([k, title, line, to, tag], i) => (
+                  <motion.button key={k} type="button" className={`xt xt-${k}`} onClick={() => { sfx.tap(); if (to) nav(to); else ui.open('control'); }}
+                    initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.04, type: 'spring', bounce: 0, duration: 0.5 }}>
+                    <span className="xt-art" aria-hidden="true" />
+                    <b>{title}{tag && <em>New</em>}</b><span>{line}</span>
+                  </motion.button>
+                ))}
+              </div>
+            </section>
           )}
 
           {view === 'footage' && (
@@ -191,6 +262,7 @@ export default function Home() {
           )}
         </main>
       </div>
+      <AnimatePresence>{recap && <PreviouslyOn key="po" c={content} fresh={[...fresh]} onDone={() => setRecap(false)} />}</AnimatePresence>
     </Window>
   );
 }

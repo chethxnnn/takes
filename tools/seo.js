@@ -12,6 +12,7 @@
  *
  * Content edits in /admin show up here on the next deploy (see DEPLOY.md, deploy hook).
  */
+import { readFileSync, statSync } from 'node:fs';
 import seed from '../src/data/seed.json' with { type: 'json' };
 import { applyTokens, sortJobs, currentJob } from '../src/lib/facts.js';
 import { projectScript } from '../src/lib/narrate.js';
@@ -93,7 +94,7 @@ function staticBody(c) {
 <p class="seo-k">${esc(p.headline)} · ${esc(p.location)} · ${esc(p.status)}</p>
 <p>${esc(plain(p.lede))}</p>
 <p>${esc(plain(p.bio))}</p>
-<nav><a href="/edit/${esc(c.settings.defaultSequence || 'pilot')}">Play the portfolio</a> · <a href="/cinema">Watch the film</a> · <a href="/read">Read the screenplay</a> · <a href="/read/resume">Résumé</a></nav>
+<nav><a href="/edit/${esc(c.settings.defaultSequence || 'pilot')}">Play the portfolio</a> · <a href="/cinema">Watch the film</a> · <a href="/read">Read the screenplay</a> · <a href="/read/resume">Résumé</a> · <a href="/press">Press kit</a> · <a href="/cut">Cut it for a job</a> · <a href="/feed.xml">Podcast</a></nav>
 <h2>Projects</h2>
 <ul>${vis(c.projects).map((x) => li(`<b>${link(x.liveUrl || x.codeUrl, x.title)}</b> (${esc(x.year)}, ${esc(x.status)}): ${esc(plain(projectScript(x)))} <i>Stack: ${esc((x.stack || []).join(', '))}.</i>${x.codeUrl ? ` ${link(x.codeUrl, 'Source code')}` : ''}`)).join('')}</ul>
 <h2>Experience</h2>
@@ -117,7 +118,7 @@ function llmsTxt(c, url) {
   L.push(`# ${p.name}`, '', `> ${plain(p.headline)}. ${plain(p.tagline || '')} Based in ${p.location}. ${p.status}.`, '');
   L.push(plain(p.bio), '');
   L.push('This site (Takes) is an interactive portfolio presented as a video editor: each "edit" plays the portfolio like a film, and /read shows it as a screenplay.', '');
-  L.push('## Key pages', `- [Home: all edits](${url}/)`, `- [The film: an animated short of the whole story](${url}/cinema)`, `- [Screenplay, full text](${url}/read)`, `- [Résumé](${url}/read/resume)`, `- [Interview, Q&A format](${url}/read/interview)`, `- [Newspaper format](${url}/read/newspaper)`, ...vis(c.sequences).map((s) => `- [${s.name}](${url}/edit/${s.id}): ${plain(s.logline)}`), '');
+  L.push('## Key pages', `- [Home: all edits](${url}/)`, `- [The film: an animated short of the whole story](${url}/cinema)`, `- [Screenplay, full text](${url}/read)`, `- [Résumé](${url}/read/resume)`, `- [Interview, Q&A format](${url}/read/interview)`, `- [Newspaper format](${url}/read/newspaper)`, `- [Press kit: fact sheet, synopsis, Q&A](${url}/press)`, `- [Cut it for a job: paste a job description, get a matching edit](${url}/cut)`, `- [The Making Of: the site's own source code and git history as an edit](${url}/edit/making)`, `- [Podcast feed: every chapter narrated](${url}/feed.xml)`, ...vis(c.sequences).map((s) => `- [${s.name}](${url}/edit/${s.id}): ${plain(s.logline)}`), '');
   L.push('## Experience', ...sortJobs(vis(c.experience)).map((j) => `- ${j.role}, ${j.company} (${j.start} to ${j.end || 'present'}, ${j.location}). ${j.summary}`), '');
   L.push('## Projects', ...vis(c.projects).map((x) => `- [${x.title}](${x.liveUrl || x.codeUrl || url}) (${x.year}, ${x.status}): ${plain(x.summary)} Stack: ${(x.stack || []).join(', ')}.${x.codeUrl ? ` Code: ${x.codeUrl}` : ''}`), '');
   L.push('## Education', ...vis(c.education).map((e) => `- ${e.degree}, ${e.school} (${e.years}). ${e.score} ${e.scoreLabel}.`), '');
@@ -126,6 +127,56 @@ function llmsTxt(c, url) {
   L.push('## Contact', `- Email: ${p.email}`, ...(p.socials || []).map((s) => `- ${s.label}: ${s.url}`), `- Résumé: ${p.resumeUrl}`, '');
   return L.join('\n');
 }
+
+/**
+ * The story as a podcast: every narrated chapter is an episode, with its MP3 as the
+ * enclosure. Subscribe in any podcast app with /feed.xml.
+ */
+function podcast(c, url) {
+  let pack = {};
+  try { pack = JSON.parse(readFileSync(new URL('../public/voice/voice-pack.json', import.meta.url), 'utf8')); } catch { /* no voices yet */ }
+  const p = c.profile; const name = c.settings.appName || 'Takes';
+  const base = new Date(`${new Date().getFullYear()}-01-01T09:00:00+05:30`);
+  const items = vis(c.chapters).map((ch, i) => {
+    const v = pack[ch.id] || (ch.voice?.url ? ch.voice : null);
+    if (!v?.url) return null;
+    const file = v.url.split('?')[0];
+    let size = 0; try { size = statSync(new URL(`../public${file}`, import.meta.url)).size; } catch { /* hosted elsewhere */ }
+    const d = Math.round(v.duration || 0);
+    const date = new Date(base.getTime() + i * 86400000).toUTCString();
+    return `    <item>
+      <title>${esc(`${i + 1}. ${ch.title.replace(/\.$/, '')}`)}</title>
+      <description>${esc(ch.text)}</description>
+      <itunes:summary>${esc(ch.text)}</itunes:summary>
+      <enclosure url="${url}${esc(v.url.startsWith('http') ? '' : v.url)}" length="${size}" type="audio/mpeg" />
+      <guid isPermaLink="false">${esc(`${ch.id}-${(v.url.split('v=')[1] || '').slice(0, 8)}`)}</guid>
+      <pubDate>${date}</pubDate>
+      <itunes:duration>${d}</itunes:duration>
+      <itunes:episode>${i + 1}</itunes:episode>
+      <itunes:explicit>false</itunes:explicit>
+      <link>${url}/edit/origin</link>
+    </item>`;
+  }).filter(Boolean);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>${esc(`${name}: the story of ${p.name}`)}</title>
+    <link>${url}/</link>
+    <atom:link href="${url}/feed.xml" rel="self" type="application/rss+xml" />
+    <description>${esc(`${plain(p.tagline)} The chapters of ${p.name}'s portfolio, narrated. One episode per chapter.`)}</description>
+    <language>en-in</language>
+    <itunes:author>${esc(p.name)}</itunes:author>
+    <itunes:image href="${url}/og.png" />
+    <itunes:category text="Technology" />
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:type>serial</itunes:type>
+${items.join('\n')}
+  </channel>
+</rss>
+`;
+}
+
+const EXTRA_PAGES = ['/cut', '/multiverse', '/lab', '/press', '/card', '/edit/making'];
 
 export default function seo(env) {
   let content; let url;
@@ -150,6 +201,7 @@ export default function seo(env) {
         `<meta name="robots" content="index, follow, max-image-preview:large" />`,
         `<link rel="canonical" href="${url}/" />`,
         `<link rel="alternate" type="text/plain" title="LLM summary" href="/llms.txt" />`,
+        `<link rel="alternate" type="application/rss+xml" title="${esc(`${c.settings.appName || 'Takes'}, the story as a podcast`)}" href="/feed.xml" />`,
         `<meta property="og:type" content="profile" />`,
         `<meta property="og:site_name" content="${esc(c.settings.appName || 'Takes')}" />`,
         `<meta property="og:url" content="${url}/" />`,
@@ -172,11 +224,12 @@ export default function seo(env) {
     },
     generateBundle() {
       const c = content; if (!c) return;
-      const pages = ['/', '/cinema', '/read', '/read/resume', '/read/interview', '/read/newspaper', '/read/comic', '/read/letter', '/read/radio', ...vis(c.sequences).map((s) => `/edit/${s.id}`)];
+      const pages = [...new Set(['/', '/cinema', '/read', '/read/resume', '/read/interview', '/read/newspaper', '/read/comic', '/read/letter', '/read/radio', ...EXTRA_PAGES, ...vis(c.sequences).map((s) => `/edit/${s.id}`)])];
       const today = new Date().toISOString().slice(0, 10);
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((u, i) => `  <url><loc>${url}${u}</loc><lastmod>${today}</lastmod><priority>${i === 0 ? '1.0' : i < 4 ? '0.9' : '0.7'}</priority></url>`).join('\n')}\n</urlset>\n` });
-      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `# Everyone is welcome, search engines and AI assistants alike.\nUser-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: ${url}/sitemap.xml\n` });
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `# Everyone is welcome, search engines and AI assistants alike.\nUser-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /remote/\nDisallow: /for/\n\nSitemap: ${url}/sitemap.xml\n` });
       this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llmsTxt(c, url) });
+      this.emitFile({ type: 'asset', fileName: 'feed.xml', source: podcast(c, url) });
     },
   };
 }

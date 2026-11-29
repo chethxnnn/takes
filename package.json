@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node tools/buildlog.mjs",
     "build": "vite build",
     "build:preview": "VITE_ROUTER=hash vite build --base=./ --outDir dist-preview",
     "preview": "vite preview",
@@ -16,8 +17,10 @@
     "@fontsource-variable/source-serif-4": "^5.2.5",
     "@fontsource/courier-prime": "^5.2.5",
     "@fontsource/noto-serif-devanagari": "^5.2.5",
+    "@mediapipe/tasks-vision": "1.2.3",
     "@supabase/supabase-js": "^2.119.2",
     "framer-motion": "^12.40.0",
+    "qrcode-generator": "^1.4.4",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-router-dom": "^7.18.0"

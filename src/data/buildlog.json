@@ -1,0 +1,50 @@
+[
+ {
+  "hash": "420c855",
+  "date": "2026-11-28",
+  "msg": "Initial commit: takes-portfolio",
+  "files": 45,
+  "add": 7514,
+  "del": 0
+ },
+ {
+  "hash": "6406cef",
+  "date": "2026-11-28",
+  "msg": "Voice",
+  "files": 11,
+  "add": 115,
+  "del": 11
+ },
+ {
+  "hash": "3c37a07",
+  "date": "2026-11-28",
+  "msg": "Fix mobile card zoom and horizontal overflow",
+  "files": 2,
+  "add": 6,
+  "del": 6
+ },
+ {
+  "hash": "2fb1c4c",
+  "date": "2026-11-28",
+  "msg": "Full-screen layout, Takes wordmark, project narration, SEO/GEO, fixes",
+  "files": 37,
+  "add": 1180,
+  "del": 305
+ },
+ {
+  "hash": "0008d35",
+  "date": "2026-11-29",
+  "msg": "Cinema experience, animated short film, watch together, read-mode formats",
+  "files": 31,
+  "add": 2869,
+  "del": 7
+ },
+ {
+  "hash": "c416e61",
+  "date": "2026-11-29",
+  "msg": "Male narrator for every chapter and project, auto-linked voice pack",
+  "files": 24,
+  "add": 697,
+  "del": 176
+ }
+]

@@ -7,6 +7,7 @@ import { fmt, ago } from '../../lib/stats';
 import { sfx } from '../../lib/sound';
 import { I } from '../ui/Icons';
 import { useToast } from '../../App';
+import { getFor } from '../../lib/guest';
 
 const pad = (n) => String(n).padStart(2, '0');
 const hostOf = (u = '') => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
@@ -349,7 +350,7 @@ function Contact({ s, thumb }) {
   const FORMATS = (s.copy.exportFormats || []).filter(Boolean).length ? s.copy.exportFormats.filter(Boolean) : DEFAULT_FORMATS;
   const toast = useToast();
   const [fmtSel, setFmt] = useState(0);
-  const [who, setWho] = useState('');
+  const [who, setWho] = useState(() => (thumb ? '' : getFor()));
   const [pct, setPct] = useState(0);
   const name = slugName(who.trim()) || 'you';
   const first = s.facts?.firstName || (d.name || '').split(' ')[0] || 'there';
@@ -396,7 +397,71 @@ function Contact({ s, thumb }) {
   );
 }
 
-export const SCENES = { title: Title, chapter: Chapter, project: Project, job: Job, education: Education, toolkit: Toolkit, stats: Stats, channel: Channel, passion: Passion, video: Video, note: Note, contact: Contact };
+/* ───────── The Making Of: real source code, typed out ───────── */
+const KW = /\b(const|let|var|function|return|if|else|for|while|export|import|from|new|async|await|of|in|default|try|catch|break|case|switch)\b/;
+function tokens(line) {
+  const out = []; let rest = line; let k = 0;
+  const re = /(\/\/.*$|\/\*.*?\*\/|^\s*\*.*$)|('(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`|"(?:[^"\\]|\\.)*")|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_$][\w$]*\b)/;
+  while (rest) {
+    const m = rest.match(re);
+    if (!m) { out.push(<span key={k++}>{rest}</span>); break; }
+    if (m.index) out.push(<span key={k++}>{rest.slice(0, m.index)}</span>);
+    const [w, com, str, num, id] = m;
+    const cls = com ? 'tk-c' : str ? 'tk-s' : num ? 'tk-n' : id && KW.test(id) ? 'tk-k' : id && /^[A-Z]/.test(id) ? 'tk-t' : id && rest[m.index + w.length] === '(' ? 'tk-f' : '';
+    out.push(<span key={k++} className={cls}>{w}</span>);
+    rest = rest.slice(m.index + w.length);
+  }
+  return out;
+}
+function Code({ s, thumb }) {
+  const d = s.data;
+  const lines = d.code.split('\n');
+  const shown = useP((p) => (thumb ? lines.length : Math.min(lines.length, Math.ceil(Math.min(1, p / 0.72) * lines.length))));
+  useCue(0.04, () => sfx.tick());
+  return (
+    <div className="sc sc-code">
+      <div className="cd-text">
+        <p className="kick"><span className="dot" />The Making Of · {String(s.n).padStart(2, '0')} of {String(s.of).padStart(2, '0')}</p>
+        <h2>{d.title}</h2>
+        <p className="cd-note">{d.note}</p>
+      </div>
+      <div className="cd-pane" aria-label={`Source of ${d.file}`}>
+        <div className="cd-tabs"><i /><i /><i /><span>{d.file}</span></div>
+        <pre>{lines.map((l, i) => (
+          <div key={i} className={`cd-l ${i < shown ? 'on' : ''} ${i === shown - 1 && shown < lines.length ? 'cur' : ''}`}><b>{i + 1}</b><code>{tokens(l)}</code></div>
+        ))}</pre>
+      </div>
+    </div>
+  );
+}
+function Commits({ s, thumb }) {
+  const list = s.data;
+  const shown = useP((p) => (thumb ? list.length : Math.min(list.length, Math.floor(Math.min(1, p / 0.8) * list.length) + 1)));
+  const max = Math.max(...list.map((c) => c.add + c.del), 1);
+  const add = list.reduce((a, x) => a + x.add, 0);
+  return (
+    <div className="sc sc-log">
+      <div className="lg-head">
+        <p className="kick"><span className="dot" />The Making Of · build log</p>
+        <h2>{list.length} commits, {add.toLocaleString('en-IN')} lines.</h2>
+      </div>
+      <div className="lg-term">
+        <div className="lg-bar"><i /><i /><i /><span>~/takes $ git log --reverse --shortstat</span></div>
+        <div className="lg-rows">
+          {list.map((c, i) => (
+            <div key={c.hash} className={`lg-row ${i < shown ? 'on' : ''}`}>
+              <span className="lg-h">{c.hash}</span><span className="lg-d">{c.date}</span><span className="lg-m">{c.msg}</span>
+              <span className="lg-st"><i className="a" style={{ width: `${(c.add / max) * 100}%` }} /><i className="r" style={{ width: `${(c.del / max) * 100}%` }} /></span>
+              <span className="lg-n"><b>+{c.add}</b> <em>−{c.del}</em></span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export const SCENES = { code: Code, commits: Commits, title: Title, chapter: Chapter, project: Project, job: Job, education: Education, toolkit: Toolkit, stats: Stats, channel: Channel, passion: Passion, video: Video, note: Note, contact: Contact };
 
 export function Scene({ scene, format, captions = true, stats, thumb = false }) {
   const C = SCENES[scene.type];

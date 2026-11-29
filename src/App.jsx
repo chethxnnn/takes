@@ -11,6 +11,14 @@ const ReadMode = lazy(() => import('./components/read/ReadMode'));
 const Admin = lazy(() => import('./components/admin/Admin'));
 const Cinema = lazy(() => import('./components/cinema/Cinema'));
 const Formats = lazy(() => import('./components/read/Formats'));
+const Extras = lazy(() => import('./components/extras/Extras'));
+const Cut = lazy(() => import('./components/pages/Cut'));
+const ForCompany = lazy(() => import('./components/pages/ForCompany'));
+const Remote = lazy(() => import('./components/pages/Remote'));
+const Card = lazy(() => import('./components/pages/Card'));
+const Press = lazy(() => import('./components/pages/Press'));
+const Lab = lazy(() => import('./components/pages/Lab'));
+const Multiverse = lazy(() => import('./components/pages/Multiverse'));
 const Blank = () => <div className="desk" />;
 const Router = import.meta.env.VITE_ROUTER === 'hash' ? HashRouter : BrowserRouter;
 
@@ -68,12 +76,20 @@ export default function App() {
       <Meta />
       <ToastHost>
         <Router>
+          <Suspense fallback={null}><Extras /></Suspense>
           <Routes>
             <Route path="/" element={<Public><Home /></Public>} />
             <Route path="/edit/:id" element={<Public><Suspense fallback={<Blank />}><Editor /></Suspense></Public>} />
             <Route path="/read" element={<Suspense fallback={<Blank />}><ReadMode /></Suspense>} />
             <Route path="/read/:style" element={<Suspense fallback={<Blank />}><Formats /></Suspense>} />
             <Route path="/cinema" element={<Suspense fallback={<div className="cinema" />}><Cinema /></Suspense>} />
+            <Route path="/cut" element={<Suspense fallback={<Blank />}><Cut /></Suspense>} />
+            <Route path="/for/:company" element={<Suspense fallback={<Blank />}><ForCompany /></Suspense>} />
+            <Route path="/remote/:code" element={<Suspense fallback={<div className="rm" />}><Remote /></Suspense>} />
+            <Route path="/card" element={<Suspense fallback={<Blank />}><Card /></Suspense>} />
+            <Route path="/press" element={<Suspense fallback={<Blank />}><Press /></Suspense>} />
+            <Route path="/lab" element={<Suspense fallback={<Blank />}><Lab /></Suspense>} />
+            <Route path="/multiverse" element={<Suspense fallback={<div className="mv" />}><Multiverse /></Suspense>} />
             <Route path="/admin/*" element={<Suspense fallback={<div className="adm-boot" />}><Admin /></Suspense>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

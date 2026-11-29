@@ -4,6 +4,7 @@ import { useContent } from '../../lib/content';
 import { useLiveStats } from '../../lib/stats';
 import { sfx } from '../../lib/sound';
 import { I } from '../ui/Icons';
+import { visits } from '../../lib/visits';
 
 /** Every way the same story can be read. The screenplay lives at /read. */
 export const FORMATS = [
@@ -44,6 +45,7 @@ export default function Formats() {
   const View = VIEWS[style];
   const f = FORMATS.find((x) => x.id === style);
   useEffect(() => { document.body.classList.add('reading'); return () => document.body.classList.remove('reading'); }, []);
+  useEffect(() => { if (style) { visits.seen('format', style, style); if (visits.count('format:') >= 3) visits.award('bookworm'); } }, [style]);
   if (!View) return <Navigate to="/read" replace />;
   return (
     <div className={`read fmt-${style}`} data-scroll>

@@ -23,7 +23,7 @@ const ICON = {
   card: 'M3 5h14v10H3zM6 9h4', keys: 'M3 6h14v9H3zM6 9h1M9 9h1M12 9h1M7 12h6', chart: 'M5 15V9M10 15V5M15 15v-4', phone: 'M7 3h6v14H7z',
   film: 'M4 4h12v12H4zM7 4v12M13 4v12', play: 'M7 5l8 5-8 5z', note: 'M4 5h12v10H4zM7 9h6', export: 'M10 13V4M7 7l3-3 3 3M5 12v4h10v-4',
 };
-const typeIcon = { title: 'clapper', chapter: 'chapter', project: 'window', job: 'sheet', education: 'card', toolkit: 'keys', stats: 'chart', channel: 'phone', passion: 'film', video: 'play', note: 'note', contact: 'export' };
+const typeIcon = { title: 'clapper', chapter: 'chapter', project: 'window', job: 'sheet', education: 'card', toolkit: 'keys', stats: 'chart', channel: 'phone', passion: 'film', video: 'play', note: 'note', contact: 'export', code: 'keys', commits: 'sheet' };
 export function ClipIcon({ type, size = 14 }) {
   return <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON[typeIcon[type]] || ICON.film} /></svg>;
 }

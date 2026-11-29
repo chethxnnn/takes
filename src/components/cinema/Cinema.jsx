@@ -11,8 +11,13 @@ import { I } from '../ui/Icons';
 import Film from './Film';
 import Booking, { Ticket, downloadTicket } from './Booking';
 import Interval from './Interval';
-import { buildFilm, reelTwo, runtimeLabel } from './film';
+import { buildFilm, buildTrailer, reelTwo, runtimeLabel, timeline } from './film';
 import { joinParty, newCode, me } from './party';
+import { onCmd, setNow, buzz, ui } from '../../lib/bus';
+import { visits } from '../../lib/visits';
+import { bookingHref } from '../../lib/guest';
+import { addReaction, heat, loadHeat, isGlobal, SLOT_SEC } from '../../lib/heat';
+import { GoldenReel } from '../extras/bits';
 
 const REACTIONS = ['😂', '🔥', '👏', '😮', '❤️'];
 const loadTicket = () => { try { return JSON.parse(ss.get('takes.cinema.ticket')) || null; } catch { return null; } };
@@ -22,6 +27,20 @@ function Progress({ film }) {
   const bar = useRef(null);
   useEffect(() => { let r; const f = () => { const fm = film.current; if (fm && bar.current) bar.current.style.transform = `scaleX(${Math.min(1, fm.t / fm.T)})`; r = requestAnimationFrame(f); }; r = requestAnimationFrame(f); return () => cancelAnimationFrame(r); }, [film]);
   return <div className="hb-prog"><i ref={bar} /></div>;
+}
+
+/** Where people reacted, drawn over the progress bar. */
+function HeatStrip({ reel, tick }) {
+  const tl = useMemo(() => timeline(reel), [reel]);
+  const T = tl.length ? tl[tl.length - 1].end : 1;
+  const bars = useMemo(() => {
+    const h = heat(); const out = [];
+    tl.forEach((s) => { for (let k = 0; k * SLOT_SEC < s.dur; k++) { const n = h[`${s.key}:${k}`] || 0; if (n) out.push({ x: (s.start + k * SLOT_SEC) / T, w: SLOT_SEC / T, n }); } });
+    const max = Math.max(1, ...out.map((b) => b.n));
+    return out.map((b) => ({ ...b, a: 0.25 + 0.75 * (b.n / max) }));
+  }, [tl, T, tick]);
+  if (!bars.length) return null;
+  return <div className="heat" title={isGlobal() ? 'Where everyone reacted' : 'Where you reacted'} aria-hidden="true">{bars.map((b, i) => <i key={i} style={{ left: `${b.x * 100}%`, width: `${Math.max(0.4, b.w * 100)}%`, opacity: b.a }} />)}</div>;
 }
 
 function Curtain() {
@@ -44,7 +63,10 @@ export default function Cinema() {
   const film = useMemo(() => buildFilm(content), [content]);
   const runtime = runtimeLabel(film.runtime);
 
-  const [stage, setStage] = useState('book');
+  const [stage, setStage] = useState(() => (qs.get('trailer') ? 'trailer' : 'book'));
+  const trailer = useMemo(() => buildTrailer(film, content), [film, content]);
+  const [heatTick, setHeatTick] = useState(0);
+  useEffect(() => { loadHeat().then(() => setHeatTick((n) => n + 1)); }, []);
   const [ticket, setTicket] = useState(loadTicket);
   const [picks, setPicks] = useState([]);
   const [reel2, setReel2] = useState(null);
@@ -132,7 +154,12 @@ export default function Cinema() {
     const url = `${location.origin}${location.pathname}?party=${code}`;
     try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: 'Watch with me', url }); else { await navigator.clipboard.writeText(url); toast('Party link copied'); } } catch { /* cancelled */ }
   };
-  const react = (e) => { sfx.soft(); float(e, self.color); party.current?.send({ type: 'react', e, color: self.color }); };
+  const react = (e) => {
+    sfx.soft(); buzz(8); float(e, self.color); party.current?.send({ type: 'react', e, color: self.color });
+    const f = filmRef.current; const sc = f?.tl?.[f.idx];
+    if (sc && stageRef.current.startsWith('hall')) { addReaction(sc.key, f.t - sc.start, e); setHeatTick((n) => n + 1); }
+  };
+  const reactRef = useRef(react); reactRef.current = react;
   const vote = (id) => { const next = myVotes.includes(id) ? myVotes.filter((x) => x !== id) : [...myVotes, id]; setMyVotes(next); party.current?.send({ type: 'vote', from: self.id, ids: next }); };
 
   /* ───────── Flow ───────── */
@@ -150,12 +177,37 @@ export default function Cinema() {
   const roll = () => { setReel2(reelTwo(film, picksRef.current)); setStage('hall2'); };
   const exit = () => { score.stop(0.4); nav('/'); };
 
+  useEffect(() => { if (stage === 'end') visits.award('director'); }, [stage]);
+  useEffect(() => { if (members.length > 1) visits.award('party'); }, [members.length]);
+
+  /* ───────── Phone remote, voice, clap and hand all arrive here ───────── */
+  useEffect(() => onCmd((name, arg) => {
+    const f = filmRef.current;
+    const inHall = stageRef.current.startsWith('hall') || stageRef.current === 'trailer';
+    if (name === 'react') { if (inHall) reactRef.current(arg || '👏'); return inHall; }
+    if (name === 'captions') { prefs.set({ captions: !prefs.get().captions }); return true; }
+    if (name === 'silent') { prefs.set({ silent: !prefs.get().silent }); return true; }
+    if (!inHall || !f || (code && !isHost)) return false;
+    if (name === 'play') f.play(); else if (name === 'pause') f.pause(); else if (name === 'toggle') f.toggle();
+    else if (name === 'next') f.next(); else if (name === 'prev') f.prev(); else if (name === 'restart') { f.seek(0); f.play(); } else return false;
+    return true;
+  }), [code, isHost]);
+  useEffect(() => {
+    const sc = fstate?.scene;
+    setNow({
+      where: 'cinema', title: content.settings.appName || 'Takes', label: sc?.card?.title || sc?.data?.title || (stage === 'interval' ? 'Interval' : stage === 'book' ? 'Box office' : stage === 'trailer' ? 'Trailer' : stage === 'end' ? 'Lights up' : 'The film'),
+      type: sc?.kind || stage, stage, playing: !!fstate?.playing, i: fstate?.idx ?? 0, n: filmRef.current?.tl?.length || 0, reactions: true,
+      extras: sc ? { lines: (sc.script || '').split(/(?<=[.!?])\s+/).slice(0, 4), note: sc.data?.margin || sc.data?.summary || '', chips: (sc.data?.stack || []).slice(0, 8), links: [sc.data?.liveUrl && { label: 'Live site', url: sc.data.liveUrl }, sc.data?.codeUrl && { label: 'Source', url: sc.data.codeUrl }].filter(Boolean), when: sc.data?.when || sc.card?.when || '' } : null,
+    });
+  }, [fstate, stage]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => setNow(null), []);
+
   useEffect(() => { document.body.classList.add('in-cinema'); return () => { document.body.classList.remove('in-cinema'); score.stop(0.3); }; }, []);
   useEffect(() => { score.setEnabled(music); }, [music]);
 
   // Controls hide while the film plays and you leave the mouse alone.
   useEffect(() => {
-    if (!stage.startsWith('hall')) return undefined;
+    if (!stage.startsWith('hall') && stage !== 'trailer') return undefined;
     let t; const wake = () => { setIdle(false); clearTimeout(t); t = setTimeout(() => setIdle(true), 2600); };
     wake(); addEventListener('pointermove', wake); addEventListener('keydown', wake);
     return () => { clearTimeout(t); removeEventListener('pointermove', wake); removeEventListener('keydown', wake); };
@@ -163,13 +215,13 @@ export default function Cinema() {
 
   const canControl = !code || isHost;
   useEffect(() => {
-    if (!stage.startsWith('hall')) return undefined;
+    if (!stage.startsWith('hall') && stage !== 'trailer') return undefined;
     const k = (e) => {
       if (e.target.closest('input, textarea')) return;
       const f = filmRef.current; if (!f) return;
       const map = {
         ' ': () => canControl && f.toggle(), ArrowRight: () => canControl && f.next(), ArrowLeft: () => canControl && f.prev(),
-        c: () => prefs.set({ captions: !pr.captions }), m: () => setMusic((v) => !v), f: () => fullscreen(),
+        c: () => prefs.set({ captions: !pr.captions }), m: () => setMusic((v) => !v), f: () => fullscreen(), s: () => prefs.set({ silent: !prefs.get().silent }),
       };
       const fn = map[e.key] || map[e.key.toLowerCase?.()];
       if (fn) { e.preventDefault(); fn(); }
@@ -178,7 +230,7 @@ export default function Cinema() {
   }, [stage, canControl, pr.captions]);
   const fullscreen = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch { /* not allowed */ } };
 
-  const ctx = useMemo(() => ({ content, facts: content._facts, stats, runtime: film.runtime, runtimeLabel: runtime, guest: ticket?.name || '' }), [content, stats, film.runtime, runtime, ticket?.name]);
+  const ctx = useMemo(() => ({ content, facts: content._facts, stats, runtime: film.runtime, runtimeLabel: runtime, guest: ticket?.name || '', guestFirst: (ticket?.name || '').trim().split(' ')[0].slice(0, 14), guestColor: self.color }), [content, stats, film.runtime, runtime, ticket?.name, self.color]);
   const others = members.filter((m) => m.id !== self.id);
   const partyChip = code && (
     <div className="party-chip">
@@ -203,7 +255,25 @@ export default function Cinema() {
           </div>
         )}
         <Booking c={content} runtime={runtime} ticket={ticket} onBook={book} onEnter={enter} party={!!code} friends={others} isHost={isHost} partyStage={hostStage}
+          onTrailer={() => { unlockAudio(); sfx.sheet(); setStage('trailer'); }} themeName={ticket?.name}
           onSeat={(seat) => party.current?.update({ seat })} />
+      </div>
+    );
+  }
+
+  /* ───────── The trailer ───────── */
+  if (stage === 'trailer') {
+    const done = () => { score.stop(0.6); const q = new URLSearchParams(qs); q.delete('trailer'); setQs(q, { replace: true }); setStage('book'); };
+    return (
+      <div className={`cinema hall trailer ${idle ? 'idle' : ''}`}>
+        <Film key="trailer" ref={filmRef} reel={trailer} ctx={ctx} captions={false} voiceOn={false} musicOn={music} silent={pr.silent} onEnd={done} onState={setFstate} onCut={() => buzz(6)} />
+        <div className="rotate-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="7" y="3" width="10" height="18" rx="2.5" /><path d="M11 18h2" /></svg>Turn your phone sideways</div>
+        <header className="hall-top">
+          <button type="button" className="cin-back" onClick={done}><I.close />Close trailer</button>
+          <div className="ht-now">Official trailer</div>
+          <button type="button" className="cin-party" onClick={() => { done(); }}>Book a seat</button>
+        </header>
+        <div className="hall-bar"><Progress film={filmRef} /></div>
       </div>
     );
   }
@@ -227,7 +297,7 @@ export default function Cinema() {
   const scene = fstate?.scene;
   return (
     <div className={`cinema hall ${idle ? 'idle' : ''}`}>
-      <Film key={stage} ref={filmRef} reel={reel} ctx={ctx} captions={pr.captions} voiceOn={pr.voice !== false} musicOn={music} autoplay={canControl}
+      <Film key={stage} ref={filmRef} reel={reel} ctx={ctx} captions={pr.captions} voiceOn={pr.voice !== false} musicOn={music} autoplay={canControl} silent={pr.silent} onCut={() => buzz(8)}
         onEnd={() => { if (!canControl) return; setStage(stage === 'hall1' ? 'interval' : 'end'); }} onState={setFstate} />
       <AnimatePresence>{curtain && <Curtain key="c" />}</AnimatePresence>
       <div className="rotate-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="7" y="3" width="10" height="18" rx="2.5" /><path d="M11 18h2" /></svg>Turn your phone sideways</div>
@@ -236,7 +306,9 @@ export default function Cinema() {
         <div className="ht-now">{scene?.card ? scene.card.title : stage === 'hall1' ? 'Part one' : 'Part two'}</div>
         {partyChip || <span />}
       </header>
+      {scene?.kind === 'stinger' && <GoldenReel n={3} className="gr-stinger" label="A golden reel under the desk" />}
       <div className="hall-bar">
+        <HeatStrip reel={reel} tick={heatTick} />
         <Progress film={filmRef} />
         <div className="hb-row">
           <div className="hb-l">
@@ -250,6 +322,8 @@ export default function Cinema() {
             <button type="button" className={`hb-tog ${pr.captions ? 'on' : ''}`} onClick={() => prefs.set({ captions: !pr.captions })} aria-pressed={pr.captions}>CC</button>
             <button type="button" className={`hb-tog ${pr.voice !== false ? 'on' : ''}`} onClick={() => prefs.set({ voice: !(pr.voice !== false) })} aria-pressed={pr.voice !== false}>Voice</button>
             <button type="button" className={`hb-tog ${music ? 'on' : ''}`} onClick={() => setMusic((v) => !v)} aria-pressed={music}>Music</button>
+            <button type="button" className={`hb-tog hide-xs ${pr.silent ? 'on' : ''}`} onClick={() => prefs.set({ silent: !pr.silent })} aria-pressed={!!pr.silent} title="Silent film mode (S)">Silent</button>
+            <button type="button" className="hb-btn" aria-label="Control room: phone remote and new senses" onClick={() => ui.open('control')}><I.phone /></button>
             <button type="button" className="hb-btn" aria-label="Full screen" onClick={fullscreen}><I.expand /></button>
           </div>
         </div>
@@ -266,7 +340,7 @@ function Floaters({ list }) {
 function EndScreen({ c, ticket, onAgain, code, copyLink }) {
   const [stars, setStars] = useState(() => { try { return Number(localStorage.getItem('takes.cinema.stars')) || 0; } catch { return 0; } });
   const fx = c._facts; const p = c.profile;
-  const rate = (n) => { setStars(n); sfx.chime(); try { localStorage.setItem('takes.cinema.stars', String(n)); } catch { /* ignore */ } };
+  const rate = (n) => { setStars(n); sfx.chime(); visits.award('critic'); try { localStorage.setItem('takes.cinema.stars', String(n)); } catch { /* ignore */ } };
   return (
     <div className="cinema cin-end">
       <motion.div className="end-in" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.3 }}>
@@ -279,6 +353,8 @@ function EndScreen({ c, ticket, onAgain, code, copyLink }) {
         </div>
         <div className="end-acts">
           <a className="bo-cta" href={`mailto:${p.email}?subject=${encodeURIComponent('I watched the film')}`}>Write to {fx.firstName}</a>
+          <a className="bo-ghost" href={bookingHref(c, 'A screening')} target={c.settings?.calUrl ? '_blank' : undefined} rel="noopener noreferrer">Book a screening</a>
+          <button type="button" className="bo-ghost" onClick={() => ui.open('capsule')}>Leave a note in the time capsule</button>
           <Link className="bo-ghost" to="/read">Read the screenplay</Link>
           <Link className="bo-ghost" to="/">Back to the edits</Link>
           <button type="button" className="bo-ghost" onClick={onAgain}>Watch again</button>

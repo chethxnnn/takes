@@ -19,7 +19,9 @@ const Artboard = forwardRef(function Artboard({ format = '16:9', children, p, cl
       setBox({ s, w: Math.floor(W * s), h: Math.floor(H * s) });
     };
     fit();
-    const ro = new ResizeObserver(fit);
+    // The pop-out player renders into another window; observe with that window's own ResizeObserver.
+    const RO = el.ownerDocument.defaultView?.ResizeObserver || ResizeObserver;
+    const ro = new RO(fit);
     ro.observe(el);
     return () => ro.disconnect();
   }, [W, H]);

@@ -4,6 +4,17 @@ const P = (d, extra = {}) => (props) => (
 );
 
 export const I = {
+  cmd: P(<path d="M7.5 7.5h5v5h-5zM7.5 7.5V6a1.5 1.5 0 1 0-1.5 1.5h1.5Zm5 0V6A1.5 1.5 0 1 1 14 7.5h-1.5Zm0 5V14a1.5 1.5 0 1 0 1.5-1.5h-1.5Zm-5 0V14A1.5 1.5 0 1 1 6 12.5h1.5Z" />),
+  phone: P(<><rect x="6" y="2.8" width="8" height="14.4" rx="2" /><path d="M9 14.6h2" /></>),
+  spark: P(<path d="M10 3.2 11.4 8.6 16.8 10l-5.4 1.4L10 16.8l-1.4-5.4L3.2 10l5.4-1.4Z" />),
+  trophy: P(<><path d="M6.5 3.8h7v4a3.5 3.5 0 0 1-7 0Z" /><path d="M6.5 5.2H4.2a2.3 2.3 0 0 0 2.6 3.4M13.5 5.2h2.3a2.3 2.3 0 0 1-2.6 3.4M10 11.3v2.6M7 16.2h6M8 13.9h4" /></>),
+  mic: P(<><rect x="7.5" y="3" width="5" height="9" rx="2.5" /><path d="M5 9.6a5 5 0 0 0 10 0M10 14.6v2.4" /></>),
+  hand: P(<path d="M7 10V5.2a1.2 1.2 0 0 1 2.4 0V9.4m0-4.9V4a1.2 1.2 0 0 1 2.4 0v5.4m0-4a1.2 1.2 0 0 1 2.4 0v5.2m0-3a1.2 1.2 0 0 1 2.3.4V12a5 5 0 0 1-5 5h-.9a5 5 0 0 1-4-2l-2.3-3.1a1.2 1.2 0 0 1 1.9-1.5L7 11.6" />),
+  popout: P(<><rect x="3" y="5" width="11" height="11" rx="2" /><path d="M10 3h7v7M17 3l-6.5 6.5" /></>),
+  download: P(<path d="M10 3.5v9m0 0-3.5-3.5M10 12.5l3.5-3.5M4 15.5h12" />),
+  card: P(<><rect x="2.8" y="5" width="14.4" height="10" rx="2" /><path d="M5.8 12h4M5.8 9.2h2.6" /><circle cx="13.6" cy="9.6" r="1.4" /></>),
+  calendar: P(<><rect x="3.2" y="4.4" width="13.6" height="12.2" rx="2" /><path d="M3.2 8.2h13.6M7 3v2.8M13 3v2.8" /></>),
+  wave: P(<path d="M2.8 10h1.6M6.4 6.5v7M9.6 4v12M12.8 7v6M16 9v2" />),
   play: P(<path d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.4-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5Z" fill="currentColor" stroke="none" />),
   pause: P(<><rect x="5.2" y="4.2" width="3.4" height="11.6" rx="1" fill="currentColor" stroke="none" /><rect x="11.4" y="4.2" width="3.4" height="11.6" rx="1" fill="currentColor" stroke="none" /></>),
   prev: P(<><path d="M5 4.5v11" /><path d="M15.5 5.2v9.6a.5.5 0 0 1-.8.4L8.6 10.4a.5.5 0 0 1 0-.8l6.1-4.8a.5.5 0 0 1 .8.4Z" fill="currentColor" stroke="none" /></>),

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { initSound, setSoundEnabled, soundState, onSoundChange, sfx } from './sound';
 
 const KEY = 'takes.prefs.v1';
-const defaults = { accent: '#cc785c', captions: true, skim: true, voice: true };
+const defaults = { accent: '#cc785c', captions: true, skim: true, voice: true, silent: false, haptics: true, music: false };
 let state = { ...defaults };
 try { state = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* ignore */ }
 const subs = new Set();
@@ -20,6 +20,8 @@ export const prefs = {
     state = { ...state, ...patch };
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
     if (patch.accent) applyAccent(patch.accent);
+    if ('haptics' in patch) { try { localStorage.setItem('takes.haptics', patch.haptics ? '1' : '0'); } catch { /* ignore */ } }
+    if ('silent' in patch) document.documentElement.classList.toggle('silent-film', !!patch.silent);
     emit();
   },
   init(settings) {
@@ -28,12 +30,13 @@ export const prefs = {
     try { stored = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { /* ignore */ }
     if (!stored.accent && settings?.accent) state.accent = settings.accent;
     applyAccent(state.accent);
+    document.documentElement.classList.toggle('silent-film', !!state.silent);
   },
 };
 
 let snap = { ...state, sound: soundState.enabled };
 function getSnap() {
-  if (snap.accent !== state.accent || snap.captions !== state.captions || snap.skim !== state.skim || snap.voice !== state.voice || snap.sound !== soundState.enabled) {
+  if (Object.keys(state).some((k) => snap[k] !== state[k]) || snap.sound !== soundState.enabled) {
     snap = { ...state, sound: soundState.enabled };
   }
   return snap;

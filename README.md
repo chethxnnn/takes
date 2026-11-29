@@ -75,6 +75,23 @@ box office (poster, showtimes, seat map, a downloadable ticket) → phones notic
 ## Read it as… (`/read/...`)
 The same story in seven formats: screenplay, newspaper, comic, interview, letter (addressed to the visitor by name if they booked a ticket), radio (plays the voice-overs back to back, screen off, lock-screen controls) and a printable résumé. Quotes are always your own sentences from the chapters.
 
+## Extras: the out-of-the-box layer
+Everything below runs in the visitor's browser, costs nothing and needs no setup unless noted.
+
+- **⌘K palette** anywhere: jump to any chapter, project, format or tool; export the current edit.
+- **Cut it for a job** (`/cut`): paste a job description, get a short edit of the matching projects, chapter and skills, with an honest "not in the story yet" list and a share link (`/edit/cut?r=…&for=Acme`).
+- **`/for/acme`** links: the home screen, the letter and the export dialog address that company.
+- **Previously on Takes**: returning visitors get a TV-style recap and New badges on edits with new content.
+- **Control room** (phone icon): pair a phone by QR as a remote and second screen (`/remote/CODE`), director's voice commands, clap to cut, conduct by hand (MediaPipe, on-device), tilt, feel the edit (vibration), silent film mode.
+- **Pop-out player** (Document Picture-in-Picture, Chrome and Edge) and **exports for editors**: FCPXML, EDL, SRT and a recorded WebM.
+- **The Making Of** (`/edit/making`): the site's own source code and git history as an edit. `npm run build` refreshes `src/data/buildlog.json`.
+- **Cinema**: a trailer cut from the film, a theme song made from the visitor's name, a cameo in the present-day scene, silent film mode, a reaction heatmap, a hidden golden reel after the credits.
+- **Multiverse** (`/multiverse`): a dial of what-if versions of chapters, labelled as fiction. Edit in `/admin > Multiverse`.
+- **Editing lab** (`/lab`): the Kuleshov experiment. **Press kit** (`/press`), **business card** (`/card`, vCard download, print on card stock), **résumé QR codes** that open the edit at the right second, **podcast feed** (`/feed.xml`).
+- **Awards and the golden reel hunt** (five reels), **screensaver** after 90 s idle, **a tab that talks** when you switch away, a **console greeting** (`takes.help()`), **live from the set** (your note plus your latest GitHub push).
+- Optional settings in `/admin > Settings`: on-set note, booking link (Cal.com), background music (YouTube link, off until the visitor turns it on).
+- Optional database bits: run `supabase/extras.sql` once for the time capsule inbox (`/admin > Time capsule`) and a shared reaction heatmap. Without it, capsules go by email and the heatmap is per browser.
+
 ## Voice-over (free, Apache 2.0)
 Kokoro-82M speaks every chapter and every project one sentence at a time, so captions switch exactly when the voice does. Default voice is `am_michael` (clear English, male); Hindi sentences use `hm_omega`. `--engine goonj` switches back to the Indian English Goonj voices.
 

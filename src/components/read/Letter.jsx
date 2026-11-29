@@ -3,10 +3,11 @@ import { AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { story, trimDot, list, plain, guestName, today } from './story';
+import { getFor } from '../../lib/guest';
 
 export default function Letter({ c }) {
   const s = story(c); const { f, p } = s;
-  const [to] = useState(guestName);
+  const [to] = useState(() => guestName() || (getFor() ? `${getFor()} team` : ''));
   const [open, setOpen] = useState(false);
   // Printing a sealed letter would print nothing, so open it first.
   useEffect(() => { const f = () => setOpen(true); addEventListener('beforeprint', f); return () => removeEventListener('beforeprint', f); }, []);

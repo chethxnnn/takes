@@ -175,6 +175,18 @@ export const SECTIONS = [
     ],
   },
   {
+    key: 'multiverse', group: 'The film', label: 'Multiverse', kind: 'list', icon: 'film', prefix: 'mv', title: (x) => x.title, sub: (x) => x.code,
+    blurb: 'The /multiverse dial: what-if versions of a chapter. Each one forks from a real chapter and is clearly labelled as fiction. The intro and the line that stays true in every universe are under Words.',
+    fields: [
+      vis,
+      { key: 'title', label: 'Title', type: 'text', hint: 'The thing that went differently, for example "The password held."' },
+      { key: 'chapter', label: 'Forks from chapter', type: 'chapterSelect' },
+      { key: 'code', label: 'Universe code', type: 'text', hint: 'A label on the dial, for example "E-2015-C".' },
+      { key: 'text', label: 'What happens there', type: 'textarea', rows: 6, hint: 'First person, like the chapters. Keep it short.' },
+      { key: 'tint', label: 'Picture', type: 'select', options: [['sepia', 'Sepia'], ['mono', 'Black and white'], ['cool', 'Cool'], ['warm', 'Warm'], ['invert', 'Negative']] },
+    ],
+  },
+  {
     key: 'settings', group: 'Site', label: 'Settings', kind: 'single', icon: 'settings',
     blurb: 'Page title, the loading screen lines and defaults.',
     fields: [
@@ -185,6 +197,9 @@ export const SECTIONS = [
       { key: 'defaultSequence', label: 'Featured edit', type: 'sequenceSelect' },
       { key: 'soundDefault', label: 'Sound on by default', type: 'toggle' },
       { key: 'accent', label: 'Accent colour', type: 'color' },
+      { key: 'onSet', label: 'On set right now', type: 'text', hint: 'A live note on the home screen, for example "Editing the KPMG chapter". Leave empty to show only your latest GitHub push.' },
+      { key: 'calUrl', label: 'Booking link', type: 'url', hint: 'A Cal.com (or Calendly) link for "Book a screening" and "Book a call". Leave empty to use email.' },
+      { key: 'bgMusicUrl', label: 'Background music', type: 'url', hint: 'A YouTube video or playlist link. Visitors see a Music button and can turn it on; it never plays by itself.' },
     ],
   },
 ];
@@ -213,6 +228,10 @@ SECTIONS.splice(SECTIONS.findIndex((x) => x.key === 'settings'), 0, {
       { key: 'scriptTitle', label: 'Title', type: 'text' }, { key: 'scriptBy', label: 'By line', type: 'text' },
       { key: 'scriptBased', label: 'Based on line', type: 'text' }, { key: 'scriptEnd', label: 'End line', type: 'text' },
       { key: 'scriptEnd2', label: 'After the end', type: 'text' }, { key: 'sequelLabel', label: 'Contact label', type: 'text' },
+    ] },
+    { key: 'g4', flat: true, label: 'Multiverse', type: 'group', fields: [
+      { key: 'multiverseIntro', label: 'Intro', type: 'textarea', rows: 3 },
+      { key: 'multiverseConstant', label: 'True in every universe', type: 'text' },
     ] },
   ],
 });

@@ -975,6 +975,20 @@
       "cover": 3
     },
     {
+      "id": "making",
+      "visible": true,
+      "name": "The Making Of",
+      "logline": "How this site was built, cut from its own source code and git history",
+      "tone": "ink",
+      "scenes": [
+        "title",
+        "commits",
+        "code",
+        "contact"
+      ],
+      "cover": 2
+    },
+    {
       "id": "director",
       "visible": true,
       "name": "Director's Cut",
@@ -1029,7 +1043,10 @@
     "soundDefault": true,
     "accent": "#cc785c",
     "appName": "Takes",
-    "timezone": "Asia/Kolkata"
+    "timezone": "Asia/Kolkata",
+    "calUrl": "",
+    "bgMusicUrl": "",
+    "onSet": ""
   },
   "copy": {
     "homeHeadline": "{EditsWords} edits of the same {yearsWords} years.",
@@ -1065,7 +1082,9 @@
     "scriptEnd": "THE END",
     "scriptEnd2": "or, more accurately, to be continued.",
     "sequelLabel": "Write the next scene",
-    "scoreTrack": "kinemaster_mix_FINAL_final_2.mp3"
+    "scoreTrack": "kinemaster_mix_FINAL_final_2.mp3",
+    "multiverseIntro": "Every chapter was a fork in the road. Turn the dial to visit the universes where one thing went differently. These are what-ifs, clearly fiction, written by the narrator.",
+    "multiverseConstant": "In every universe, the AIM field in the school diary says the same thing."
   },
   "cinema": {
     "theatre": "Takes Talkies",
@@ -1091,5 +1110,43 @@
       "You, for buying a ticket"
     ],
     "disclaimer": "No apps were harmed in the making of this film. Probably."
-  }
+  },
+  "multiverse": [
+    {
+      "id": "mv-password",
+      "visible": true,
+      "chapter": "ch-cracked",
+      "code": "E-2012-B",
+      "title": "The password held.",
+      "text": "In this universe the neighbour's WiFi password held. No WPS tester, no Lucky Patcher, no mod APKs. So I opened up the family radio instead and became the kid who fixes things with a screwdriver. Still an engineer. Just a much slower download speed.",
+      "tint": "sepia"
+    },
+    {
+      "id": "mv-nokinemaster",
+      "visible": true,
+      "chapter": "ch-kinemaster",
+      "code": "E-2015-C",
+      "title": "KineMaster never installed.",
+      "text": "Phone storage full, KineMaster never installed. No channel, no songs mixed at midnight, no copyright strikes. I would still write code, but every project would ship without a trailer, and this site would be a plain list of links. Honestly, you would have closed this tab by now.",
+      "tint": "mono"
+    },
+    {
+      "id": "mv-cameraon",
+      "visible": true,
+      "chapter": "ch-camera-off",
+      "code": "E-2021-A",
+      "title": "Camera on, mic on.",
+      "text": "No lockdown, no online coaching. Two years of offline grind at Deeksha, and maybe the JEE rank goes the other way. A different campus, a different samandar, different machhliyaan. Same habit of staying up till 3 am to edit something nobody asked for.",
+      "tint": "cool"
+    },
+    {
+      "id": "mv-alarm",
+      "visible": true,
+      "chapter": "ch-36h",
+      "code": "E-2024-D",
+      "title": "Slept through the alarm.",
+      "text": "The alarm did not ring, and I slept through my first hackathon. No energy drinks, no 36 hours, no broken builds at 4 am. I still graduate, but I learn the biggest lesson of college much later: shipping something broken teaches you more than planning something perfect.",
+      "tint": "warm"
+    }
+  ]
 }
