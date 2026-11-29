@@ -242,6 +242,40 @@ function Capsules() {
   );
 }
 
+/* ───────── Audience wall: every name, with a Hide switch ───────── */
+function Names() {
+  const [rows, setRows] = useState(null);
+  const [err, setErr] = useState('');
+  const load = () => getSupabase().then((sb) => sb.from('audience').select('*').order('created_at', { ascending: false }).limit(500)).then(({ data, error }) => {
+    if (error) setErr(/relation|does not exist|schema cache/i.test(error.message) ? 'Run supabase/extras.sql once in the Supabase SQL editor to switch on the audience wall.' : error.message);
+    else {
+      const latest = new Map(); (data || []).forEach((r) => { if (!latest.has(r.booking)) latest.set(r.booking, { ...r, hidden: (data || []).some((x) => x.booking === r.booking && x.hidden) }); });
+      setRows([...latest.values()]);
+    }
+  });
+  useEffect(() => { if (MODE !== 'supabase') setErr('The audience wall is stored in Supabase. In demo mode each browser only sees its own ticket.'); else load(); }, []);
+  const toggle = async (r) => {
+    const sb = await getSupabase();
+    const { error } = await sb.from('audience').update({ hidden: !r.hidden }).eq('booking', r.booking);
+    if (error) setErr(error.message); else load();
+  };
+  return (
+    <div className="adm-sec">
+      <header className="adm-head"><div><h2>Audience wall</h2><p>First names from cinema tickets. Rude names are blocked twice, in the browser and in the database; anything else you do not want shown, hide here and it disappears everywhere at once. To block a word for good, add it to src/lib/clean.js and run tools/gen-clean-sql.mjs.</p></div></header>
+      {err && <p className="adm-note">{err}</p>}
+      {rows && !rows.length && <p className="adm-note">No tickets yet.</p>}
+      <div className="caps-list">
+        {(rows || []).map((r) => (
+          <div key={r.booking} className={`adm-card cap-row ${r.hidden ? 'sealed' : ''}`}>
+            <div className="cap-meta"><b>{r.name || 'Removed by the visitor'}</b><span>{r.film} · seat {r.seat || 'free'}</span><em>{new Date(r.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</em>
+              {r.name && <button className="btn ghost" onClick={() => toggle(r)}>{r.hidden ? 'Show' : 'Hide'}</button>}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* ───────── Shell ───────── */
 function SectionRoute() {
   const { key } = useParams();
@@ -266,7 +300,7 @@ function Shell({ onOut }) {
               {SECTIONS.filter((s) => s.group === g).map((s) => { const Ico = I[s.icon] || I.edits; return <NavLink key={s.key} to={`/admin/${s.key}`} onClick={() => sfx.soft()}><Ico />{s.label}</NavLink>; })}
             </div>
           ))}
-          <div className="adm-group"><div className="adm-gh">Data</div><NavLink to="/admin/capsules" onClick={() => sfx.soft()}><I.calendar />Time capsule</NavLink><NavLink to="/admin/backup" onClick={() => sfx.soft()}><I.copy />Backup</NavLink></div>
+          <div className="adm-group"><div className="adm-gh">Data</div><NavLink to="/admin/capsules" onClick={() => sfx.soft()}><I.calendar />Time capsule</NavLink><NavLink to="/admin/names" onClick={() => sfx.soft()}><I.user />Audience wall</NavLink><NavLink to="/admin/backup" onClick={() => sfx.soft()}><I.copy />Backup</NavLink></div>
         </nav>
         <div className="adm-mode">
           <span className={`mode-dot ${MODE === 'supabase' ? (status === 'live' ? 'ok' : 'warn') : 'demo'}`} />
@@ -285,6 +319,7 @@ function Shell({ onOut }) {
           <Routes>
             <Route path="backup" element={<Backup />} />
             <Route path="capsules" element={<Capsules />} />
+            <Route path="names" element={<Names />} />
             <Route path=":key" element={<SectionRoute />} />
             <Route path="*" element={<Navigate to="profile" replace />} />
           </Routes>

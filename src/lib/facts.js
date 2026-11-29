@@ -77,7 +77,10 @@ export function facts(c) {
 }
 
 export function fill(str, f) {
-  return typeof str === 'string' ? str.replace(/\{(\w+)\}/g, (m, k) => (f[k] !== undefined && f[k] !== '' ? f[k] : m)) : str;
+  if (typeof str !== 'string') return str;
+  const out = str.replace(/\{(\w+)\}/g, (m, k) => (f[k] !== undefined && f[k] !== '' ? f[k] : m));
+  // "a {role}" becomes "an Analyst" when the filled word starts with a vowel sound.
+  return out.replace(/\b([Aa]) ([AEIO][a-z])/g, (m, a, w) => `${a}n ${w}`);
 }
 function deep(v, f) {
   if (typeof v === 'string') return fill(v, f);

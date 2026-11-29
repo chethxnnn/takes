@@ -1,0 +1,154 @@
+{
+ "id": "udhaar",
+ "title": "Udhaar",
+ "genre": "Comedy",
+ "grade": "comedy",
+ "mood": "comedy",
+ "rating": "U",
+ "ratingNote": "Suitable for everyone, except the neighbour whose WiFi it was",
+ "tagline": "Copyright strikes, cracked WiFi, a muted mic, and somehow a 9.01.",
+ "logline": "From the boy who cracked the WiFi comes a story with three copyright strikes, one Big Four job and an udhaar book that became an app.",
+ "voice": {
+  "name": "am_puck",
+  "speed": 1.06,
+  "fx": "volume=1.2"
+ },
+ "poster": {
+  "bg": "#ffd35c",
+  "fg": "#141413",
+  "accent": "#ff0033",
+  "art": "strikes"
+ },
+ "trailer": [
+  "From the boy who cracked the WiFi",
+  "comes a story with three copyright strikes",
+  "and one udhaar book."
+ ],
+ "scenes": [
+  {
+   "id": "s01",
+   "set": "card",
+   "text": "",
+   "props": {
+    "lines": [
+     "Based on a true story.",
+     "Unfortunately."
+    ]
+   },
+   "dur": 4
+  },
+  {
+   "id": "s02",
+   "set": "chapter",
+   "text": "Most kids change their dream every year. Astronaut. Cricketer. Influencer. This kid wrote engineer so many times the diary started filling it in for him. No backup plan. Just blind faith and a gel pen.",
+   "props": {
+    "art": "diary"
+   }
+  },
+  {
+   "id": "s03",
+   "set": "chapter",
+   "text": "Age eleven. He cracks the neighbour's WiFi before he cracks algebra. His best friend is an app called Lucky Patcher. Paying for apps? Never. He calls it research. He was also the first kid in his school with an email ID, and he will tell you about it. Right now. Again.",
+   "props": {
+    "art": "wifi"
+   }
+  },
+  {
+   "id": "s04",
+   "set": "strikes",
+   "text": "Age fifteen. He launches a YouTube channel. Age fifteen and a bit. Copyright strike. Strike two. Strike three. To this day he does not know why. Tab toh reason bhi nahi pata hota tha."
+  },
+  {
+   "id": "s05",
+   "set": "chapter",
+   "text": "School Captain. Eighty-six percent. Next stop, the big engineering exam. What could go wrong?",
+   "props": {
+    "art": "badge"
+   }
+  },
+  {
+   "id": "s06",
+   "set": "chapter",
+   "text": "Everything. Everything could go wrong. A year and a half of online coaching. Camera off, mic muted, soul departed. The exam did not work out. The WiFi was clearly working for the other side.",
+   "props": {
+    "art": "cams"
+   }
+  },
+  {
+   "id": "s07",
+   "set": "chapter",
+   "text": "College. Bada samandar. He realises he is no longer the smartest fish. So he does the only sensible thing. He tops the first semester out of spite.",
+   "props": {
+    "art": "sea"
+   }
+  },
+  {
+   "id": "s08",
+   "set": "chapter",
+   "text": "Hackathons. Thirty-six hours, no sleep, mostly caffeine. Four years later, a 9.01 CGPA. VTU, namaste.",
+   "props": {
+    "art": "hack"
+   }
+  },
+  {
+   "id": "s09",
+   "set": "firstrepo",
+   "text": "He also started building things in public. His virtual assistant repository has two typos in its own name. He refuses to fix them. He says it is a timestamp. We say he cannot spell assistant.",
+   "props": {
+    "name": "Vitual-Assisstant",
+    "desc": "Virtual assistant in Python",
+    "date": "Created 8 September 2024",
+    "note": "He calls it a timestamp."
+   }
+  },
+  {
+   "id": "s10",
+   "set": "office",
+   "text": "Then the final boss. Placements. He walks into KPMG India as an intern. Nine months later, he is an Analyst, in the same month he graduates. He celebrated by building more apps.",
+   "props": {
+    "caption": "Intern, January 2026. Analyst, October 2026."
+   }
+  },
+  {
+   "id": "s11",
+   "set": "ledger",
+   "text": "Which brings us to the title. Every Indian shop has an udhaar book: who owes what. So he built BillDost. GST bills, stock, credit, and the bill arrives on your WhatsApp. It is live. And if it breaks at peak hour, the shopkeeper does not call a helpdesk. He calls Chethan."
+  },
+  {
+   "id": "s12",
+   "set": "vinyl",
+   "text": "He also built Apno Dhun, a streaming app for Rajasthani folk music. No login. Press space to play. Press F for cinema mode. Press anything else and it is still folk music."
+  },
+  {
+   "id": "s13",
+   "set": "boot",
+   "text": "And his GitHub profile is an operating system. With a secret puzzle in it. Normal people put a photo."
+  },
+  {
+   "id": "s14",
+   "set": "card",
+   "text": "",
+   "props": {
+    "lines": [
+     "He is 22. He is just getting started.",
+     "Please send help, or a job offer."
+    ],
+    "size": 64
+   },
+   "dur": 6
+  }
+ ],
+ "stinger": {
+  "id": "s99",
+  "set": "card",
+  "text": "",
+  "props": {
+   "lines": [
+    "Still here?",
+    "The WiFi password was password123."
+   ],
+   "size": 64
+  },
+  "dur": 6
+ }
+}

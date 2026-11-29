@@ -12,6 +12,10 @@ const MOODS = {
   interval: { bpm: 104, chords: [[53, 57, 60], [55, 59, 62], [48, 52, 55], [57, 60, 64]], pluck: true, level: 0.8 },
   rise: { bpm: 92, chords: [[48, 52, 55], [52, 55, 59], [57, 60, 64], [55, 59, 62]], pluck: true, level: 0.85 },
   credits: { bpm: 70, chords: [[53, 57, 60], [48, 52, 55], [55, 59, 62], [48, 52, 55]], pluck: true, level: 0.7 },
+  // Genre films. Horror: slow, low minor with a semitone rub. Comedy: bouncy major. Docu: calm and even.
+  horror: { bpm: 48, chords: [[45, 48, 52], [45, 48, 53], [44, 47, 52], [45, 48, 51]], pluck: false, level: 0.65 },
+  comedy: { bpm: 126, chords: [[60, 64, 67], [65, 69, 72], [67, 71, 74], [60, 64, 67]], pluck: true, level: 0.7 },
+  docu: { bpm: 72, chords: [[50, 53, 57], [55, 58, 62], [53, 57, 60], [57, 60, 64]], pluck: true, level: 0.55 },
   // Silent-film piano: oom-pah stride, bass on one and three, chords on two and four.
   silent: { bpm: 118, chords: [[48, 52, 55], [53, 57, 60], [55, 59, 62], [48, 52, 55]], piano: true, level: 0.8 },
 };

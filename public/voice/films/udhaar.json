@@ -1,0 +1,154 @@
+{
+ "s02": {
+  "url": "/voice/films/udhaar/s02.mp3?v=2d08cbae",
+  "duration": 13.69,
+  "cues": [
+   0.0,
+   2.37,
+   3.46,
+   4.47,
+   5.6,
+   10.32,
+   11.62
+  ],
+  "voice": "am_puck"
+ },
+ "s03": {
+  "url": "/voice/films/udhaar/s03.mp3?v=69b71df3",
+  "duration": 17.82,
+  "cues": [
+   0.0,
+   1.15,
+   4.66,
+   7.3,
+   8.54,
+   9.4,
+   10.81,
+   15.95,
+   16.94
+  ],
+  "voice": "am_puck"
+ },
+ "s04": {
+  "url": "/voice/films/udhaar/s04.mp3?v=bdf6369c",
+  "duration": 13.08,
+  "cues": [
+   0.0,
+   1.24,
+   3.08,
+   4.62,
+   5.96,
+   7.14,
+   8.34,
+   10.22
+  ],
+  "voice": "am_puck"
+ },
+ "s05": {
+  "url": "/voice/films/udhaar/s05.mp3?v=84cf6d73",
+  "duration": 6.24,
+  "cues": [
+   0.0,
+   1.2,
+   2.63,
+   5.04
+  ],
+  "voice": "am_puck"
+ },
+ "s06": {
+  "url": "/voice/films/udhaar/s06.mp3?v=bce08eb6",
+  "duration": 11.66,
+  "cues": [
+   0.0,
+   1.05,
+   2.57,
+   4.7,
+   7.11,
+   8.82
+  ],
+  "voice": "am_puck"
+ },
+ "s07": {
+  "url": "/voice/films/udhaar/s07.mp3?v=db25736e",
+  "duration": 10.0,
+  "cues": [
+   0.0,
+   0.96,
+   2.48,
+   5.51,
+   7.71
+  ],
+  "voice": "am_puck"
+ },
+ "s08": {
+  "url": "/voice/films/udhaar/s08.mp3?v=2bb9a216",
+  "duration": 9.29,
+  "cues": [
+   0.0,
+   1.11,
+   3.85,
+   7.18
+  ],
+  "voice": "am_puck"
+ },
+ "s09": {
+  "url": "/voice/films/udhaar/s09.mp3?v=45936269",
+  "duration": 12.3,
+  "cues": [
+   0.0,
+   2.5,
+   6.85,
+   8.61,
+   10.27
+  ],
+  "voice": "am_puck"
+ },
+ "s10": {
+  "url": "/voice/films/udhaar/s10.mp3?v=b0bd4b2a",
+  "duration": 11.9,
+  "cues": [
+   0.0,
+   1.39,
+   2.44,
+   5.55,
+   9.7
+  ],
+  "voice": "am_puck"
+ },
+ "s11": {
+  "url": "/voice/films/udhaar/s11.mp3?v=b437b8c8",
+  "duration": 17.09,
+  "cues": [
+   0.0,
+   1.73,
+   4.98,
+   6.51,
+   10.55,
+   11.66,
+   15.72
+  ],
+  "voice": "am_puck"
+ },
+ "s12": {
+  "url": "/voice/films/udhaar/s12.mp3?v=0deda3e6",
+  "duration": 12.15,
+  "cues": [
+   0.0,
+   4.99,
+   6.15,
+   7.65,
+   9.38
+  ],
+  "voice": "am_puck"
+ },
+ "s13": {
+  "url": "/voice/films/udhaar/s13.mp3?v=2c725747",
+  "duration": 6.43,
+  "cues": [
+   0.0,
+   2.99,
+   4.63
+  ],
+  "voice": "am_puck"
+ }
+}
