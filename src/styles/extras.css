@@ -730,3 +730,8 @@ button.fposter:hover, button.fposter:focus-visible, .fposter.on { transform: tra
 .blk-words em { font-size: .82rem; opacity: .6; }
 .lw-sizzle { margin-left: auto; }
 .lw-sizzle { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; } .lw-sizzle svg { width: 16px; height: 16px; flex: none; }
+.sec-card { display: grid; gap: 10px; margin-bottom: 14px; }
+.sec-card p { margin: 0; font-size: .9rem; opacity: .8; line-height: 1.5; }
+.sec-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sec-qr { background: #fff; padding: 8px; border-radius: 12px; }
+.sec-secret code { font-family: var(--mono); word-break: break-all; }

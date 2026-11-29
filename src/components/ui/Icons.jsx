@@ -5,6 +5,7 @@ const P = (d, extra = {}) => (props) => (
 
 export const I = {
   edit: P(<path d="M12.8 4.2l3 3L7.5 15.5l-3.8.8.8-3.8z M11.2 5.8l3 3" />),
+  lock: P(<><rect x="4.5" y="9" width="11" height="8" rx="1.6" /><path d="M7 9V6.5a3 3 0 0 1 6 0V9" /></>),
   cmd: P(<path d="M7.5 7.5h5v5h-5zM7.5 7.5V6a1.5 1.5 0 1 0-1.5 1.5h1.5Zm5 0V6A1.5 1.5 0 1 1 14 7.5h-1.5Zm0 5V14a1.5 1.5 0 1 0 1.5-1.5h-1.5Zm-5 0V14A1.5 1.5 0 1 1 6 12.5h1.5Z" />),
   phone: P(<><rect x="6" y="2.8" width="8" height="14.4" rx="2" /><path d="M9 14.6h2" /></>),
   spark: P(<path d="M10 3.2 11.4 8.6 16.8 10l-5.4 1.4L10 16.8l-1.4-5.4L3.2 10l5.4-1.4Z" />),

@@ -10,6 +10,9 @@ import { cmd, getNow, onNow } from './bus';
 import { visits } from './visits';
 
 const PREFIX = 'takes-remote-';
+// A paired phone may only steer playback and react; nothing that opens, saves or exports.
+const ALLOWED = new Set(['play', 'pause', 'toggle', 'next', 'prev', 'restart', 'captions', 'silent', 'react', 'home', 'cinema']);
+const EMOJI = new Set(['😂', '🔥', '👏', '😮', '❤️']);
 const st = { code: null, phones: 0, status: 'off' };
 let snap = { ...st };
 const subs = new Set();
@@ -30,7 +33,7 @@ export async function pair() {
       if (phones) send();
     },
     message: (m) => {
-      if (m.type === 'cmd') cmd(m.name, m.arg);
+      if (m?.type === 'cmd' && ALLOWED.has(m.name)) cmd(m.name, m.name === 'react' ? (EMOJI.has(m.arg) ? m.arg : '👏') : undefined);
       if (m.type === 'hello') send();
     },
     error: () => set({ status: 'error' }),

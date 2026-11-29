@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { cleanCode } from '../cinema/party';
 import { joinAsPhone } from '../../lib/remote';
 import { I } from '../ui/Icons';
 
@@ -19,7 +20,9 @@ export default function Remote() {
   useEffect(() => {
     document.body.classList.add('remote-mode');
     let dead = false;
-    joinAsPhone(String(code || '').toUpperCase(), { onNow: (n) => { if (!dead) { setNow(n); setState('live'); } }, onPresence: (n) => { if (!dead) setScreens(n); } })
+    const clean = cleanCode(String(code || '').toUpperCase());
+    if (!clean) { setState('error'); return () => document.body.classList.remove('remote-mode'); }
+    joinAsPhone(clean, { onNow: (n) => { if (!dead) { setNow(n); setState('live'); } }, onPresence: (n) => { if (!dead) setScreens(n); } })
       .then((c) => { if (dead) c.leave(); else { ch.current = c; setState((s) => (s === 'connecting' ? 'waiting' : s)); } })
       .catch(() => setState('error'));
     return () => { dead = true; ch.current?.leave(); document.body.classList.remove('remote-mode'); };

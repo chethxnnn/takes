@@ -89,9 +89,13 @@ export async function startHand() {
       import('@mediapipe/tasks-vision'),
       navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240, facingMode: 'user' } }),
     ]);
-    const files = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm');
+    // Engine and model are served by this site (tools/mediapipe.mjs); the model falls back
+    // to Google's copy only if the build could not fetch it.
+    const base = `${import.meta.env.BASE_URL}mediapipe`;
+    const files = await FilesetResolver.forVisionTasks(`${base}/wasm`);
+    const local = await fetch(`${base}/hand_landmarker.task`, { method: 'HEAD' }).then((r) => r.ok && !/text\/html/.test(r.headers.get('content-type') || '')).catch(() => false);
     const lm = await HandLandmarker.createFromOptions(files, {
-      baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: 'GPU' },
+      baseOptions: { modelAssetPath: local ? `${base}/hand_landmarker.task` : 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: 'GPU' },
       runningMode: 'VIDEO', numHands: 1,
     });
     const video = document.createElement('video');

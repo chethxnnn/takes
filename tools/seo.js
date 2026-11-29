@@ -39,7 +39,9 @@ async function loadContent(env) {
   try {
     const headers = key.startsWith('eyJ') ? { apikey: key, Authorization: `Bearer ${key}` } : { apikey: key };
     const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 8000);
-    const r = await fetch(`${url}/rest/v1/sections?select=key,data`, { headers, signal: ctrl.signal });
+    // The cleaned public copy (supabase/hardening.sql); the raw table only if it is not set up yet.
+    let r = await fetch(`${url}/rest/v1/public_sections?select=key,data`, { headers, signal: ctrl.signal });
+    if (r.status === 404) r = await fetch(`${url}/rest/v1/sections?select=key,data`, { headers, signal: ctrl.signal });
     clearTimeout(t);
     if (!r.ok) throw new Error(String(r.status));
     const rows = await r.json();

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { adminApi, MODE, DEMO_PASSCODE, useContent, seed, getSupabase } from '../../lib/content';
+import { adminApi, MODE, DEMO_PASSCODE, DEMO_ALLOWED, useContent, seed, getSupabase } from '../../lib/content';
 import { SECTIONS, GROUPS } from './schema';
 import { Field } from './Fields';
 import { I, Wordmark } from '../ui/Icons';
@@ -14,11 +14,11 @@ const clone = (x) => JSON.parse(JSON.stringify(x));
 const newId = (p) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
 function useSave() {
-  const { raw: content, replaceLocal } = useContent();
+  const { raw: content, replaceLocal, source } = useContent();
   const toast = useToast();
   return async (key, data, msg = 'Saved') => {
     try {
-      const next = await adminApi.saveSection(key, data, content);
+      const next = await adminApi.saveSection(key, data, content, source);
       replaceLocal(next);
       sfx.chime(); toast(msg);
       return true;
@@ -32,9 +32,14 @@ function Login({ onIn }) {
   const [p, setP] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState('password');
+  const [code, setCode] = useState('');
   const submit = async (e) => {
     e.preventDefault(); unlockAudio(); setBusy(true); setErr('');
-    try { await adminApi.login(u, p); sfx.chime(); onIn(); } catch (x) { sfx.error(); setErr(x.message); }
+    try {
+      if (step === 'code') { await adminApi.verifyCode(code); sfx.chime(); onIn(); }
+      else { const r = await adminApi.login(u, p); if (r === 'mfa') { setStep('code'); sfx.soft(); } else { sfx.chime(); onIn(); } }
+    } catch (x) { sfx.error(); setErr(x.message); }
     setBusy(false);
   };
   return (
@@ -43,11 +48,17 @@ function Login({ onIn }) {
         <Wordmark size="lg" />
         <h1>Admin</h1>
         <p className="login-sub">Edit every clip, line and number on the site. Changes go live instantly.</p>
-        {MODE === 'supabase' && <label className="af"><span>Email</span><input type="email" value={u} onChange={(e) => setU(e.target.value)} autoComplete="email" autoFocus /></label>}
-        <label className="af"><span>{MODE === 'supabase' ? 'Password' : 'Passcode'}</span><input type="password" value={p} onChange={(e) => setP(e.target.value)} autoComplete="current-password" autoFocus={MODE !== 'supabase'} /></label>
+        {step === 'code' ? (
+          <label className="af"><span>6-digit code from your authenticator app</span><input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]*" maxLength={7} value={code} onChange={(e) => setCode(e.target.value)} autoFocus /></label>
+        ) : (
+          <>
+            {MODE === 'supabase' && <label className="af"><span>Email</span><input type="email" value={u} onChange={(e) => setU(e.target.value)} autoComplete="email" autoFocus /></label>}
+            <label className="af"><span>{MODE === 'supabase' ? 'Password' : 'Passcode'}</span><input type="password" value={p} onChange={(e) => setP(e.target.value)} autoComplete="current-password" autoFocus={MODE !== 'supabase'} /></label>
+          </>
+        )}
         {err && <p className="login-err" role="alert">{err}</p>}
-        <button className="btn primary login-go" disabled={busy}>{busy ? 'Signing in' : 'Sign in'}</button>
-        {MODE === 'local' && <p className="login-demo">Demo mode. No server is connected, so edits are saved in this browser only. Passcode: <b>{DEMO_PASSCODE}</b></p>}
+        <button className="btn primary login-go" disabled={busy}>{busy ? 'Checking' : step === 'code' ? 'Verify' : 'Sign in'}</button>
+        {MODE === 'local' && (DEMO_ALLOWED ? <p className="login-demo">Demo mode. No server is connected, so edits are saved in this browser only. Passcode: <b>{DEMO_PASSCODE}</b></p> : <p className="login-demo">The admin needs Supabase. Add the two VITE_SUPABASE variables in Vercel and redeploy.</p>)}
         <Link className="login-back" to="/">Back to the site</Link>
       </motion.form>
     </div>
@@ -295,6 +306,59 @@ function Names() {
   );
 }
 
+/* ───────── Security ───────── */
+function Security() {
+  const toast = useToast();
+  const [factors, setFactors] = useState(null);
+  const [enroll, setEnroll] = useState(null);
+  const [code, setCode] = useState('');
+  const [usage, setUsage] = useState(null);
+  const [err, setErr] = useState('');
+  const refresh = () => adminApi.mfa.status().then(setFactors).catch((e) => setErr(e.message));
+  useEffect(() => { if (MODE !== 'supabase') return; refresh(); adminApi.usage().then(setUsage).catch((e) => setErr(e.message)); }, []);
+  if (MODE !== 'supabase') return <div className="adm-sec"><header className="adm-head"><div><h2>Security</h2><p>Two-step sign-in and usage need Supabase. Demo mode keeps edits in this browser only.</p></div></header></div>;
+  const start = async () => { setErr(''); try { setEnroll(await adminApi.mfa.start()); } catch (e) { setErr(e.message); } };
+  const finish = async () => { setErr(''); try { await adminApi.mfa.finish(enroll.id, code); setEnroll(null); setCode(''); sfx.chime(); toast('Two-step sign-in is on'); refresh(); } catch (e) { sfx.error(); setErr(e.message); } };
+  const remove = async (id) => { if (!confirmRemove()) return; try { await adminApi.mfa.remove(id); toast('Authenticator removed'); refresh(); } catch (e) { setErr(e.message); } };
+  const mb = (n) => `${(n / 1048576).toFixed(1)} MB`;
+  return (
+    <div className="adm-sec">
+      <header className="adm-head"><div><h2>Security</h2><p>Protect the admin with a second step, and keep an eye on what visitors write.</p></div></header>
+      {err && <p className="adm-note" role="alert">{err}</p>}
+      <div className="adm-card sec-card">
+        <b>Two-step sign-in</b>
+        {factors && factors.length ? (
+          <>
+            <p>On. Signing in needs your password and a code from your authenticator app. Every admin change in the database also requires it.</p>
+            {factors.map((f) => <div key={f.id} className="sec-row"><span>{f.friendly_name || 'Authenticator'}</span><button className="btn ghost" onClick={() => remove(f.id)}>Remove</button></div>)}
+          </>
+        ) : enroll ? (
+          <>
+            <p>Scan this with Google Authenticator, Microsoft Authenticator or 1Password, then type the 6-digit code it shows.</p>
+            <img className="sec-qr" src={enroll.qr} alt="QR code for your authenticator app" width="180" height="180" />
+            <p className="sec-secret">Can't scan? Enter this key: <code>{enroll.secret}</code></p>
+            <div className="blk-row"><input inputMode="numeric" autoComplete="one-time-code" maxLength={7} value={code} onChange={(e) => setCode(e.target.value)} placeholder="123456" aria-label="Code from your authenticator app" /><button className="btn primary" onClick={finish}>Turn on</button></div>
+          </>
+        ) : (
+          <>
+            <p>Off. Anyone with your password can edit the site. Turn this on so a stolen password is not enough.</p>
+            <button className="btn primary" onClick={start} disabled={!factors}>Set up two-step sign-in</button>
+          </>
+        )}
+      </div>
+      <div className="adm-card sec-card">
+        <b>What visitors have written</b>
+        {usage ? <p>Database {mb(usage.db_bytes)} of the free 500 MB · {usage.reactions} reactions · {usage.capsules} time-capsule notes · {usage.audience} audience entries · {usage.writes_today} writes in the last 24 hours. Each visitor is limited to a few writes a minute and a daily cap.</p> : <p>Loading…</p>}
+      </div>
+      <div className="adm-card sec-card">
+        <b>Check once in Supabase</b>
+        <p>Authentication, Sign In / Providers: “Allow new users to sign up” off. Authentication, Attack Protection: leaked-password protection on. These live in the Supabase dashboard, not here.</p>
+      </div>
+    </div>
+  );
+}
+const confirmRemove = () => window.confirm('Remove this authenticator? Signing in will need only your password until you set it up again.');
+
 /* ───────── Shell ───────── */
 function SectionRoute() {
   const { key } = useParams();
@@ -319,7 +383,7 @@ function Shell({ onOut }) {
               {SECTIONS.filter((s) => s.group === g).map((s) => { const Ico = I[s.icon] || I.edits; return <NavLink key={s.key} to={`/admin/${s.key}`} onClick={() => sfx.soft()}><Ico />{s.label}</NavLink>; })}
             </div>
           ))}
-          <div className="adm-group"><div className="adm-gh">Data</div><NavLink to="/admin/capsules" onClick={() => sfx.soft()}><I.calendar />Time capsule</NavLink><NavLink to="/admin/names" onClick={() => sfx.soft()}><I.user />Audience wall</NavLink><NavLink to="/admin/backup" onClick={() => sfx.soft()}><I.copy />Backup</NavLink></div>
+          <div className="adm-group"><div className="adm-gh">Data</div><NavLink to="/admin/capsules" onClick={() => sfx.soft()}><I.calendar />Time capsule</NavLink><NavLink to="/admin/names" onClick={() => sfx.soft()}><I.user />Audience wall</NavLink><NavLink to="/admin/backup" onClick={() => sfx.soft()}><I.copy />Backup</NavLink><NavLink to="/admin/security" onClick={() => sfx.soft()}><I.lock />Security</NavLink></div>
         </nav>
         <div className="adm-mode">
           <span className={`mode-dot ${MODE === 'supabase' ? (status === 'live' ? 'ok' : 'warn') : 'demo'}`} />
@@ -337,6 +401,7 @@ function Shell({ onOut }) {
         <div className="adm-scroll" data-scroll>
           <Routes>
             <Route path="backup" element={<Backup />} />
+            <Route path="security" element={<Security />} />
             <Route path="capsules" element={<Capsules />} />
             <Route path="names" element={<Names />} />
             <Route path=":key" element={<SectionRoute />} />
@@ -351,7 +416,19 @@ function Shell({ onOut }) {
 
 export default function Admin() {
   const [authed, setAuthed] = useState(null);
+  const [full, setFull] = useState(MODE === 'local');
+  const [loadErr, setLoadErr] = useState('');
+  const { loadAdmin } = useContent();
   useEffect(() => { adminApi.verify().then(setAuthed); }, []);
+  // Edit only the full copy (hidden items included), never the visitors' cleaned copy.
+  useEffect(() => { if (authed && !full) loadAdmin().then(() => setFull(true)).catch((e) => setLoadErr(e.message)); }, [authed]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Keep the admin out of search engines.
+  useEffect(() => {
+    let m = document.querySelector('meta[name="robots"]'); const made = !m;
+    if (made) { m = document.createElement('meta'); m.name = 'robots'; document.head.appendChild(m); }
+    const before = m.content; m.content = 'noindex, nofollow';
+    return () => { if (made) m.remove(); else m.content = before; };
+  }, []);
   useEffect(() => { document.body.classList.add('admin-mode'); return () => document.body.classList.remove('admin-mode'); }, []);
   const routes = useMemo(() => (
     <Routes>
@@ -360,5 +437,6 @@ export default function Admin() {
     </Routes>
   ), [authed]);
   if (authed === null) return <div className="adm-boot" />;
+  if (authed && !full) return <div className="adm-boot">{loadErr && <p className="adm-note" role="alert">Could not load your content: {loadErr}. Run supabase/hardening.sql, then sign in again.</p>}</div>;
   return routes;
 }

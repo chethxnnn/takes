@@ -31,6 +31,8 @@ const rest = (path, key) => getJSON(`${SB}/rest/v1/${path}`, auth(key));
 
 async function config() {
   if (!SB || !ANON) return {};
+  // The cleaned public copy (supabase/hardening.sql); the raw table before that file is run.
+  try { const rows = await rest('public_sections?key=eq.stats&select=data', ANON); return rows?.[0]?.data || {}; } catch { /* not set up yet */ }
   try { const rows = await rest('sections?key=eq.stats&select=data', ANON); return rows?.[0]?.data || {}; } catch { return {}; }
 }
 
@@ -75,6 +77,11 @@ async function instagram(usernames = []) {
   return out.filter(Boolean);
 }
 
+function timingSafe(a, b) {
+  let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+
 async function cached() {
   if (!SB || !SERVICE) return null;
   try { const rows = await rest('stats_cache?id=eq.1&select=data', SERVICE); return rows?.[0]?.data || null; } catch { return null; }
@@ -90,10 +97,17 @@ async function store(v) {
   } catch { /* cache is optional */ }
 }
 
+// A forced refresh spends your YouTube and Instagram API quota, so it needs the secret
+// STATS_REFRESH_KEY (?fresh=1&key=...), or a cache that is already 10 minutes old.
+const MIN_FORCE_AGE = 10 * 60 * 1000;
+
 export default async function handler(req, res) {
-  const force = req.query?.fresh === '1';
-  let v = force ? null : await cached();
-  const stale = !v || Date.now() - new Date(v.fetchedAt).getTime() > TTL * 1000;
+  let v = await cached();
+  const age = v ? Date.now() - new Date(v.fetchedAt).getTime() : Infinity;
+  const secret = env('STATS_REFRESH_KEY');
+  const keyOk = !!secret && typeof req.query?.key === 'string' && req.query.key.length === secret.length && timingSafe(req.query.key, secret);
+  const force = req.query?.fresh === '1' && (keyOk || age > MIN_FORCE_AGE);
+  const stale = !v || force || age > TTL * 1000;
   if (stale) {
     const cfg = await config();
     const [yt, gh, ig] = await Promise.all([youtube(cfg.youtubeHandles), github(cfg.githubUser), instagram(cfg.instagramUsernames)]);

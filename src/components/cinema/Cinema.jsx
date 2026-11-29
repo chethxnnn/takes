@@ -12,7 +12,8 @@ import Film from './Film';
 import Booking, { Ticket, downloadTicket } from './Booking';
 import Interval from './Interval';
 import { buildFilm, buildTrailer, reelTwo, runtimeLabel, timeline } from './film';
-import { joinParty, newCode, me } from './party';
+import { joinParty, newCode, me, cleanCode } from './party';
+import { publicName } from '../../lib/clean';
 import { onCmd, setNow, buzz, ui } from '../../lib/bus';
 import { visits } from '../../lib/visits';
 import { bookingHref, reach, reachTarget } from '../../lib/guest';
@@ -23,6 +24,8 @@ import Lobby from './Lobby';
 import { filmById, useVoicePack, buildGenre, buildGenreTrailer, buildSizzle } from './genre/films';
 
 const REACTIONS = ['😂', '🔥', '👏', '😮', '❤️'];
+/** A colour from another browser, used only if it really is a plain colour. */
+const safeColor = (c) => (typeof c === 'string' && /^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([\d\s.,%]+\))$/i.test(c) ? c : '#cc785c');
 const ticketKey = (id) => (id && id !== 'original' ? `takes.cinema.ticket.${id}` : 'takes.cinema.ticket');
 const loadTicket = (id) => { try { return JSON.parse(ss.get(ticketKey(id))) || null; } catch { return null; } };
 
@@ -97,7 +100,7 @@ export default function Cinema() {
   useEffect(() => { if (import.meta.env.DEV) window.__cinema = { film: filmRef, setStage, setPicks }; });
 
   /* ───────── Watch together ───────── */
-  const code = qs.get('party');
+  const code = cleanCode(qs.get('party'));
   const self = useMemo(me, []);
   const isHost = !code || ss.get(`takes.party.host.${code}`) === '1';
   const [members, setMembers] = useState([]);
@@ -110,6 +113,10 @@ export default function Cinema() {
   const followRef = useRef(follow); followRef.current = follow;
   const picksRef = useRef(picks); picksRef.current = picks;
 
+  const optionIds = useMemo(() => new Set(film.options.map((o) => o.id)), [film]);
+  const validPick = (id) => typeof id === 'string' && optionIds.has(id);
+  const validState = (m) => ['lobby', 'book', 'trailer', 'hall1', 'interval', 'hall2', 'end', 'sizzle'].includes(m.stage) && Number.isFinite(m.t) && m.t >= 0 && m.t < 7200 && (m.picks == null || Array.isArray(m.picks));
+  const cleanVotes = (v) => Object.fromEntries(Object.entries(v && typeof v === 'object' ? v : {}).filter(([k, n]) => optionIds.has(k) && Number.isInteger(n) && n >= 0 && n < 1000));
   const float = useCallback((e, color) => {
     const k = Math.random().toString(36).slice(2);
     setFloaters((f) => [...f.slice(-24), { k, e, color, x: 8 + Math.random() * 84 }]);
@@ -138,12 +145,15 @@ export default function Cinema() {
     if (!code) return undefined;
     let dead = false;
     joinParty(code, { ...self, name: ticket?.name || '', seat: ticket?.seat || null, host: isHost }, {
-      presence: (list) => { if (!dead) setMembers(list); },
+      presence: (list) => { if (!dead) setMembers(list.slice(0, 40).map((x) => ({ ...x, name: x.name ? publicName(String(x.name)) : '', color: safeColor(x.color), seat: typeof x.seat === 'string' && /^[A-Z]\d{1,2}$/.test(x.seat) ? x.seat : null }))); },
       message: (m) => {
-        if (m.type === 'state' && !isHost) applyHost(m);
-        else if (m.type === 'react') float(m.e, m.color);
+        // Every message is checked: only known stages, the five reactions, real picks.
+        if (!m || typeof m !== 'object') return;
+        if (m.type === 'state' && !isHost && validState(m)) applyHost({ ...m, picks: (m.picks || []).filter(validPick), votes: cleanVotes(m.votes) });
+        else if (m.type === 'react' && REACTIONS.includes(m.e)) float(m.e, safeColor(m.color));
         else if (m.type === 'vote' && isHost) {
-          const b = voteBook.current; b[m.from] = m.ids;
+          if (typeof m.from !== 'string' || !Array.isArray(m.ids)) return;
+          const b = voteBook.current; b[m.from.slice(0, 16)] = m.ids.filter(validPick).slice(0, 8);
           const tally = {}; Object.values(b).forEach((ids) => ids.forEach((id) => { tally[id] = (tally[id] || 0) + 1; }));
           setVotes(tally);
         }

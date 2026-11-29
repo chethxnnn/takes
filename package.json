@@ -5,11 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node tools/buildlog.mjs",
+    "prebuild": "node tools/mediapipe.mjs && node tools/buildlog.mjs",
     "build": "vite build",
-    "build:preview": "VITE_ROUTER=hash vite build --base=./ --outDir dist-preview",
+    "build:preview": "VITE_ROUTER=hash VITE_ALLOW_DEMO=1 vite build --base=./ --outDir dist-preview",
     "preview": "vite preview",
-    "voice": "python3 tools/voiceover.py"
+    "voice": "python3 tools/voiceover.py",
+    "predev": "node tools/mediapipe.mjs",
+    "test": "node --test tests/unit.test.mjs && playwright test",
+    "test:unit": "node --test tests/unit.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.5",
@@ -26,6 +29,7 @@
     "react-router-dom": "^7.18.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@vitejs/plugin-react": "^6.0.2",
     "vite": "^8.0.12"
   },

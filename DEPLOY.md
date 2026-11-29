@@ -73,10 +73,17 @@ git push -u origin main
 3. You should see "Success. No rows returned".
 
 This creates:
-- `sections`: your content. Everyone can read, only admins can write (row level security).
+- `sections`: your content. Only admins can write (row level security); after `hardening.sql`, only admins can read it raw, and visitors get the cleaned `public_sections`.
 - `admins`: the list of emails allowed to edit. Not readable from the browser at all.
 - `stats_cache`: a cache for live numbers, only the server can touch it.
 - Storage bucket `media`: public to read, only admins can upload.
+
+4. Do the same with `supabase/extras.sql` (time capsule, reactions, audience wall, name filter), then `supabase/hardening.sql`. All three are safe to run again.
+
+`hardening.sql` locks things down for a public site:
+- Visitors read `public_sections`, a cleaned copy: items you hide in the admin and the profile email never reach the browser. The raw `sections` table is admins only.
+- Admin access requires two-step sign-in as soon as you set it up (step 3.4b).
+- Anonymous writes (reactions, time capsule, audience wall) are limited per visitor and per day. Visitor addresses are never stored, only a daily salted hash.
 
 ### 3.3 Create your admin user
 1. Sidebar > **Authentication** > **Users** > **Add user** > **Create new user**.
@@ -91,6 +98,11 @@ insert into public.admins (email) values ('your@email.com');
 **Authentication** > **Sign In / Providers** (on some dashboards: **Providers**, or **Settings**) > turn **off** "Allow new users to sign up". Save.
 
 Now nobody else can create an account, and even if they could, they are not in `admins`, so they cannot write.
+
+Also turn on **Authentication** > **Attack Protection** > leaked-password protection, if your plan shows it.
+
+### 3.4b Two-step sign-in (recommended)
+After your first deploy, sign in at `/admin`, open **Security**, and choose **Set up two-step sign-in**. Scan the QR code with an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password) and type the code. From then on, signing in asks for a code, and the database refuses admin changes from any session that skipped it, even with your password.
 
 ### 3.5 Copy your keys
 **Project Settings** (gear icon) > **API Keys** (older dashboards: **API**). You need three values:
@@ -125,6 +137,7 @@ Before clicking Deploy, open **Environment Variables** and add:
 | `IG_USER_ID` | see 6.2 | Optional |
 | `GITHUB_TOKEN` | see 6.3 | Optional |
 | `STATS_TTL_MINUTES` | `360` | Optional (how often numbers refresh) |
+| `STATS_REFRESH_KEY` | any long random string | Optional: lets you force a refresh with `/api/stats?fresh=1&key=...` (otherwise at most every 10 minutes) |
 | `SITE_URL` | `https://your-domain` | Optional, only for a custom domain (used in SEO tags, sitemap, llms.txt) |
 
 Leave them applied to Production, Preview and Development.
@@ -283,3 +296,8 @@ All in `/admin > Settings`. Booking link: a Cal.com or Calendly URL (empty means
 
 ## 11. Updating the code later
 Any change pushed to `main` deploys automatically. Pull requests get their own preview URL. Content in Supabase is never touched by a deploy.
+
+## 16. Tests and security headers
+Every push runs the tests on GitHub (Actions tab): a dependency audit, unit tests for the name filter and the BillDost maths, and browser checks of every page on a laptop and a phone, under the same security headers as the live site. Run them yourself with `npm test` (first time: `npx playwright install chromium`).
+
+The headers are in `vercel.json`: a Content Security Policy (scripts only from this site), no framing by other sites, HTTPS only, and camera and microphone allowed only for this site's hand and clap controls. If you add a new outside service (an embed, an API called from the browser), add its address to the matching line of the policy, or the browser will block it.

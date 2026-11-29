@@ -8,11 +8,15 @@
 import { MODE, getSupabase } from '../../lib/content';
 
 const COLORS = ['#cc785c', '#5db8a6', '#e8a55a', '#6a9bcc', '#b07a8c', '#9d9bc4', '#788c5d'];
-export const newCode = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+// 8 characters from 32, crypto-random: about a trillion codes, not guessable.
+const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => ALPHA.at(b % 32)).join('');
+/** A code from a link: only the characters a real code can have, or null. */
+export const cleanCode = (c) => (typeof c === 'string' && /^[A-HJ-NP-Z2-9]{6,8}$/.test(c) ? c : null);
 export function me() {
   let id = null;
   try { id = sessionStorage.getItem('takes.party.me'); } catch { /* ignore */ }
-  if (!id) { id = Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem('takes.party.me', id); } catch { /* ignore */ } }
+  if (!id) { id = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(36).padStart(2, '0')).join('').slice(0, 10); try { sessionStorage.setItem('takes.party.me', id); } catch { /* ignore */ } }
   return { id, color: COLORS[parseInt(id, 36) % COLORS.length] };
 }
 

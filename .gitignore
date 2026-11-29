@@ -6,3 +6,6 @@ dist-preview
 .vercel
 __pycache__
 *.wav
+public/mediapipe
+test-results
+playwright-report
