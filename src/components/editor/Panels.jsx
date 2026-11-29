@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { I } from '../ui/Icons';
@@ -85,7 +85,7 @@ export function Inspector({ scene, stats }) {
       body = <><div className="ins-k">Transcript{d.voice?.url ? ' · voice-over' : ''}</div><Transcript scene={scene} /></>;
       break;
     case 'project':
-      body = <><div className="ins-k">Narration{d.voice?.url ? ' · voice-over' : ''}</div><Transcript scene={scene} />{String(d.description || '').split('\n').filter(Boolean).map((x, i) => <p key={i} className="ins-text">{x}</p>)}<div className="ins-k">Built with</div><div className="chips">{(d.stack || []).map((x) => <span key={x}>{x}</span>)}</div><div className="ins-links"><L href={d.liveUrl} pri>Live site</L><L href={d.codeUrl}>Source</L></div></>;
+      body = <><div className="ins-k">Narration{d.voice?.url ? ' · voice-over' : ''}</div><Transcript scene={scene} />{String(d.description || '').split('\n').filter(Boolean).map((x, i) => <p key={i} className="ins-text">{x}</p>)}<div className="ins-k">Built with</div><div className="chips">{(d.stack || []).map((x) => <span key={x}>{x}</span>)}</div><div className="ins-links">{/billdost/i.test(d.id || d.title || '') && <Link className="btn primary" to="/try/billdost" onClick={() => sfx.tap()}>Try it here</Link>}<L href={d.liveUrl} pri>Live site</L><L href={d.codeUrl}>Source</L></div></>;
       break;
     case 'job':
       body = <><p className="ins-text">{d.summary}</p><ul className="ins-list">{(d.points || []).map((x, i) => <li key={i}>{x}</li>)}</ul><div className="ins-k">Kit</div><div className="chips">{(d.stack || []).map((x) => <span key={x}>{x}</span>)}</div></>;

@@ -56,6 +56,7 @@ export default function Palette({ onClose }) {
       ...FORMATS.map((f) => ({ g: 'Read', label: `Read as ${f.label.toLowerCase()}`, hint: f.note, icon: I.book, run: go(f.to) })),
       { g: 'Tools', label: 'Cut it for a job description', hint: 'Paste a JD, get a 60-second edit', icon: I.edits, run: go('/cut') },
       { g: 'Tools', label: 'Business card', hint: 'Flip it, scan it, save the contact', icon: I.card, run: go('/card') },
+      { g: 'Tools', label: 'Try BillDost', hint: 'A working sandbox, shop and team side', icon: I.play, run: go('/try/billdost') },
       { g: 'Tools', label: 'Press kit', hint: 'Fact sheet, synopsis, the junket', icon: I.quote, run: go('/press') },
       { g: 'Tools', label: 'Editing lab', hint: 'The Kuleshov experiment', icon: I.eye, run: go('/lab') },
       { g: 'Tools', label: 'Control room', hint: 'Phone remote, voice, clap, hand, tilt', icon: I.phone, run: () => ui.open('control') },
