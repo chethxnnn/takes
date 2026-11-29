@@ -15,7 +15,7 @@ import { buildFilm, buildTrailer, reelTwo, runtimeLabel, timeline } from './film
 import { joinParty, newCode, me } from './party';
 import { onCmd, setNow, buzz, ui } from '../../lib/bus';
 import { visits } from '../../lib/visits';
-import { bookingHref } from '../../lib/guest';
+import { bookingHref, reach, reachTarget } from '../../lib/guest';
 import { addReaction, heat, loadHeat, isGlobal, SLOT_SEC } from '../../lib/heat';
 import { GoldenReel } from '../extras/bits';
 
@@ -352,7 +352,7 @@ function EndScreen({ c, ticket, onAgain, code, copyLink }) {
           <span>{stars ? ['', 'Honest.', 'Fair.', 'Kind.', 'Very kind.', 'Standing ovation.'][stars] : 'Rate the film'}</span>
         </div>
         <div className="end-acts">
-          <a className="bo-cta" href={`mailto:${p.email}?subject=${encodeURIComponent('I watched the film')}`}>Write to {fx.firstName}</a>
+          <a className="bo-cta" href={reach(c, 'I watched the film')} target={reachTarget(c)} rel="noopener noreferrer">Write to {fx.firstName}</a>
           <a className="bo-ghost" href={bookingHref(c, 'A screening')} target={c.settings?.calUrl ? '_blank' : undefined} rel="noopener noreferrer">Book a screening</a>
           <button type="button" className="bo-ghost" onClick={() => ui.open('capsule')}>Leave a note in the time capsule</button>
           <Link className="bo-ghost" to="/read">Read the screenplay</Link>

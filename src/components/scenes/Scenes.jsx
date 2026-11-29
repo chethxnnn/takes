@@ -7,7 +7,7 @@ import { fmt, ago } from '../../lib/stats';
 import { sfx } from '../../lib/sound';
 import { I } from '../ui/Icons';
 import { useToast } from '../../App';
-import { getFor } from '../../lib/guest';
+import { getFor, reach, reachLabel, hasEmail } from '../../lib/guest';
 
 const pad = (n) => String(n).padStart(2, '0');
 const hostOf = (u = '') => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
@@ -364,11 +364,17 @@ function Contact({ s, thumb }) {
       if (Math.random() > 0.6) sfx.tick();
       if (v >= 100) {
         clearInterval(id); sfx.chime();
-        setTimeout(() => { location.href = `mailto:${d.email}?subject=${encodeURIComponent(`${FORMATS[fmtSel]}: ${me}-x-${name}.mp4`)}&body=${encodeURIComponent(`Hi ${first},\n\nI watched the edit. I would like to talk about: ${FORMATS[fmtSel].toLowerCase()}.\n\n${who.trim() || ''}`)}`; setTimeout(() => setPct(0), 1500); }, 450);
+        const subject = `${FORMATS[fmtSel]}: ${me}-x-${name}.mp4`;
+        const body = `Hi ${first},\n\nI watched the edit. I would like to talk about: ${FORMATS[fmtSel].toLowerCase()}.\n\n${who.trim() || ''}`;
+        setTimeout(async () => {
+          if (hasEmail({ profile: d })) location.href = reach({ profile: d }, subject, body);
+          else { try { await navigator.clipboard.writeText(`${subject}\n\n${body}`); toast('Message copied. Paste it on LinkedIn.'); } catch { /* ignore */ } window.open(reach({ profile: d }), '_blank', 'noopener'); }
+          setTimeout(() => setPct(0), 1500);
+        }, 450);
       }
     }, 60);
   };
-  const copy = async () => { try { await navigator.clipboard.writeText(d.email); sfx.toggleOn(); toast('Email copied'); } catch { toast(d.email); } };
+  const copy = async () => { const v = hasEmail({ profile: d }) ? d.email : reach({ profile: d }); try { await navigator.clipboard.writeText(v); sfx.toggleOn(); toast(hasEmail({ profile: d }) ? 'Email copied' : 'Link copied'); } catch { toast(v); } };
   return (
     <div className="sc sc-exp">
       <div className="ex-left">
@@ -385,7 +391,7 @@ function Contact({ s, thumb }) {
           <div className="sd-field">{me}-x-<input id={thumb ? undefined : 'ex-who'} tabIndex={thumb ? -1 : 0} value={who} onChange={(e) => setWho(e.target.value)} placeholder="your-name" maxLength={30} spellCheck={false} />.mp4</div>
         </div>
         <div className="sd-row"><label>Destination</label>
-          <div className="sd-field"><span className="sd-email">{d.email}</span><button className="sd-copy" tabIndex={thumb ? -1 : 0} onClick={copy}>Copy</button></div>
+          <div className="sd-field"><span className="sd-email">{reachLabel({ profile: d })}</span><button className="sd-copy" tabIndex={thumb ? -1 : 0} onClick={copy}>Copy</button></div>
         </div>
         <div className="sd-bar"><i style={{ width: `${pct}%` }} /></div>
         <div className="sd-foot">

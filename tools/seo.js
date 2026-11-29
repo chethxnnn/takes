@@ -108,7 +108,7 @@ ${vis(c.chapters).map((ch) => `<h3>${esc(ch.title)} <small>${esc(ch.when)}</smal
 <h2>Channels</h2>
 <ul>${vis(c.channels).map((x) => li(`${link(x.url, `${x.name} (${x.platform}, ${x.handle})`)}: ${esc(x.description)}`)).join('')}</ul>
 <h2>Contact</h2>
-<p>${link(`mailto:${p.email}`, p.email)} · ${(p.socials || []).map((s) => link(s.url, s.label)).join(' · ')}</p>
+<p>${p.email ? `${link(`mailto:${p.email}`, p.email)} · ` : ''}${(p.socials || []).map((s) => link(s.url, s.label)).join(' · ')}</p>
 </main>`;
 }
 
@@ -124,7 +124,7 @@ function llmsTxt(c, url) {
   L.push('## Education', ...vis(c.education).map((e) => `- ${e.degree}, ${e.school} (${e.years}). ${e.score} ${e.scoreLabel}.`), '');
   L.push('## Skills', ...vis(c.skills).map((g) => `- ${g.group}: ${(g.items || []).join(', ')}`), '');
   L.push('## Story', ...vis(c.chapters).map((ch) => `### ${ch.title} (${ch.when})\n${ch.text}\n`), '');
-  L.push('## Contact', `- Email: ${p.email}`, ...(p.socials || []).map((s) => `- ${s.label}: ${s.url}`), `- Résumé: ${p.resumeUrl}`, '');
+  L.push('## Contact', ...(p.email ? [`- Email: ${p.email}`] : []), ...(p.socials || []).map((s) => `- ${s.label}: ${s.url}`), `- Résumé: ${p.resumeUrl}`, '');
   return L.join('\n');
 }
 

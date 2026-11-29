@@ -2,6 +2,7 @@ import { StaticP } from '../../lib/clock';
 import { CHAPTER_ART } from '../art/Art';
 import { Hero } from '../cinema/kit';
 import { story, punchy, trimDot, host } from './story';
+import { reach, reachLabel, reachTarget } from '../../lib/guest';
 
 const SFX = { diary: 'SCRIBBLE!', wifi: 'BEEP-BOOP!', km: 'STRIKE!', badge: 'CLAP CLAP!', cams: 'ZZZ…', sea: 'SPLASH!', hack: 'GLUG GLUG!', boss: 'BOOM!', photo: 'CLICK!', quote: '!!' };
 const INK = ['#f6d04d', '#ef8f6a', '#7fd0c1', '#9fc0ea', '#e9a7c0', '#c8e07a'];
@@ -40,7 +41,7 @@ export default function Comic({ c }) {
           <div className="cm-endin">
             <b>To be continued…</b>
             <span>{f.role} at {f.company}. {p.status}.</span>
-            <a href={`mailto:${p.email}`}>Write the next issue with him: {p.email}</a>
+            <a href={reach(c)} target={reachTarget(c)} rel="noopener noreferrer">Write the next issue with him: {reachLabel(c)}</a>
           </div>
         </figure>
       </section>

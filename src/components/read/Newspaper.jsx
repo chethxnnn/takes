@@ -1,5 +1,6 @@
 import { fmt } from '../../lib/stats';
 import { story, quotable, host, plain, trimDot, today, list } from './story';
+import { reachLabel } from '../../lib/guest';
 
 /* How each kind of chapter is introduced on the front page. The quote that follows is always his. */
 const LEADS = {
@@ -46,7 +47,7 @@ export default function Newspaper({ c, stats }) {
           <p className="np-drop">{f.city.toUpperCase()}: {firstQ?.intro} "{q4(firstQ?.q)}" {firstQ?.verb}.</p>
           {paras.slice(1).map((x) => <p key={x.k}>{x.intro} "{q4(x.q)}" {x.verb}.</p>)}
           <p>Today he works as a {f.role} at {f.company}. {s.jobs[0]?.summary} Asked what comes next, he points to the work. "{quotable(s.script(lead || {}), { min: 6 })}"</p>
-          <p className="np-end">He is, in his own words, "{trimDot(p.status).toLowerCase()}". Readers can reach him at {p.email}.</p>
+          <p className="np-end">He is, in his own words, "{trimDot(p.status).toLowerCase()}". Readers can reach him at {reachLabel(c)}.</p>
         </div>
       </section>
 
@@ -91,7 +92,7 @@ export default function Newspaper({ c, stats }) {
       <section className="np-class">
         <h3 className="np-sec">Classifieds</h3>
         <div className="np-ads">
-          <div className="np-ad big"><b>SITUATION WANTED.</b> {f.role}, {f.age}, {f.city}. Full-stack, AI and SAP. Edits video for fun. {p.status}. Write to {p.email}.</div>
+          <div className="np-ad big"><b>SITUATION WANTED.</b> {f.role}, {f.age}, {f.city}. Full-stack, AI and SAP. Edits video for fun. {p.status}. Write to {reachLabel(c)}.</div>
           {s.projects.filter((x) => x.liveUrl).slice(0, 4).map((x) => <div key={x.id} className="np-ad"><b>{x.title.toUpperCase()}.</b> {x.summary} Visit {host(x.liveUrl)}.</div>)}
           {s.notes.slice(0, 2).map((n) => <div key={n.id} className="np-ad"><b>LOST: {trimDot(n.title).toUpperCase()}.</b> {n.body}</div>)}
           <div className="np-ad"><b>FOR HIRE: ONE EDITOR.</b> {cap(list(s.passions.slice(0, 3).map((x) => x.title.toLowerCase())))}. Rates negotiable. Vibes not.</div>

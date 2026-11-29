@@ -14,7 +14,7 @@ function pickVoice() {
 
 export default function Radio({ c }) {
   const s = story(c); const { f, p } = s;
-  const freq = useMemo(() => { const m = String(p.born || '').match(/\d{4}-(\d{2})-(\d{2})/); return m ? `${m[2]}.${m[1]}` : '101.5'; }, [p.born]);
+  const freq = useMemo(() => { const y = String(new Date().getFullYear()); return `${y.slice(0, 2)}.${y.slice(2)}`; }, []);
   const eps = useMemo(() => [
     ...s.chapters.map((ch) => ({ id: ch.id, kind: 'Story', title: ch.title, when: ch.when, text: ch.text, voice: ch.voice?.url ? ch.voice : null })),
     ...s.featured.map((x) => ({ id: x.id, kind: 'Things I built', title: x.title, when: String(x.year || ''), text: s.script(x), voice: x.voice?.url ? x.voice : null })),

@@ -8,6 +8,7 @@ import { useP } from '../../lib/clock';
 import { usePrefs, prefs, toggleSound } from '../../lib/prefs';
 import { fmt, ago } from '../../lib/stats';
 import { sfx } from '../../lib/sound';
+import { reach, reachLabel, reachTarget, hasEmail } from '../../lib/guest';
 
 /* ───────── Bin (left) ───────── */
 export function Bin({ scenes, idx, onPick, content, seqId }) {
@@ -112,7 +113,7 @@ export function Inspector({ scene, stats }) {
       body = <p className="ins-text">{d.body}</p>;
       break;
     case 'contact':
-      body = <><dl className="kv"><div><dt>Email</dt><dd><a href={`mailto:${d.email}`}>{d.email}</a></dd></div><div><dt>Based in</dt><dd>{d.location}</dd></div></dl><div className="ins-links"><L href={d.resumeUrl} pri>Résumé</L>{(d.socials || []).map((s) => <L key={s.label} href={s.url}>{s.label}</L>)}</div></>;
+      body = <><dl className="kv"><div><dt>{hasEmail({ profile: d }) ? 'Email' : 'Write'}</dt><dd><a href={reach({ profile: d })} target={reachTarget({ profile: d })} rel="noopener noreferrer">{reachLabel({ profile: d })}</a></dd></div><div><dt>Based in</dt><dd>{d.location}</dd></div></dl><div className="ins-links"><L href={d.resumeUrl} pri>Résumé</L>{(d.socials || []).map((s) => <L key={s.label} href={s.url}>{s.label}</L>)}</div></>;
       break;
     case 'code':
       body = <><p className="ins-text">{d.note}</p><dl className="kv"><div><dt>File</dt><dd>{d.file}</dd></div><div><dt>Lines</dt><dd className="num">{d.code.split('\n').length}</dd></div></dl><div className="ins-links"><L href={`https://github.com/chethxnnn/takes/blob/main/${d.file}`} pri>Read the whole file</L></div></>;

@@ -14,6 +14,7 @@ import { usePrefs } from '../../lib/prefs';
 import { sfx } from '../../lib/sound';
 import { useToast } from '../../App';
 import { I } from '../ui/Icons';
+import { reach } from '../../lib/guest';
 
 const Palette = lazy(() => import('./Palette'));
 const ControlRoom = lazy(() => import('./ControlRoom'));
@@ -39,7 +40,7 @@ function greet(c) {
     source() { return 'https://github.com/chethxnnn/takes'; },
     awards() { return Object.keys(visits.get().awards).map((k) => AWARDS[k]?.[0]).filter(Boolean); },
     reel() { visits.reel(4); return 'Golden reel 4 of 5. You found the one in the console.'; },
-    hire() { location.href = `mailto:${c.profile.email}?subject=${encodeURIComponent('Found you through the console')}`; return 'Opening your mail app.'; },
+    hire() { window.open(reach(c, 'Found you through the console'), '_blank', 'noopener'); return 'Opening the way in.'; },
   };
 }
 

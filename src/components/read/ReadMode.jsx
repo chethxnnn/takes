@@ -11,6 +11,7 @@ import { I } from '../ui/Icons';
 import { GoldenReel } from '../extras/bits';
 import { visits } from '../../lib/visits';
 import { FormatStrip } from './Formats';
+import { reach, reachLabel, reachTarget, hasEmail } from '../../lib/guest';
 
 const up = (s = '') => s.toUpperCase();
 const host = (u) => { try { return new URL(u).hostname.replace('www.', ''); } catch { return u; } };
@@ -174,7 +175,7 @@ export default function ReadMode() {
             {p.hindiLine && <p className="tp-hindi" lang="hi">“{p.hindiLine}”</p>}
           </div>
           <div className="tp-foot">
-            <div><span>{p.name}</span><a href={`mailto:${p.email}`}>{p.email}</a><span>{p.location}</span></div>
+            <div><span>{p.name}</span><a href={reach(c)} target={reachTarget(c)} rel="noopener noreferrer">{reachLabel(c)}</a><span>{p.location}</span></div>
             <div className="r"><span>Revised {today}</span><span>{p.status}</span></div>
           </div>
         </section>
@@ -225,7 +226,7 @@ export default function ReadMode() {
 
         <section className="sequel rv" aria-label="Contact">
           <p className="sq-k">{cp.sequelLabel}</p>
-          <a className="sq-mail" href={`mailto:${p.email}?subject=${encodeURIComponent('The next scene')}`} onClick={() => sfx.tap()}>{p.email}</a>
+          <a className="sq-mail" href={reach(c, 'The next scene')} target={reachTarget(c)} rel="noopener noreferrer" onClick={() => sfx.tap()}>{reachLabel(c)}</a>
           <div className="sq-links">
             <a className="btn primary" href={p.resumeUrl} target="_blank" rel="noopener noreferrer">Résumé<I.arrowUpRight /></a>
             {(p.socials || []).map((s) => <a key={s.label} className="btn" href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>)}

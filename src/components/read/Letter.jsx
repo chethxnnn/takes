@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { story, trimDot, list, plain, guestName, today } from './story';
 import { getFor } from '../../lib/guest';
+import { reach, reachLabel, reachTarget } from '../../lib/guest';
 
 export default function Letter({ c }) {
   const s = story(c); const { f, p } = s;
@@ -34,7 +35,7 @@ export default function Letter({ c }) {
         <p>The short version of my story goes like this: {chain}. Every one of those is a chapter you can watch, but here is the honest summary. {plain(p.bio)}</p>
         {proud.length > 0 && <p>The things I am proudest of are {list(proud)}. {s.script(s.featured[0]).split(/(?<=[.!?])\s/)[0]}</p>}
         <p>Right now I am a {f.role} at {f.company}, and {trimDot(p.status).toLowerCase()}. {plain(c.copy?.exportSub || '').replace(`${trimDot(p.status)}.`, '').trim()}</p>
-        <p>If any of this sounds like the start of something, write to me at <a href={`mailto:${p.email}`}>{p.email}</a>. I would love to hear what you are building.</p>
+        <p>If any of this sounds like the start of something, write to me at <a href={reach(c)} target={reachTarget(c)} rel="noopener noreferrer">{reachLabel(c)}</a>. I would love to hear what you are building.</p>
         <p className="lt-sign">With gratitude,</p>
         <p className="lt-name">{f.name}</p>
         <p className="lt-ps">P.S. If you would rather watch than read, there is a whole film, with an interval and everything. <Link to="/cinema">Book a free ticket.</Link></p>
