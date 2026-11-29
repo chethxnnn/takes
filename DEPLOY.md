@@ -275,5 +275,11 @@ Search engines, link previews and AI assistants read the copy of your content ba
 ## 13. Watch together (Supabase Realtime)
 Nothing to set up on a new project: Realtime broadcast and presence work with the public key and need no tables. If watch parties never connect, open Supabase > **Realtime** > **Settings** and make sure public channels are allowed (the "Private channels only" option is off).
 
+## 14. Time capsule and reaction heatmap (optional)
+Supabase > **SQL Editor** > paste `supabase/extras.sql` > **Run**. Visitors can only insert; only your admin account can read capsule notes, in `/admin > Time capsule`. Reactions are readable only as totals. Skip it and both still work: capsules arrive by email, the heatmap stays per browser.
+
+## 15. Booking link, background music, on-set note
+All in `/admin > Settings`. Booking link: a Cal.com or Calendly URL (empty means email). Background music: a YouTube video or playlist link; visitors get a Music button and it never autoplays. On set: a short live note on the home screen; your latest public GitHub push shows next to it automatically.
+
 ## 11. Updating the code later
 Any change pushed to `main` deploys automatically. Pull requests get their own preview URL. Content in Supabase is never touched by a deploy.

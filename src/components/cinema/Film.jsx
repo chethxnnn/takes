@@ -5,7 +5,7 @@ import { score } from '../../lib/score';
 import { sfx } from '../../lib/sound';
 import { timeline } from './film';
 import { Leader, Opening, ChapterScene, ProjectScene, MediaScene, NowScene, Stinger, PartTwo } from './scenes';
-import { C, prog, fadeIn, Title } from './kit';
+import { C, prog, fadeIn, Title, Mono } from './kit';
 
 /* ───────── The phone notice ───────── */
 function Silence({ s }) {
@@ -81,7 +81,39 @@ function Credits({ s }) {
   );
 }
 
-const SCENE = { silence: Silence, certificate: Certificate, leader: Leader, opening: Opening, chapter: ChapterScene, project: ProjectScene, media: MediaScene, now: NowScene, credits: Credits, stinger: Stinger, part2: PartTwo };
+/* ───────── Trailer title cards ───────── */
+function TCard({ s }) {
+  if (s.green) {
+    return (
+      <svg className="fs" viewBox="0 0 1920 804" aria-hidden="true" style={{ background: '#0c3b1f' }}>
+        <rect x="360" y="150" width="1200" height="504" fill="none" stroke="#e9f2e4" strokeWidth="4" style={fadeIn(0.02, 0.1)} />
+        {s.lines.map((l, i) => <Title key={i} y={370 + i * 80} size={i ? 44 : 40} color="#e9f2e4" spacing="0.12em" style={fadeIn(0.04 + i * 0.05, 0.14 + i * 0.05)}>{l}</Title>)}
+        <Mono x={960} y={590} anchor="middle" size={18} color="#bcd3b4" spacing="0.4em" style={fadeIn(0.2, 0.3)}>{'BY THE BOARD OF TAKES CERTIFICATION'}</Mono>
+      </svg>
+    );
+  }
+  const big = s.isTitle ? 210 : s.isEnd ? 110 : 76;
+  const gap = s.isTitle ? 0 : s.isEnd ? 120 : 96;
+  const y0 = 402 - ((s.lines.length - 1) * gap) / 2 + (s.isTitle ? 70 : 20);
+  return (
+    <svg className="fs" viewBox="0 0 1920 804" aria-hidden="true" style={{ background: '#050506' }}>
+      {s.lines.map((l, i) => (
+        <Title key={i} y={y0 + i * gap} size={i && s.isEnd ? 44 : big} italic={!s.isTitle && !(s.isEnd && i === 0)} spacing={s.isTitle ? '0.18em' : s.isEnd && !i ? '0.3em' : '-0.02em'} color={s.isEnd && i ? '#bdb6a8' : C.ivory}
+          style={{ opacity: `calc(${prog(0.06 + i * 0.16, 0.22 + i * 0.16)} * (1 - ${prog(0.88, 1)}))`, transform: s.isTitle ? `scale(calc(1.06 - ${prog(0, 1)} * .06))` : 'none', transformOrigin: '960px 402px', transformBox: 'view-box' }}>{l}</Title>
+      ))}
+    </svg>
+  );
+}
+
+/** Silent film intertitle, in place of subtitles. */
+function Intertitle({ s }) {
+  const lines = useMemo(() => sentences(s.script || ''), [s.script]);
+  const k = useP((p) => captionIndex(s, p));
+  if (!lines.length) return null;
+  return <div className="intertitle" aria-live="polite"><p key={k}>{lines[k]}</p></div>;
+}
+
+const SCENE = { tcard: TCard, silence: Silence, certificate: Certificate, leader: Leader, opening: Opening, chapter: ChapterScene, project: ProjectScene, media: MediaScene, now: NowScene, credits: Credits, stinger: Stinger, part2: PartTwo };
 
 /** Lower-third chapter card, the first few seconds of every chapter. */
 function ChapterCard({ card }) {
@@ -103,13 +135,13 @@ function Subtitles({ s }) {
  * The projector. Plays one reel from start to end, painting --p into the frame
  * every animation frame, following the voice-over and switching the score's mood.
  */
-const Film = forwardRef(function Film({ reel, ctx, captions = true, voiceOn = true, musicOn = true, autoplay = true, onEnd, onState }, ref) {
+const Film = forwardRef(function Film({ reel, ctx, captions = true, voiceOn = true, musicOn = true, autoplay = true, silent = false, onEnd, onState, onCut }, ref) {
   const tl = useMemo(() => timeline(reel), [reel]);
   const T = tl.length ? tl[tl.length - 1].end : 1;
   const stage = useRef(null); const frame = useRef(null); const audio = useRef(null);
   const tRef = useRef(0); const playRef = useRef(autoplay); const idxRef = useRef(0); const ended = useRef(false);
   const [idx, setIdx] = useState(0); const [playing, setPlaying] = useState(autoplay);
-  const opts = useRef({}); opts.current = { voiceOn, musicOn, onEnd, onState };
+  const opts = useRef({}); opts.current = { voiceOn: voiceOn && !silent, musicOn, onEnd, onState, onCut };
 
   useLayoutEffect(() => {
     const el = stage.current;
@@ -129,9 +161,11 @@ const Film = forwardRef(function Film({ reel, ctx, captions = true, voiceOn = tr
       let i = idxRef.current;
       while (i < tl.length - 1 && t >= tl[i].end) i++;
       while (i > 0 && t < tl[i].start) i--;
-      if (i !== idxRef.current) { idxRef.current = i; setIdx(i); }
+      if (i !== idxRef.current) { idxRef.current = i; setIdx(i); if (playRef.current) opts.current.onCut?.(tl[i]); }
       const s = tl[i];
-      const p = Math.max(0, Math.min(1, (t - s.start) / s.dur));
+      const raw = Math.max(0, Math.min(1, (t - s.start) / s.dur));
+      // Trailer slices play only part of a scene: a window from pFrom to pTo.
+      const p = s.pFrom != null ? s.pFrom + (s.pTo - s.pFrom) * raw : raw;
       frame.current?.style.setProperty('--p', p.toFixed(4));
       setClock(p, t, playRef.current);
       // Voice-over follows the playhead and re-syncs if it drifts.
@@ -158,9 +192,9 @@ const Film = forwardRef(function Film({ reel, ctx, captions = true, voiceOn = tr
   const scene = tl[idx];
   useEffect(() => {
     if (!musicOn) { score.stop(0.4); return; }
-    if (playing && scene?.mood) score.play(scene.mood);
+    if (playing && scene?.mood) score.play(silent ? 'silent' : scene.mood);
     else if (playing && scene && scene.mood === null) score.stop(0.8);
-  }, [scene?.key, musicOn, playing]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [scene?.key, musicOn, playing, silent]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { opts.current.onState?.({ idx, playing, scene: tl[idx], T }); }, [idx, playing]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { score.stop(0.6); if (audio.current) audio.current.pause(); }, []);
@@ -181,10 +215,11 @@ const Film = forwardRef(function Film({ reel, ctx, captions = true, voiceOn = tr
   return (
     <div className="film-stage" ref={stage}>
       <audio ref={audio} preload="auto" hidden />
-      <div className="film-frame" ref={frame}>
+      <div className={`film-frame ${silent ? 'silent' : ''}`} ref={frame}>
         <div className="film-scene" key={scene.key}><Comp s={s} /></div>
         {scene.card && <ChapterCard card={scene.card} />}
-        {captions && scene.script && <Subtitles s={s} />}
+        {silent ? (scene.script && <Intertitle s={s} />) : (captions && scene.script && <Subtitles s={s} />)}
+        {silent && <div className="silent-fx" aria-hidden="true"><i /><i /></div>}
         <div className="grain" aria-hidden="true" />
         <div className="vignette" aria-hidden="true" />
       </div>

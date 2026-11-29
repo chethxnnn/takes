@@ -66,3 +66,39 @@ export function timeline(reel) {
 }
 
 export const runtimeLabel = (sec) => { const m = Math.floor(sec / 60); const s = Math.round(sec % 60); return `${m} min ${String(s).padStart(2, '0')} s`; };
+
+/**
+ * The trailer: under a minute, cut from the film itself. Short slices of each chapter's
+ * busiest moment, intercut with title cards that are built from the facts, ending on the
+ * title and "Now showing". No voice-over: trailers sell with pictures.
+ */
+export function buildTrailer(film, c) {
+  const fx = c._facts || {};
+  const chapters = film.act1.concat(film.options.flatMap((o) => o.scenes)).filter((s) => s.kind === 'chapter');
+  const slice = (s, from, to, dur) => ({ ...s, key: `tr-${s.key}`, voice: null, script: '', card: null, pFrom: from, pTo: to, dur, mood: 'tense' });
+  const card = (key, lines, dur = 2.6, mood = 'tense') => ({ key: `tc-${key}`, kind: 'tcard', lines, dur, mood });
+  // Lines that only appear when the chapter they describe is in the film.
+  const BEFORE = {
+    diary: ['One kid wrote the same line', 'in every school diary'],
+    km: ['He learned to cut video', 'before he learned to cut code'],
+    cams: ['Then the world went on mute'],
+    hack: ['Thirty-six hours.', 'No sleep.'],
+    boss: ['And then, the final boss'],
+  };
+  const body = [];
+  chapters.slice(0, 8).forEach((s, i) => {
+    const art = s.data?.art;
+    if (BEFORE[art]) body.push(card(art, BEFORE[art], art === 'hack' ? 2.2 : 2.6));
+    body.push(slice(s, 0.2 + (i % 3) * 0.08, 0.68 + (i % 2) * 0.12, i === chapters.length - 1 ? 3.2 : 2.5));
+  });
+  const n = chapters.length; const pj = vis(c.projects).length;
+  return [
+    { key: 'tc-leader', kind: 'tcard', lines: ['THE FOLLOWING PREVIEW HAS BEEN APPROVED', 'FOR ALL AUDIENCES'], dur: 3.4, mood: null, green: true },
+    card('city', [`In ${fx.city || 'a city'} of a billion dreams`], 2.8, 'open'),
+    ...body.slice(0, -1),
+    card('count', [`${n} chapters.`, `${pj} things built.`, 'One long edit.'], 3.4, 'rise'),
+    body[body.length - 1],
+    { key: 'tc-title', kind: 'tcard', lines: [(c.settings.appName || 'Takes').toUpperCase()], dur: 3.6, mood: 'rise', isTitle: true },
+    { key: 'tc-now', kind: 'tcard', lines: ['NOW SHOWING', `at ${c.cinema?.theatre || 'Takes Talkies'}`], dur: 3.4, mood: 'rise', isEnd: true },
+  ].filter(Boolean);
+}

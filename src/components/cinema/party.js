@@ -16,8 +16,8 @@ export function me() {
   return { id, color: COLORS[parseInt(id, 36) % COLORS.length] };
 }
 
-export async function joinParty(code, self, on) {
-  const room = `takes-cinema-${code}`;
+export async function joinParty(code, self, on, prefix = 'takes-cinema-') {
+  const room = `${prefix}${code}`;
   let state = { ...self };
   if (MODE === 'supabase') {
     const sb = await getSupabase();

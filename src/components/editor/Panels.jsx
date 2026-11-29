@@ -114,6 +114,12 @@ export function Inspector({ scene, stats }) {
     case 'contact':
       body = <><dl className="kv"><div><dt>Email</dt><dd><a href={`mailto:${d.email}`}>{d.email}</a></dd></div><div><dt>Based in</dt><dd>{d.location}</dd></div></dl><div className="ins-links"><L href={d.resumeUrl} pri>Résumé</L>{(d.socials || []).map((s) => <L key={s.label} href={s.url}>{s.label}</L>)}</div></>;
       break;
+    case 'code':
+      body = <><p className="ins-text">{d.note}</p><dl className="kv"><div><dt>File</dt><dd>{d.file}</dd></div><div><dt>Lines</dt><dd className="num">{d.code.split('\n').length}</dd></div></dl><div className="ins-links"><L href={`https://github.com/chethxnnn/takes/blob/main/${d.file}`} pri>Read the whole file</L></div></>;
+      break;
+    case 'commits':
+      body = <><p className="ins-text">The real git history of this site, oldest first. Every line is a commit.</p><dl className="kv"><div><dt>Commits</dt><dd className="num">{d.length}</dd></div><div><dt>Lines added</dt><dd className="num">{d.reduce((a, x) => a + x.add, 0).toLocaleString('en-IN')}</dd></div><div><dt>Lines removed</dt><dd className="num">{d.reduce((a, x) => a + x.del, 0).toLocaleString('en-IN')}</dd></div></dl><div className="ins-links"><L href="https://github.com/chethxnnn/takes/commits/main" pri>Full history</L></div></>;
+      break;
     default:
   }
   return (

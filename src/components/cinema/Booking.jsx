@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { sfx } from '../../lib/sound';
+import { score } from '../../lib/score';
+import { I } from '../ui/Icons';
 import { C, Hero } from './kit';
 
 /* ───────── The poster ───────── */
@@ -132,7 +134,9 @@ export async function downloadTicket(t, c) {
 }
 
 /* ───────── Box office ───────── */
-export default function Booking({ c, runtime, ticket, onBook, onEnter, party, friends, onSeat, isHost, partyStage }) {
+export default function Booking({ c, runtime, ticket, onBook, onEnter, party, friends, onSeat, isHost, partyStage, onTrailer, themeName }) {
+  const [theme, setTheme] = useState(false);
+  const playTheme = () => { const n = themeName || ticket?.name || 'Takes'; const d = score.theme(n); setTheme(true); setTimeout(() => setTheme(false), d * 1000 + 300); };
   const now = new Date();
   const day = now.toISOString().slice(0, 10);
   const shows = useMemo(() => {
@@ -163,6 +167,7 @@ export default function Booking({ c, runtime, ticket, onBook, onEnter, party, fr
           <p className="bo-meta"><span className="rate">{cin.rating}</span><span>{runtime}</span><span>{cin.genres}</span></p>
           <p className="bo-lang">{cin.languages}</p>
           <p className="bo-syn">{c.profile.lede}</p>
+          {onTrailer && <button type="button" className="bo-trailer" onClick={onTrailer}><I.play />Watch the trailer<span>under a minute</span></button>}
         </div>
       </section>
 
@@ -187,6 +192,7 @@ export default function Booking({ c, runtime, ticket, onBook, onEnter, party, fr
               <motion.div initial={{ rotate: -2, scale: 0.96 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', bounce: 0.4 }}><Ticket t={ticket} c={c} /></motion.div>
               <div className="bo-row">
                 <button type="button" className="bo-ghost" onClick={() => { sfx.tap(); downloadTicket(ticket, c); }}>Download ticket</button>
+                <button type="button" className={`bo-ghost bo-theme ${theme ? 'on' : ''}`} onClick={playTheme} aria-label={`Play the theme song for ${ticket.name || 'your ticket'}`}><span className="bgm-eq" aria-hidden="true"><i /><i /><i /></span>{ticket.name ? `${ticket.name.split(' ')[0]}'s theme` : 'Your theme song'}</button>
                 {(!party || isHost) && <button type="button" className="bo-cta" onClick={onEnter}>Enter the hall</button>}
                 {party && !isHost && <span className="bo-wait">{partyStage === 'book' ? 'Waiting for the host to open the doors…' : 'The show has started.'}</span>}
                 {party && !isHost && partyStage !== 'book' && <button type="button" className="bo-cta" onClick={onEnter}>Join the screening</button>}

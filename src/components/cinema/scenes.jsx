@@ -502,6 +502,13 @@ export function NowScene({ s }) {
           {Array.from({ length: 12 }, (_, i) => <rect key={i} x={50 + (i % 3) * 100} y={150 + Math.floor(i / 3) * 110} width="80" height="80" rx="4" fill="#fff3df" opacity=".7" />)}</g>
         <rect x="0" y="700" width="1920" height="120" fill="#d8b48a" />
         <g style={move(0, 0.8, 760, 0)}><Hero age="adult" outfit="formal" lanyard pose="walk" x={300} y={790} s={0.72} hold="none" mood="smile" /></g>
+        {s.guestFirst && (
+          // A cameo: the visitor, by the name on their ticket, waiting at the door.
+          <g style={fadeIn(0.5, 0.62)}>
+            <Hero age="adult" outfit="tee" tint={s.guestFirstColor || C.sky} pose="wave" x={1660} y={790} s={0.6} mood="grin" />
+            <g transform="translate(1660 470)"><rect x={-Math.max(70, s.guestFirst.length * 13 + 30)} y="-34" width={Math.max(140, s.guestFirst.length * 26 + 60)} height="50" rx="25" fill={C.paper} {...L} strokeWidth="3" /><text y="0" textAnchor="middle" fontFamily="var(--sans)" fontWeight="700" fontSize="24" fill={C.ink}>{s.guestFirst}</text><text y="44" textAnchor="middle" fontFamily="var(--serif)" fontStyle="italic" fontSize="22" fill={C.ink} opacity=".7">special appearance</text></g>
+          </g>
+        )}
       </Cam>
       <g>
         <Title x={120} y={170} anchor="start" size={84} color={C.ink} italic style={between(0.04, 0.34)}>Present day.</Title>

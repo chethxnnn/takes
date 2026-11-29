@@ -24,6 +24,23 @@ async function fetchSections() {
   return r.json();
 }
 
+/**
+ * Public writes for the visitor features (time capsule notes, reactions). Each table
+ * allows anonymous inserts only, see supabase/extras.sql. Returns false when the
+ * table is not set up yet, so callers can fall back quietly.
+ */
+export async function publicInsert(table, row) {
+  if (MODE !== 'supabase') return false;
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/${table}`, { method: 'POST', headers: { ...sbHeaders(), 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row) });
+    return r.ok;
+  } catch { return false; }
+}
+export async function publicSelect(path) {
+  if (MODE !== 'supabase') return null;
+  try { const r = await fetch(`${SB_URL}/rest/v1/${path}`, { headers: sbHeaders() }); return r.ok ? r.json() : null; } catch { return null; }
+}
+
 const LOCAL_KEY = 'takes.content.v2';
 const CACHE_KEY = 'takes.cache.v2';
 export const SECTIONS = Object.keys(seed);

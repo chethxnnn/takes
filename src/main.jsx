@@ -14,6 +14,7 @@ import './styles/read.css';
 import './styles/admin.css';
 import './styles/cinema.css';
 import './styles/formats.css';
+import './styles/extras.css';
 import App from './App';
 import { installCursors } from './lib/cursors';
 

@@ -1,6 +1,7 @@
 /** Turns an edit definition (a list of scene references) into timed clips. */
 import { sortJobs, currentJob } from './tokens';
 import { projectScript } from './narrate';
+import { CODE, COMMITS } from '../data/making';
 
 export const TONES = {
   clay: '#cc785c', kraft: '#d4a27f', teal: '#5db8a6', amber: '#e8a55a', olive: '#788c5d', fig: '#b07a8c', sky: '#6a9bcc', heather: '#9d9bc4', ink: '#3d3d3a',
@@ -19,6 +20,8 @@ export const TYPE_META = {
   video: { group: 'Footage', tone: 'olive', icon: 'play' },
   note: { group: 'Bloopers', tone: 'fig', icon: 'note' },
   contact: { group: 'Export', tone: 'clay', icon: 'export' },
+  code: { group: 'Making of', tone: 'ink', icon: 'keys' },
+  commits: { group: 'Making of', tone: 'olive', icon: 'sheet' },
 };
 
 const words = (s = '') => s.trim().split(/\s+/).filter(Boolean).length;
@@ -52,6 +55,8 @@ function dur(type, data, script) {
     case 'video': return 14;
     case 'note': return 6.5;
     case 'contact': return 14;
+    case 'code': return 15;
+    case 'commits': return clamp(6 + data.length * 1.1, 12, 26);
     default: return 8;
   }
 }
@@ -70,10 +75,14 @@ function label(type, data) {
     case 'video': return data.title;
     case 'note': return data.title;
     case 'contact': return 'Export';
+    case 'code': return data.title;
+    case 'commits': return 'Build log';
     default: return type;
   }
 }
 function file(type, data) {
+  if (type === 'code') return data.file.split('/').pop();
+  if (type === 'commits') return 'git.log';
   const ext = { project: 'mp4', channel: 'mp4', passion: 'raw', video: 'mov', note: 'mov', toolkit: 'prfpset', contact: 'export' }[type] || 'mov';
   return `${slug(label(type, data)) || type}.${ext}`;
 }
@@ -84,6 +93,7 @@ export function availableRefs(c) {
     ['title', 'Cold open'], ['chapters', 'All story chapters'], ['projects', 'All projects'], ['jobs', 'All experience (newest first)'], ['job:current', 'Current job (follows your latest role)'],
     ['education', 'Report card (education)'], ['toolkit', 'The kit (skills)'], ['stats', 'Live numbers'], ['channels', 'All channels'],
     ['passions', 'All passions'], ['videos', 'All footage'], ['notes', 'All bloopers'], ['contact', 'Export (contact)'],
+    ['code', 'Making of: the source code'], ['commits', 'Making of: the build log (git history)'],
   ];
   c.chapters.forEach((x) => out.push([`chapter:${x.id}`, `Chapter: ${x.title}`]));
   c.projects.forEach((x) => out.push([`project:${x.id}`, `Project: ${x.title}`]));
@@ -118,6 +128,8 @@ function resolve(ref, c) {
     case 'passion': return one('passion', c.passions);
     case 'video': return one('video', c.videos);
     case 'note': return one('note', c.notes);
+    case 'code': return id ? CODE.filter((x) => x.id === id).map((d) => ['code', d]) : CODE.map((d) => ['code', d]);
+    case 'commits': { const out = []; for (let i = 0; i < COMMITS.length; i += 14) out.push(['commits', COMMITS.slice(i, i + 14)]); return out; }
     default: return [];
   }
 }
@@ -145,6 +157,17 @@ export function buildScenes(c, seq) {
 }
 
 export function visibleSequences(c) { return vis(c.sequences); }
+
+/** Edits that exist even if the CMS copy predates them. */
+export const BUILTIN = {
+  making: { id: 'making', name: 'The Making Of', logline: 'How this site was built, cut from its own source code and git history', tone: 'ink', scenes: ['title', 'commits', 'code', 'contact'], cover: 2 },
+};
+
+/** A one-off edit made from a list of refs, like the job-description cut. */
+export function customSequence(refs, name = 'A cut for you', logline = 'Edited to your brief') {
+  const ok = /^(title|contact|toolkit|education|stats|chapters|projects|jobs|code|commits|(chapter|project|job|channel|passion|video|note|code):[\w-]+)$/;
+  return { id: 'cut', name, logline, tone: 'clay', scenes: refs.filter((r) => ok.test(r)).slice(0, 16) };
+}
 
 /**
  * Which caption line is showing at progress p. With a voice-over the cues are exact

@@ -8,6 +8,8 @@ import { useLiveStats, fmt } from '../../lib/stats';
 import { sfx } from '../../lib/sound';
 import { usePrefs, toggleSound } from '../../lib/prefs';
 import { I } from '../ui/Icons';
+import { GoldenReel } from '../extras/bits';
+import { visits } from '../../lib/visits';
 import { FormatStrip } from './Formats';
 
 const up = (s = '') => s.toUpperCase();
@@ -116,6 +118,7 @@ export default function ReadMode() {
   const lastScene = useRef(0);
 
   useEffect(() => { document.body.classList.add('reading'); return () => document.body.classList.remove('reading'); }, []);
+  useEffect(() => { visits.seen('format', 'screenplay', 'screenplay'); if (visits.count('format:') >= 3) visits.award('bookworm'); }, []);
 
   // Page counter and the soft typewriter return when a new scene comes into view.
   useEffect(() => {
@@ -216,7 +219,7 @@ export default function ReadMode() {
 
           <div className="the-end rv">
             <p className="end-1">{cp.scriptEnd}</p>
-            <p className="end-2">{cp.scriptEnd2}</p>
+            <p className="end-2">{cp.scriptEnd2}<GoldenReel n={2} className="gr-script" label="A golden reel after THE END" /></p>
           </div>
         </article>
 

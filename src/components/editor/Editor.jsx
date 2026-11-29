@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import Window, { Segmented } from '../ui/Window';
@@ -8,7 +9,11 @@ import Timeline from './Timeline';
 import { Bin, Inspector } from './Panels';
 import { Scene } from '../scenes/Scenes';
 import { useContent } from '../../lib/content';
-import { buildScenes, visibleSequences, tc } from '../../lib/sequence';
+import { buildScenes, visibleSequences, tc, customSequence, BUILTIN, sentences } from '../../lib/sequence';
+import { onCmd, setNow, buzz, ui } from '../../lib/bus';
+import { visits } from '../../lib/visits';
+import { exportFile, recordVideo, download } from '../../lib/exporters';
+import { useToast } from '../../App';
 import { setClock } from '../../lib/clock';
 import { usePrefs, toggleSound, reducedMotion, prefs } from '../../lib/prefs';
 import { useLiveStats } from '../../lib/stats';
@@ -28,12 +33,21 @@ export default function Editor() {
   const voiceRef = useRef(null);
   const voiceOn = useRef(true);
   const pr = usePrefs();
-  voiceOn.current = pr.voice !== false;
+  voiceOn.current = pr.voice !== false && !pr.silent;
+  const toast = useToast();
   const stats = useLiveStats(content.stats);
   const phone = useMedia('(max-width: 760px), (max-height: 560px) and (orientation: landscape)');
   const portrait = useMedia('(orientation: portrait)');
 
-  const seq = useMemo(() => visibleSequences(content).find((s) => s.id === id) || visibleSequences(content)[0], [content, id]);
+  const cutRefs = qs.get('r'); const cutFor = qs.get('for');
+  const seq = useMemo(() => {
+    const all = visibleSequences(content);
+    if (id === 'cut') {
+      const refs = (cutRefs || '').split(',').filter(Boolean);
+      return customSequence(refs.length ? refs : ['title', 'job:current', 'projects', 'toolkit', 'contact'], cutFor ? `A cut for ${cutFor}` : 'A cut for you', 'Edited to a job description');
+    }
+    return all.find((s) => s.id === id) || BUILTIN[id] || all[0];
+  }, [content, id, cutRefs, cutFor]);
   const scenes = useMemo(() => buildScenes(content, seq), [content, seq]);
   const T = scenes.length ? scenes[scenes.length - 1].end : 1;
 
@@ -56,6 +70,11 @@ export default function Editor() {
   const tlRef = useRef(null);
   const tcRef = useRef(null);
   const barRef = useRef(null);
+  const pipRef = useRef(null);
+  const pipBarRef = useRef(null);
+  const [pipWin, setPipWin] = useState(null);
+  const [menu, setMenu] = useState(false);
+  const [recording, setRecording] = useState(null);
   const scenesRef = useRef(scenes); scenesRef.current = scenes;
   // Small hook for automated UI tests.
   useEffect(() => { if (import.meta.env.DEV) window.__takes = { scenes, seek: (t) => { anim.current = null; tRef.current = t; tlRef.current?.setTime(t); }, setFormat }; }, [scenes]);
@@ -109,12 +128,14 @@ export default function Editor() {
       }
       const shown = skimRef.current ?? tRef.current;
       const i = locate(shown);
-      if (i !== idxRef.current) { idxRef.current = i; setIdx(i); }
+      if (i !== idxRef.current) { idxRef.current = i; setIdx(i); if (playRef.current) buzz(10); }
       const s = scenesRef.current[i];
       if (s) {
         const p = Math.max(0, Math.min(1, (shown - s.start) / s.dur));
         abRef.current?.style.setProperty('--p', p.toFixed(4));
         cineRef.current?.style.setProperty('--p', p.toFixed(4));
+        pipRef.current?.style.setProperty('--p', p.toFixed(4));
+        if (pipBarRef.current) pipBarRef.current.style.transform = `scaleX(${(tRef.current / T).toFixed(4)})`;
         setClock(p, shown, playRef.current && skimRef.current == null);
       }
       const code = tc(shown);
@@ -182,6 +203,79 @@ export default function Editor() {
 
   useEffect(() => { document.body.classList.toggle('is-cinema', cinema); return () => document.body.classList.remove('is-cinema'); }, [cinema]);
 
+  /* ───────── Pop-out player (Document Picture-in-Picture) ───────── */
+  const popout = useCallback(async () => {
+    if (pipWin) { pipWin.close(); return; }
+    if (!('documentPictureInPicture' in window)) { toast('Pop-out needs Chrome or Edge on a computer'); return; }
+    try {
+      const w = await window.documentPictureInPicture.requestWindow({ width: 520, height: 340 });
+      [...document.styleSheets].forEach((sh) => {
+        try { const st = w.document.createElement('style'); st.textContent = [...sh.cssRules].map((r) => r.cssText).join('\n'); w.document.head.appendChild(st); }
+        catch { if (sh.href) { const l = w.document.createElement('link'); l.rel = 'stylesheet'; l.href = sh.href; w.document.head.appendChild(l); } }
+      });
+      w.document.documentElement.style.cssText = document.documentElement.style.cssText;
+      w.document.body.className = 'pip-body';
+      w.document.title = `${seq.name} · Takes`;
+      w.addEventListener('pagehide', () => setPipWin(null));
+      w.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); toggle(); } if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+      setPipWin(w);
+    } catch { toast('The browser did not allow the pop-out'); }
+  }, [pipWin, seq?.name, toast, toggle, step]);
+  useEffect(() => () => { pipWin?.close(); }, [pipWin]);
+
+  /* ───────── Exports for editors ───────── */
+  const doExport = useCallback(async (kind) => {
+    setMenu(false);
+    if (kind === 'contact') { jumpClip(scenesRef.current.length - 1); return; }
+    if (kind !== 'video') { exportFile(kind, seq, scenesRef.current, content.profile.name); sfx.chime(); toast(`Saved ${kind.toUpperCase()} of ${seq.name}`); return; }
+    try {
+      setCinema(true);
+      await new Promise((r) => setTimeout(r, 450));
+      const target = cineRef.current?.parentElement;
+      const rec = await recordVideo({ target, audioEl: voiceRef.current, start: () => { anim.current = null; tRef.current = 0; tlRef.current?.setTime(0); play(true); } });
+      setRecording(rec);
+      rec.done.then((blob) => { setRecording(null); download(`takes-${seq.id}.webm`, blob); toast('Your video is saved'); });
+    } catch (e) { setRecording(null); if (e?.name !== 'NotAllowedError') toast(e?.message || 'Recording did not start'); }
+  }, [seq, content.profile.name, toast, jumpClip, play]);
+  useEffect(() => {
+    if (!recording) return undefined;
+    const id = setInterval(() => { if (!playRef.current && tRef.current >= T - 0.1) recording.finish(); }, 300);
+    return () => clearInterval(id);
+  }, [recording, T]);
+
+  /* ───────── Commands from anywhere: palette, phone, voice, clap, hand ───────── */
+  useEffect(() => onCmd((name, arg) => {
+    switch (name) {
+      case 'play': play(true); break;
+      case 'pause': play(false); break;
+      case 'toggle': toggle(); break;
+      case 'next': sfx.soft(); step(1); break;
+      case 'prev': sfx.soft(); step(-1); break;
+      case 'restart': seek(0, false); play(true); break;
+      case 'captions': prefs.set({ captions: !prefs.get().captions }); break;
+      case 'silent': prefs.set({ silent: !prefs.get().silent }); break;
+      case 'popout': popout(); break;
+      case 'export': doExport(arg); break;
+      default: return false;
+    }
+    return true;
+  }), [play, toggle, step, seek, popout, doExport]);
+
+  /* ───────── What's on screen, for the phone remote and the tab title ───────── */
+  useEffect(() => {
+    const s = scenes[idx]; if (!s) return;
+    const d = s.data || {};
+    const links = [d.liveUrl && { label: 'Live site', url: d.liveUrl }, d.codeUrl && { label: 'Source', url: d.codeUrl }, d.url && { label: 'Open', url: d.url }].filter(Boolean);
+    setNow({
+      where: 'editor', title: seq.name, label: s.label, type: s.type, group: s.group, id: d.id || null, i: idx, n: scenes.length, T, playing, captions: pr.captions,
+      extras: { lines: sentences(s.script || '').slice(0, 6), note: d.margin || d.note || d.summary || d.description || d.caption || d.body || '', chips: (d.stack || d.tools || []).slice(0, 8), links, when: d.when || d.year || '' },
+    });
+  }, [idx, playing, seq?.name, scenes, T, pr.captions]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const iv = setInterval(() => setNow({ t: tRef.current }), 1000); return () => { clearInterval(iv); setNow(null); }; }, []);
+  useEffect(() => { const s = scenes[idx]; if (s && (s.type === 'chapter' || s.type === 'project')) visits.seen(s.type, s.data.id, s.label); }, [idx, scenes]);
+  useEffect(() => { visits.award('first-cut'); }, []);
+  useEffect(() => { if (playing && seq) { visits.seen('edit', seq.id, seq.name); if (visits.count('edit:') >= 3) visits.award('binge'); } }, [playing, seq?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const scene = scenes[idx];
   if (!seq || !scene) {
     return <Window toolbar={<div className="tb-title"><b>Nothing to play</b></div>}><div className="empty-edit"><p>This edit has no visible clips yet.</p><button className="btn" onClick={() => nav('/')}>Back to projects</button></div></Window>;
@@ -190,7 +284,7 @@ export default function Editor() {
   const formats = phone && portrait ? [['4:5', '4:5'], ['9:16', '9:16'], ['16:9', '16:9']] : [['16:9', '16:9'], ['4:5', '4:5'], ['9:16', '9:16']];
 
   const viewer = (
-    <div className={`viewer ${playing ? 'is-playing' : ''}`} onClick={(e) => { if (e.target.closest('a, button, input, iframe, video')) return; toggle(); }} onDoubleClick={(e) => { if (e.target.closest('a, button, input')) return; setCinema((c) => !c); }}>
+    <div className={`viewer ${playing ? 'is-playing' : ''} ${pr.silent ? 'silent' : ''}`} onClick={(e) => { if (e.target.closest('a, button, input, iframe, video')) return; toggle(); }} onDoubleClick={(e) => { if (e.target.closest('a, button, input')) return; setCinema((c) => !c); }}>
       <Artboard ref={abRef} format={format}>
         <Scene scene={scene} format={format} captions={pr.captions} stats={stats} />
       </Artboard>
@@ -224,8 +318,27 @@ export default function Editor() {
         {phone && <button className="icon-btn show-short" aria-label="Clips" onClick={() => { sfx.sheet(); setSheet('clips'); }}><I.layers /></button>}
         {phone && <button className="icon-btn show-short" aria-label="Details" onClick={() => { sfx.sheet(); setSheet('details'); }}><I.inspector /></button>}
         <button className="icon-btn" aria-label={pr.sound ? 'Mute sounds' : 'Turn sounds on'} onClick={toggleSound}>{pr.sound ? <I.soundOn /> : <I.soundOff />}</button>
+        <button className="icon-btn hide-phone" aria-label="Control room: phone remote and new senses" onClick={() => { sfx.tap(); ui.open('control'); }}><I.phone /></button>
+        <button className="icon-btn hide-phone" aria-label={pipWin ? 'Close the pop-out player' : 'Pop out the player'} aria-pressed={!!pipWin} onClick={() => { sfx.soft(); popout(); }}><I.popout /></button>
         <button className="btn ghost hide-phone" onClick={() => { sfx.tap(); nav('/read'); }}><I.book />Read</button>
-        <button className="btn primary" onClick={() => { sfx.tap(); jumpClip(scenes.length - 1); }}><I.export /><span className="hide-xs">Export</span></button>
+        <div className="exp-wrap">
+          <button className="btn primary" aria-haspopup="menu" aria-expanded={menu} onClick={() => { sfx.tap(); setMenu((m) => !m); }}><I.export /><span className="hide-xs">Export</span></button>
+          <AnimatePresence>
+            {menu && (
+              <>
+                <div className="exp-scrim" onClick={() => setMenu(false)} />
+                <motion.div className="exp-menu" role="menu" initial={{ opacity: 0, y: -6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.16 }}>
+                  <button role="menuitem" onClick={() => doExport('contact')}><I.export /><span><b>Export to {content._facts?.firstName || 'me'}</b><em>Get in touch</em></span></button>
+                  <div className="exp-sep">For editors</div>
+                  <button role="menuitem" onClick={() => doExport('fcpxml')}><I.download /><span><b>Final Cut Pro XML</b><em>.fcpxml · opens in FCP and Resolve</em></span></button>
+                  <button role="menuitem" onClick={() => doExport('edl')}><I.download /><span><b>EDL</b><em>.edl · CMX 3600, any editor</em></span></button>
+                  <button role="menuitem" onClick={() => doExport('srt')}><I.download /><span><b>Subtitles</b><em>.srt · the voice-over captions</em></span></button>
+                  <button role="menuitem" className="hide-phone" onClick={() => doExport('video')}><I.film /><span><b>Record a video</b><em>.webm · plays the edit and records it</em></span></button>
+                </motion.div>
+              </>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
     </>
   );
@@ -268,6 +381,21 @@ export default function Editor() {
           </>
         )}
       </AnimatePresence>
+
+      {recording && <div className="rec-badge"><i />Recording · it saves itself at the end<button type="button" onClick={() => recording.finish()}>Stop</button></div>}
+      {pipWin && createPortal(
+        <div className={`pip ${pr.silent ? 'silent' : ''}`}>
+          <div className="pip-stage" onClick={toggle}>
+            <Artboard ref={pipRef} format="16:9" round={6}><Scene scene={scene} format="16:9" captions={pr.captions} stats={stats} /></Artboard>
+          </div>
+          <div className="pip-bar">
+            <button type="button" aria-label="Previous clip" onClick={() => step(-1)}><I.prev /></button>
+            <button type="button" className="pp" aria-label={playing ? 'Pause' : 'Play'} onClick={toggle}>{playing ? <I.pause /> : <I.play />}</button>
+            <button type="button" aria-label="Next clip" onClick={() => step(1)}><I.next /></button>
+            <span className="pip-l"><b>{scene.label}</b><em>{seq.name} · {idx + 1}/{scenes.length}</em></span>
+            <div className="pip-prog"><i ref={pipBarRef} /></div>
+          </div>
+        </div>, pipWin.document.body)}
 
       <AnimatePresence>
         {cinema && (

@@ -86,7 +86,7 @@ export function Mono({ x, y, size = 22, children, style, color = C.ivory, anchor
  * age: baby | kid | teen | adult      outfit: school | tee | hoodie | formal
  * pose: stand | walk | sit | cheer | type | think | wave      hold: none | phone | laptop | trophy
  */
-export function Hero({ x = 0, y = 0, s = 1, age = 'teen', outfit = 'tee', pose = 'stand', hold = 'none', glow, lanyard = false, backpack = false, mood = 'smile', seated = false, style }) {
+export function Hero({ x = 0, y = 0, s = 1, age = 'teen', outfit = 'tee', pose = 'stand', hold = 'none', glow, lanyard = false, backpack = false, mood = 'smile', seated = false, style, tint }) {
   if (age === 'baby') {
     return (
       <g transform={`translate(${x} ${y}) scale(${s})`} style={style}><g className="hero">
@@ -101,7 +101,7 @@ export function Hero({ x = 0, y = 0, s = 1, age = 'teen', outfit = 'tee', pose =
   }
   const k = age === 'kid' ? 0.78 : 1;
   const headR = age === 'kid' ? 52 : 46;
-  const shirt = { school: C.paper, tee: C.teal, hoodie: C.clay, formal: '#e8eef6' }[outfit] || C.teal;
+  const shirt = tint || { school: C.paper, tee: C.teal, hoodie: C.clay, formal: '#e8eef6' }[outfit] || C.teal;
   const pants = outfit === 'school' ? '#3d4a66' : outfit === 'formal' ? '#2f3442' : '#3a3f52';
   const top = -200 * k; const hip = -104 * k; const sh = top + 12;
   const arms = {

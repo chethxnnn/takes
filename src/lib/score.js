@@ -12,6 +12,8 @@ const MOODS = {
   interval: { bpm: 104, chords: [[53, 57, 60], [55, 59, 62], [48, 52, 55], [57, 60, 64]], pluck: true, level: 0.8 },
   rise: { bpm: 92, chords: [[48, 52, 55], [52, 55, 59], [57, 60, 64], [55, 59, 62]], pluck: true, level: 0.85 },
   credits: { bpm: 70, chords: [[53, 57, 60], [48, 52, 55], [55, 59, 62], [48, 52, 55]], pluck: true, level: 0.7 },
+  // Silent-film piano: oom-pah stride, bass on one and three, chords on two and four.
+  silent: { bpm: 118, chords: [[48, 52, 55], [53, 57, 60], [55, 59, 62], [48, 52, 55]], piano: true, level: 0.8 },
 };
 
 let ctx = null; let bus = null; let duckGain = null; let timer = null;
@@ -50,6 +52,15 @@ function pluck(f, t, level) {
   o.connect(g).connect(bus); o.start(t); o.stop(t + 0.8);
 }
 
+function key(f, t, level, len = 0.5) {
+  [0, 12].forEach((o, i) => {
+    const osc = ctx.createOscillator(); const g = ctx.createGain();
+    osc.type = i ? 'sine' : 'triangle'; osc.frequency.value = NOTE(f + o); osc.detune.value = i ? 4 : -2;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime((i ? 0.012 : 0.03) * level, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    osc.connect(g).connect(bus); osc.start(t); osc.stop(t + len + 0.05);
+  });
+}
+
 function tick() {
   if (!ctx || !mood) return;
   const m = MOODS[mood];
@@ -57,6 +68,12 @@ function tick() {
   const bar = beat * 4;
   while (nextAt < ctx.currentTime + 0.4) {
     const chord = m.chords[Math.floor(step / 4) % m.chords.length];
+    if (m.piano) {
+      if (step % 2 === 0) key(chord[0] - 12 + (step % 4 === 2 ? 7 : 0), nextAt, m.level, 0.45);
+      else chord.forEach((f) => key(f, nextAt, m.level * 0.55, 0.3));
+      if (step % 8 === 7) key(chord[2] + 12, nextAt + beat / 2, m.level * 0.5, 0.25);
+      step += 1; nextAt += beat; continue;
+    }
     if (step % 4 === 0) pad(chord, nextAt, bar, m.level);
     if (m.pluck) {
       const pat = [0, 2, 1, 2];
@@ -95,6 +112,31 @@ export const score = {
     duckGain.gain.linearRampToValueAtTime(on ? 0.28 : 1, now + (on ? 0.25 : 0.8));
   },
   setEnabled(v) { enabled = v; if (!v) this.stop(0.4); },
+  /**
+   * A theme song for a name: the letters pick notes from a pentatonic scale, so every
+   * name gets its own short motif, and the same name always sounds the same.
+   */
+  theme(name = '') {
+    if (!ensure()) return 0;
+    if (ctx.state === 'suspended') ctx.resume();
+    const letters = (name.toLowerCase().replace(/[^a-z]/g, '') || 'takes').slice(0, 10).split('');
+    const scale = [0, 2, 4, 7, 9, 12, 14, 16];
+    const root = 57 + (letters.reduce((a, ch) => a + ch.charCodeAt(0), 0) % 5);
+    const t0 = ctx.currentTime + 0.08;
+    const was = bus.gain.value;
+    bus.gain.cancelScheduledValues(t0); bus.gain.setValueAtTime(Math.max(was, 0.6), t0);
+    pad([root - 12, root - 5, root], t0, 3.6, 0.9);
+    let t = t0;
+    letters.forEach((ch, i) => {
+      const n = root + scale[(ch.charCodeAt(0) - 97) % scale.length];
+      const len = i === letters.length - 1 ? 1.2 : (ch.charCodeAt(0) % 3 === 0 ? 0.42 : 0.26);
+      key(n, t, 1.1, len + 0.3); t += len;
+    });
+    key(root + 12, t, 1, 1.4);
+    const total = t - t0 + 1.4;
+    if (!timer) bus.gain.linearRampToValueAtTime(0, t0 + total + 0.4);
+    return total;
+  },
   get enabled() { return enabled; },
   get mood() { return mood; },
 };

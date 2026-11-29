@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { adminApi, MODE, DEMO_PASSCODE, useContent, seed } from '../../lib/content';
+import { adminApi, MODE, DEMO_PASSCODE, useContent, seed, getSupabase } from '../../lib/content';
 import { SECTIONS, GROUPS } from './schema';
 import { Field } from './Fields';
 import { I, Wordmark } from '../ui/Icons';
@@ -211,6 +211,37 @@ function Backup() {
   );
 }
 
+/* ───────── Time capsule inbox ───────── */
+function Capsules() {
+  const [rows, setRows] = useState(null);
+  const [err, setErr] = useState('');
+  const [peek, setPeek] = useState(false);
+  useEffect(() => {
+    if (MODE !== 'supabase') { setErr('Time capsule notes are stored in Supabase. In demo mode they arrive by email instead.'); return; }
+    getSupabase().then((sb) => sb.from('capsules').select('*').order('created_at', { ascending: false })).then(({ data, error }) => {
+      if (error) setErr(/relation|does not exist|schema cache/i.test(error.message) ? 'Run supabase/extras.sql once in the Supabase SQL editor to switch on the time capsule and the reaction heatmap.' : error.message);
+      else setRows(data || []);
+    });
+  }, []);
+  const today = new Date().toISOString().slice(0, 10);
+  const due = (rows || []).filter((r) => r.opens_at <= today);
+  const sealed = (rows || []).filter((r) => r.opens_at > today);
+  return (
+    <div className="adm-sec">
+      <header className="adm-head"><div><h2>Time capsule</h2><p>Notes visitors left for you, sealed until the date they picked. Opened notes show in full; sealed ones stay sealed unless you peek.</p></div>
+        {sealed.length > 0 && <button className="btn ghost" onClick={() => setPeek((v) => !v)}>{peek ? 'Seal them again' : `Peek at ${sealed.length} sealed`}</button>}</header>
+      {err && <p className="adm-note">{err}</p>}
+      {rows && !rows.length && <p className="adm-note">No notes yet. Visitors find the time capsule at the end of the film and in the ⌘K palette.</p>}
+      <div className="caps-list">
+        {[...due, ...(peek ? sealed : [])].map((r) => (
+          <div key={r.id} className="adm-card cap-row"><div className="cap-meta"><b>{r.name || 'Anonymous'}</b>{r.company && <span>{r.company}</span>}<em>Left {new Date(r.created_at).toLocaleDateString('en-IN')} · opens {r.opens_at}</em></div><p>{r.note}</p></div>
+        ))}
+        {!peek && sealed.map((r) => <div key={r.id} className="adm-card cap-row sealed"><div className="cap-meta"><b>Sealed</b><em>Opens {r.opens_at}</em></div></div>)}
+      </div>
+    </div>
+  );
+}
+
 /* ───────── Shell ───────── */
 function SectionRoute() {
   const { key } = useParams();
@@ -235,7 +266,7 @@ function Shell({ onOut }) {
               {SECTIONS.filter((s) => s.group === g).map((s) => { const Ico = I[s.icon] || I.edits; return <NavLink key={s.key} to={`/admin/${s.key}`} onClick={() => sfx.soft()}><Ico />{s.label}</NavLink>; })}
             </div>
           ))}
-          <div className="adm-group"><div className="adm-gh">Data</div><NavLink to="/admin/backup" onClick={() => sfx.soft()}><I.copy />Backup</NavLink></div>
+          <div className="adm-group"><div className="adm-gh">Data</div><NavLink to="/admin/capsules" onClick={() => sfx.soft()}><I.calendar />Time capsule</NavLink><NavLink to="/admin/backup" onClick={() => sfx.soft()}><I.copy />Backup</NavLink></div>
         </nav>
         <div className="adm-mode">
           <span className={`mode-dot ${MODE === 'supabase' ? (status === 'live' ? 'ok' : 'warn') : 'demo'}`} />
@@ -253,6 +284,7 @@ function Shell({ onOut }) {
         <div className="adm-scroll" data-scroll>
           <Routes>
             <Route path="backup" element={<Backup />} />
+            <Route path="capsules" element={<Capsules />} />
             <Route path=":key" element={<SectionRoute />} />
             <Route path="*" element={<Navigate to="profile" replace />} />
           </Routes>
