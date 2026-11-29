@@ -1,0 +1,120 @@
+{
+ "s02": {
+  "url": "/voice/films/retrieval/s02.mp3?v=bf717a50",
+  "duration": 10.61,
+  "cues": [
+   0.0,
+   5.61,
+   8.15
+  ],
+  "voice": "bm_george"
+ },
+ "s03": {
+  "url": "/voice/films/retrieval/s03.mp3?v=ef483d3c",
+  "duration": 15.13,
+  "cues": [
+   0.0,
+   5.63,
+   10.89
+  ],
+  "voice": "bm_george"
+ },
+ "s04": {
+  "url": "/voice/films/retrieval/s04.mp3?v=da81df39",
+  "duration": 18.25,
+  "cues": [
+   0.0,
+   3.22,
+   8.97
+  ],
+  "voice": "bm_george"
+ },
+ "s05": {
+  "url": "/voice/films/retrieval/s05.mp3?v=40833643",
+  "duration": 17.78,
+  "cues": [
+   0.0,
+   4.21,
+   11.1,
+   12.74,
+   14.77
+  ],
+  "voice": "bm_george"
+ },
+ "s06": {
+  "url": "/voice/films/retrieval/s06.mp3?v=cb9f3bbe",
+  "duration": 15.24,
+  "cues": [
+   0.0,
+   1.71,
+   6.75
+  ],
+  "voice": "bm_george"
+ },
+ "s07": {
+  "url": "/voice/films/retrieval/s07.mp3?v=3678bfa1",
+  "duration": 16.63,
+  "cues": [
+   0.0,
+   4.44,
+   10.74,
+   13.81
+  ],
+  "voice": "bm_george"
+ },
+ "s08": {
+  "url": "/voice/films/retrieval/s08.mp3?v=e4892393",
+  "duration": 14.54,
+  "cues": [
+   0.0,
+   1.92,
+   5.74,
+   11.72
+  ],
+  "voice": "bm_george"
+ },
+ "s09": {
+  "url": "/voice/films/retrieval/s09.mp3?v=03519288",
+  "duration": 14.3,
+  "cues": [
+   0.0,
+   3.61,
+   8.65
+  ],
+  "voice": "bm_george"
+ },
+ "s10": {
+  "url": "/voice/films/retrieval/s10.mp3?v=276c3a49",
+  "duration": 11.78,
+  "cues": [
+   0.0,
+   3.22,
+   6.51
+  ],
+  "voice": "bm_george"
+ },
+ "s99": {
+  "url": "/voice/films/retrieval/s99.mp3?v=c4cfab36",
+  "duration": 1.84,
+  "cues": [
+   0.0
+  ],
+  "voice": "bm_george"
+ },
+ "tr0": {
+  "url": "/voice/films/retrieval/tr0.mp3?v=38631886",
+  "duration": 4.42,
+  "cues": [
+   0.0
+  ],
+  "voice": "bm_george"
+ },
+ "tr1": {
+  "url": "/voice/films/retrieval/tr1.mp3?v=bf31d2bf",
+  "duration": 1.94,
+  "cues": [
+   0.0
+  ],
+  "voice": "bm_george"
+ }
+}

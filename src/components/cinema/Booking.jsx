@@ -7,6 +7,7 @@ import { useAudience } from '../../lib/audience';
 import { I } from '../ui/Icons';
 import { C, Hero } from './kit';
 import { FilmPoster } from './Lobby';
+import { filmById } from './genre/films';
 
 /* ───────── The poster ───────── */
 export function Poster({ c, runtime }) {
@@ -97,7 +98,7 @@ export function Ticket({ t, c, onRename, film }) {
   const chk = checkName(draft);
   const save = () => { if (!chk.ok) return; sfx.chime(); onRename?.(chk.name); setEdit(false); };
   return (
-    <div className="ticket">
+    <div className={`ticket tk-g-${filmById(t.film)?.grade || 'original'}`}>
       <div className="tk-main">
         <div className="tk-top"><span>{cin.theatre || 'Takes Talkies'}</span><span>{cin.screen || 'Audi 1'}</span></div>
         <div className="tk-film">{film || t.filmTitle || c.settings.appName || 'Takes'}<em>{(t.rating || cin.rating || 'U/A').split(' ')[0]}</em></div>
@@ -171,13 +172,14 @@ export default function Booking({ c, runtime, ticket, onBook, onEnter, party, fr
   const [wall, setWall] = useState(true);
   const chk = checkName(name);
   const pick = (s) => { setSeat(s); onSeat?.(s); };
-  const rename = (n) => { try { localStorage.setItem('takes.cinema.name', n); } catch { /* ignore */ } setName(n); onBook({ ...ticket, name: n }); };
+  const rename = (n) => { try { localStorage.setItem('takes.cinema.name', n); } catch { /* ignore */ } setName(n); onBook({ ...ticket, name: n, guest: false, wall: ticket?.guest ? true : ticket?.wall }); };
+  const canBook = chk.ok || chk.rude;
   const book = () => {
-    if (!chk.ok) return;
+    if (!canBook) return;
     sfx.chime();
-    try { localStorage.setItem('takes.cinema.name', name.trim()); } catch { /* ignore */ }
+    try { localStorage.setItem('takes.cinema.name', chk.rude ? '' : name.trim()); } catch { /* ignore */ }
     const sh = shows.find((x) => x.id === show);
-    onBook({ id: `TK${(hash(`${day}${seat}${name}${Date.now()}`) % 0xffffff).toString(36).toUpperCase().padStart(5, '0')}`, seat, name: chk.name, wall, date: now.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }), time: sh.id === 'now' ? now.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : sh.label });
+    onBook({ id: `TK${(hash(`${day}${seat}${name}${Date.now()}`) % 0xffffff).toString(36).toUpperCase().padStart(5, '0')}`, seat, name: chk.rude ? 'A guest' : chk.name, guest: !!chk.rude, wall: chk.rude ? false : wall, date: now.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }), time: sh.id === 'now' ? now.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : sh.label });
   };
   const cin = c.cinema || {};
   return (
@@ -206,19 +208,19 @@ export default function Booking({ c, runtime, ticket, onBook, onEnter, party, fr
               <div className="bo-step"><b>3</b>Name on the ticket <span className="bo-date">Optional. It stays in your browser, and it ends up in the credits.</span></div>
               <div className="bo-row">
                 <input className={`bo-name ${chk.ok ? '' : 'bad'}`} value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" maxLength={24} aria-label="Name on the ticket" aria-invalid={!chk.ok} aria-describedby="bo-name-msg" />
-                <button type="button" className="bo-cta" disabled={!seat || !chk.ok} onClick={book}>{seat ? `Book seat ${seat} · ₹0` : 'Pick a seat first'}</button>
+                <button type="button" className="bo-cta" disabled={!seat || !canBook} onClick={book}>{seat ? `Book seat ${seat} · ₹0` : 'Pick a seat first'}</button>
               </div>
-              {!chk.ok && <p className="bo-err" id="bo-name-msg" role="alert">{chk.reason}</p>}
+              {!chk.ok && <p className={`bo-err ${chk.rude ? 'soft' : ''}`} id="bo-name-msg" role="alert">{chk.reason}</p>}
               <label className="bo-wall"><input type="checkbox" checked={wall} onChange={(e) => setWall(e.target.checked)} /><span>Show my first name on the audience wall</span></label>
             </motion.div>
           ) : (
             <motion.div key="done" className="bo-done" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
               <p className="bo-k">Booking confirmed</p>
-              <h2>Enjoy the show{ticket.name ? `, ${ticket.name.split(' ')[0]}` : ''}.</h2>
+              <h2>Enjoy the show{ticket.name && !ticket.guest ? `, ${ticket.name.split(' ')[0]}` : ''}.</h2>
               <motion.div initial={{ rotate: -2, scale: 0.96 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', bounce: 0.4 }}><Ticket t={ticket} c={c} onRename={rename} film={filmTitle} /></motion.div>
               <div className="bo-row">
                 <button type="button" className="bo-ghost" onClick={() => { sfx.tap(); downloadTicket(ticket, c); }}>Download ticket</button>
-                <button type="button" className={`bo-ghost bo-theme ${theme ? 'on' : ''}`} onClick={playTheme} aria-label={`Play the theme song for ${ticket.name || 'your ticket'}`}><span className="bgm-eq" aria-hidden="true"><i /><i /><i /></span>{ticket.name ? `${ticket.name.split(' ')[0]}'s theme` : 'Your theme song'}</button>
+                <button type="button" className={`bo-ghost bo-theme ${theme ? 'on' : ''}`} onClick={playTheme} aria-label={`Play the theme song for ${ticket.name || 'your ticket'}`}><span className="bgm-eq" aria-hidden="true"><i /><i /><i /></span>{ticket.name && !ticket.guest ? `${ticket.name.split(' ')[0]}'s theme` : 'Your theme song'}</button>
                 {(!party || isHost) && <button type="button" className="bo-cta" onClick={onEnter}>Enter the hall</button>}
                 {party && !isHost && <span className="bo-wait">{partyStage === 'book' ? 'Waiting for the host to open the doors…' : 'The show has started.'}</span>}
                 {party && !isHost && partyStage !== 'book' && <button type="button" className="bo-cta" onClick={onEnter}>Join the screening</button>}

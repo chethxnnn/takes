@@ -16,6 +16,10 @@ const MOODS = {
   horror: { bpm: 48, chords: [[45, 48, 52], [45, 48, 53], [44, 47, 52], [45, 48, 51]], pluck: false, level: 0.65 },
   comedy: { bpm: 126, chords: [[60, 64, 67], [65, 69, 72], [67, 71, 74], [60, 64, 67]], pluck: true, level: 0.7 },
   docu: { bpm: 72, chords: [[50, 53, 57], [55, 58, 62], [53, 57, 60], [57, 60, 64]], pluck: true, level: 0.55 },
+  action: { bpm: 140, chords: [[45, 52, 57], [45, 52, 57], [48, 55, 60], [43, 50, 55]], pluck: true, level: 0.85 },
+  scifi: { bpm: 66, chords: [[50, 57, 62], [46, 53, 58], [53, 60, 65], [48, 55, 62]], pluck: true, level: 0.6 },
+  romance: { bpm: 62, chords: [[53, 57, 60], [57, 60, 64], [50, 53, 57], [55, 59, 62]], pluck: true, level: 0.6 },
+  mystery: { bpm: 80, chords: [[50, 53, 57], [50, 53, 56], [48, 51, 55], [49, 52, 56]], pluck: true, level: 0.55 },
   // Silent-film piano: oom-pah stride, bass on one and three, chords on two and four.
   silent: { bpm: 118, chords: [[48, 52, 55], [53, 57, 60], [55, 59, 62], [48, 52, 55]], piano: true, level: 0.8 },
 };

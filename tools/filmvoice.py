@@ -23,6 +23,7 @@ def main():
     ap.add_argument("--cache", default=os.path.expanduser("~/.cache/takes-voice"))
     ap.add_argument("--only", default="")
     ap.add_argument("--scenes", default="", help="only these scene ids, comma separated")
+    ap.add_argument("--missing", action="store_true", help="only lines that have no voice yet")
     a = ap.parse_args()
     vo.load_pron(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pronounce.json"))
     only = {x for x in a.only.split(",") if x}
@@ -37,9 +38,11 @@ def main():
         pack_path = os.path.join(a.out, f"{film['id']}.json")
         pack = json.load(open(pack_path)) if os.path.exists(pack_path) else {}
         print(f"{film['title']}: {voice} at {speed}")
-        for scene in film["scenes"] + ([film["stinger"]] if film.get("stinger") else []):
+        trailer = [{"id": f"tr{i}", "text": t} for i, t in enumerate(film.get("trailer", []))]
+        for scene in film["scenes"] + ([film["stinger"]] if film.get("stinger") else []) + trailer:
             text = (scene.get("text") or "").strip()
             if not text or (want and scene["id"] not in want): continue
+            if a.missing and scene["id"] in pack: continue
             lines = vo.sentences(text)
             audio, cues, t = [], [], 0.0
             gap = np.zeros(int(vo.SR * vo.GAP), dtype=np.float32)
@@ -55,6 +58,7 @@ def main():
             subprocess.run(cmd, check=True); os.remove(base + ".wav")
             ver = hashlib.sha1(open(base + ".mp3", "rb").read()).hexdigest()[:8]
             pack[scene["id"]] = {"url": f"/voice/films/{film['id']}/{scene['id']}.mp3?v={ver}", "duration": round(len(full) / vo.SR, 2), "cues": cues, "voice": voice}
+            json.dump(pack, open(pack_path, "w"), indent=1)
             print(f"  {scene['id']}  {len(lines):>2} lines  {len(full) / vo.SR:5.1f}s")
         json.dump(pack, open(pack_path, "w"), indent=1)
 

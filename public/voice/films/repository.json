@@ -141,5 +141,29 @@
    10.57
   ],
   "voice": "am_onyx"
+ },
+ "tr0": {
+  "url": "/voice/films/repository/tr0.mp3?v=a52d0c38",
+  "duration": 3.1,
+  "cues": [
+   0.0
+  ],
+  "voice": "am_onyx"
+ },
+ "tr1": {
+  "url": "/voice/films/repository/tr1.mp3?v=419e3dce",
+  "duration": 2.5,
+  "cues": [
+   0.0
+  ],
+  "voice": "am_onyx"
+ },
+ "tr2": {
+  "url": "/voice/films/repository/tr2.mp3?v=7015c0e2",
+  "duration": 2.31,
+  "cues": [
+   0.0
+  ],
+  "voice": "am_onyx"
  }
 }

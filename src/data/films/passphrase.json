@@ -1,0 +1,112 @@
+{
+ "id": "passphrase",
+ "title": "The Passphrase",
+ "genre": "Mystery",
+ "grade": "noir",
+ "mood": "mystery",
+ "rating": "U/A 13+",
+ "ratingNote": "Contains red string, five exhibits and one unsolved case",
+ "tagline": "His profile hides a code. The film is the clue trail.",
+ "logline": "One engineer, twenty-two years old, too much work for one person. A detective follows the evidence, and finds a GitHub profile that boots like a computer with a passphrase hidden inside.",
+ "voice": {
+  "name": "bf_emma",
+  "speed": 0.9,
+  "fx": "aecho=0.8:0.8:35:0.2,lowpass=f=6500,volume=1.35"
+ },
+ "poster": {
+  "bg": "#0b0f12",
+  "fg": "#efe6d2",
+  "accent": "#d6453a",
+  "art": "evidence"
+ },
+ "trailer": [
+  "Five clues.",
+  "One passphrase.",
+  "Can you crack it?"
+ ],
+ "next": {
+  "id": "repository",
+  "line": "Not scared yet? The same evidence, told as horror: The Repository."
+ },
+ "scenes": [
+  {
+   "id": "s01",
+   "set": "card",
+   "text": "",
+   "dur": 4,
+   "props": {
+    "lines": [
+     "Pay attention.",
+     "There will be a test."
+    ]
+   }
+  },
+  {
+   "id": "s02",
+   "set": "desk",
+   "text": "The case arrived on a Sunday. One engineer, twenty-two years old. Too much work for one person. Something did not add up."
+  },
+  {
+   "id": "s03",
+   "set": "evidence",
+   "text": "Exhibit one. A diary that says engineer every single year. Exhibit two. Ten years of video editing. Exhibit three. Nineteen public repositories in twenty-one months. Exhibit four. A full-time role at one of the Big Four. Exhibit five. A billing app that real shops use. Any two of these would be a normal person's whole story."
+  },
+  {
+   "id": "s04",
+   "set": "boot",
+   "text": "Then the strangest clue. His GitHub profile does not load. It boots. Every frame is a hand-drawn animation, written line by line. No scripts. No bots."
+  },
+  {
+   "id": "s05",
+   "set": "sectors",
+   "text": "And hidden across it, one letter in each sector, a passphrase. The puzzle is built on real data from his projects. If he adds or deletes a project, the puzzle changes. He maintains a puzzle like other people maintain a server."
+  },
+  {
+   "id": "s06",
+   "set": "evidence",
+   "text": "So I followed the pattern. The early projects stay public, typos included. The billing app has the lock inside the database, not the code. The AI assistant shows its source. The deploy failures are written down. Every clue points the same way. He leaves evidence on purpose.",
+   "props": {
+    "connect": true
+   }
+  },
+  {
+   "id": "s07",
+   "set": "doors",
+   "text": "A roommate matcher for students. A bot that sorts his college's placement posts so nobody misses a deadline. A folk music app. A page that rates how green your life is. Different doors. Same hand on every handle. Find the user everyone else skipped, and build for them.",
+   "props": {
+    "names": [
+     "MateUp",
+     "Placement bot",
+     "Apno Dhun",
+     "EcoScore",
+     "FrustoChat",
+     "BillDost"
+    ],
+    "open": true,
+    "caption": "Find the user everyone else skipped."
+   }
+  },
+  {
+   "id": "s08",
+   "set": "desk",
+   "text": "My conclusion. Not a genius story. An output story. Sustained, across unrelated worlds, with the receipts public. And the passphrase? I am not telling you. That is your case now.",
+   "props": {
+    "closed": true
+   }
+  }
+ ],
+ "stinger": {
+  "id": "s99",
+  "set": "card",
+  "text": "",
+  "dur": 6,
+  "props": {
+   "lines": [
+    "Clue 1 of 5.",
+    "The rest are hidden on his GitHub profile."
+   ],
+   "size": 60,
+   "flash": true
+  }
+ }
+}

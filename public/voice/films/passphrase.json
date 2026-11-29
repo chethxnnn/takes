@@ -1,0 +1,121 @@
+{
+ "s02": {
+  "url": "/voice/films/passphrase/s02.mp3?v=9397c91d",
+  "duration": 8.93,
+  "cues": [
+   0.0,
+   2.16,
+   4.72,
+   6.88
+  ],
+  "voice": "bf_emma"
+ },
+ "s03": {
+  "url": "/voice/films/passphrase/s03.mp3?v=dc394348",
+  "duration": 24.97,
+  "cues": [
+   0.0,
+   1.52,
+   4.68,
+   6.22,
+   8.42,
+   10.0,
+   13.33,
+   14.89,
+   17.62,
+   19.25,
+   21.68
+  ],
+  "voice": "bf_emma"
+ },
+ "s04": {
+  "url": "/voice/films/passphrase/s04.mp3?v=e3d20bc2",
+  "duration": 13.52,
+  "cues": [
+   0.0,
+   1.9,
+   4.55,
+   6.15,
+   10.34,
+   11.79
+  ],
+  "voice": "bf_emma"
+ },
+ "s05": {
+  "url": "/voice/films/passphrase/s05.mp3?v=5c4cf17b",
+  "duration": 13.94,
+  "cues": [
+   0.0,
+   3.63,
+   6.77,
+   10.25
+  ],
+  "voice": "bf_emma"
+ },
+ "s06": {
+  "url": "/voice/films/passphrase/s06.mp3?v=18251c86",
+  "duration": 18.54,
+  "cues": [
+   0.0,
+   1.92,
+   5.32,
+   9.03,
+   11.62,
+   14.07,
+   16.31
+  ],
+  "voice": "bf_emma"
+ },
+ "s07": {
+  "url": "/voice/films/passphrase/s07.mp3?v=16bcacca",
+  "duration": 18.17,
+  "cues": [
+   0.0,
+   2.31,
+   6.7,
+   8.46,
+   11.23,
+   12.79,
+   14.95
+  ],
+  "voice": "bf_emma"
+ },
+ "s08": {
+  "url": "/voice/films/passphrase/s08.mp3?v=965d91d4",
+  "duration": 14.55,
+  "cues": [
+   0.0,
+   1.65,
+   3.5,
+   5.23,
+   9.25,
+   10.85,
+   12.65
+  ],
+  "voice": "bf_emma"
+ },
+ "tr0": {
+  "url": "/voice/films/passphrase/tr0.mp3?v=022c38f4",
+  "duration": 1.47,
+  "cues": [
+   0.0
+  ],
+  "voice": "bf_emma"
+ },
+ "tr1": {
+  "url": "/voice/films/passphrase/tr1.mp3?v=c4226208",
+  "duration": 1.58,
+  "cues": [
+   0.0
+  ],
+  "voice": "bf_emma"
+ },
+ "tr2": {
+  "url": "/voice/films/passphrase/tr2.mp3?v=5aa8c66b",
+  "duration": 1.62,
+  "cues": [
+   0.0
+  ],
+  "voice": "bf_emma"
+ }
+}

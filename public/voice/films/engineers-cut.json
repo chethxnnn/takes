@@ -102,5 +102,37 @@
    15.66
   ],
   "voice": "am_michael"
+ },
+ "tr0": {
+  "url": "/voice/films/engineers-cut/tr0.mp3?v=d53402ce",
+  "duration": 1.35,
+  "cues": [
+   0.0
+  ],
+  "voice": "am_michael"
+ },
+ "tr1": {
+  "url": "/voice/films/engineers-cut/tr1.mp3?v=5c60f9a5",
+  "duration": 1.79,
+  "cues": [
+   0.0
+  ],
+  "voice": "am_michael"
+ },
+ "tr2": {
+  "url": "/voice/films/engineers-cut/tr2.mp3?v=3939e199",
+  "duration": 1.77,
+  "cues": [
+   0.0
+  ],
+  "voice": "am_michael"
+ },
+ "tr3": {
+  "url": "/voice/films/engineers-cut/tr3.mp3?v=fecdbacb",
+  "duration": 2.16,
+  "cues": [
+   0.0
+  ],
+  "voice": "am_michael"
  }
 }

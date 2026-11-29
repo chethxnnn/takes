@@ -1,0 +1,110 @@
+{
+ "id": "retrieval",
+ "title": "Retrieval",
+ "genre": "Sci-fi",
+ "grade": "scifi",
+ "mood": "scifi",
+ "rating": "U",
+ "ratingNote": "Contains machines that guess, and one that shows its source",
+ "tagline": "2046. Every machine guesses. His were built to show their source.",
+ "logline": "In 2046 machines answer everything, and most of them are guessing. Historians trace a quieter idea back to a young engineer in Bengaluru: an answer is only as good as the document behind it.",
+ "voice": {
+  "name": "bm_george",
+  "speed": 0.92,
+  "fx": "highpass=f=110,aphaser=in_gain=0.6:out_gain=0.9:delay=2:decay=0.3:speed=0.4,aecho=0.8:0.8:40:0.22,volume=1.35"
+ },
+ "poster": {
+  "bg": "#060a1a",
+  "fg": "#dbe7ff",
+  "accent": "#5ee0ff",
+  "art": "future"
+ },
+ "trailer": [
+  "In 2046, every machine guesses.",
+  "His show their source."
+ ],
+ "next": {
+  "id": "passphrase",
+  "line": "Like a puzzle? His profile hides one: The Passphrase."
+ },
+ "scenes": [
+  {
+   "id": "s01",
+   "set": "card",
+   "text": "",
+   "dur": 4,
+   "props": {
+    "lines": [
+     "The year is 2046."
+    ]
+   }
+  },
+  {
+   "id": "s02",
+   "set": "future",
+   "text": "In 2046, machines answer every question you ask. Most of them sound certain. Most of them are guessing."
+  },
+  {
+   "id": "s03",
+   "set": "holo",
+   "text": "Historians trace a quieter idea back to the 2020s. A young engineer in Bengaluru who believed something unfashionable. An answer is only as good as the document behind it.",
+   "props": {
+    "label": "ARCHIVE · BENGALURU · 2026"
+   }
+  },
+  {
+   "id": "s04",
+   "set": "library",
+   "text": "Here is the idea, in simple words. Imagine a library of sixty enterprise documents nobody wants to read. He cut every document into small pages, gave every page a kind of fingerprint for its meaning, and stored the fingerprints in an index."
+  },
+  {
+   "id": "s05",
+   "set": "library",
+   "text": "When you ask a question, the question gets a fingerprint too. The machine finds the pages whose fingerprints are closest, and answers only from those pages. Not from memory. Not from imagination. From the pages, which it can show you.",
+   "props": {
+    "ask": true
+   }
+  },
+  {
+   "id": "s06",
+   "set": "assist",
+   "text": "He took it further. In a billing app, he built an assistant that cannot invent a number at all. It understands thirty-one kinds of questions, answers from the app's real data, and when you challenge it, it shows its source."
+  },
+  {
+   "id": "s07",
+   "set": "conveyor",
+   "text": "Even when other machines read invoices, he checked their work. Field by field, against the original paper and the official rules, two rounds over. In his world, AI is a partner. The final signature is human."
+  },
+  {
+   "id": "s08",
+   "set": "chapter",
+   "text": "He was always like this. As a kid he opened apps to see how they worked. Later he built a tool that takes any web page apart and explains how it works. Curiosity, made into a method.",
+   "props": {
+    "art": "wifi"
+   }
+  },
+  {
+   "id": "s09",
+   "set": "deck",
+   "text": "His enterprise work had the same discipline. Five apps for a telecom programme, one design standard for all of them. Fifty-seven fields, thirteen life stages, every screen calm and exact."
+  },
+  {
+   "id": "s10",
+   "set": "holo",
+   "text": "He had a rule, written on every project. If I cannot explain it, I do not ship it. In 2046, that rule is rarer than it should be.",
+   "props": {
+    "quote": "If I cannot explain it, I do not ship it."
+   }
+  }
+ ],
+ "stinger": {
+  "id": "s99",
+  "set": "holo",
+  "text": "Check my sources.",
+  "dur": 6,
+  "props": {
+   "quote": "Check my sources.",
+   "turn": true
+  }
+ }
+}

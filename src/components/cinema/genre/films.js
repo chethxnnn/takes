@@ -6,17 +6,12 @@
 import { useEffect, useState } from 'react';
 
 const files = import.meta.glob('../../../data/films/*.json', { eager: true, import: 'default' });
-const ORDER = ['repository', 'udhaar', 'engineers-cut'];
+const ORDER = ['repository', 'udhaar', 'peak-hour', 'retrieval', 'cut-to-the-beat', 'passphrase', 'engineers-cut'];
 export const FILMS = Object.values(files).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 export const filmById = (id) => FILMS.find((f) => f.id === id) || null;
 
-/** Coming soon: on the lobby wall, not yet bookable. */
-export const SOON = [
-  { id: 'peak-hour', title: 'Peak Hour', genre: 'Action', tagline: 'Saturday, 7 pm. Billing is down. Forty customers. One developer.', poster: { bg: '#1a0d08', fg: '#ffe9d6', accent: '#ff6a2b', art: 'shop' } },
-  { id: 'passphrase', title: 'The Passphrase', genre: 'Mystery', tagline: 'A GitHub profile that boots. Five sectors. One word.', poster: { bg: '#0b0f12', fg: '#d9f7e3', accent: '#45f07a', art: 'boot' } },
-  { id: 'chethan-os', title: 'Repository Zero', genre: 'Sci-fi', tagline: 'In 2049 an archive wakes up and reads its own history.', poster: { bg: '#060a1a', fg: '#dbe7ff', accent: '#7aa2ff', art: 'crypt' } },
-  { id: 'apno-dhun', title: 'Apno Dhun', genre: 'Romance', tagline: 'A love letter to the music he grew up with.', poster: { bg: '#2a0f1c', fg: '#ffe6ef', accent: '#cc785c', art: 'vinyl' } },
-];
+/** Every planned film is built; the lobby has no coming-soon slots left. */
+export const SOON = [];
 
 const words = (s = '') => s.trim().split(/\s+/).filter(Boolean).length;
 const packs = {};
@@ -53,11 +48,14 @@ export function buildGenre(f, pack) {
 }
 
 /** A trailer cut from the film itself: the film's own taglines between its busiest frames. */
-export function buildGenreTrailer(f) {
+export function buildGenreTrailer(f, pack) {
   const body = f.scenes.filter((s) => s.set !== 'card');
   const pickN = Math.min(6, body.length);
   const picks = Array.from({ length: pickN }, (_, i) => body[Math.round((i * (body.length - 1)) / Math.max(1, pickN - 1))]);
-  const card = (k, lines, dur = 2.8) => ({ key: `gt-${f.id}-${k}`, kind: 'tcard', lines, dur, mood: f.mood });
+  const card = (k, lines, dur = 2.8) => {
+    const v = pack?.[`tr${k}`]; const voice = v?.url ? v : null;
+    return { key: `gt-${f.id}-${k}`, kind: 'tcard', lines, dur: voice ? Math.max(dur, voice.duration + 0.9) : dur, mood: f.mood, voice, script: '', data: { voice } };
+  };
   const lines = f.trailer || [];
   const out = [{ key: `gt-${f.id}-leader`, kind: 'tcard', lines: ['THE FOLLOWING PREVIEW HAS BEEN APPROVED', 'FOR ALL AUDIENCES'], dur: 3.4, mood: null, green: true }];
   picks.forEach((s, i) => {
@@ -71,3 +69,14 @@ export function buildGenreTrailer(f) {
 
 /** The runtime before the voice pack arrives, from the script length. */
 export const estimate = (f) => buildGenre(f, null).runtime;
+
+/** The lobby's sizzle reel: a few seconds of every film, between two voiced cards. */
+export function buildSizzle(pack) {
+  const vcard = (k, lines, extra = {}) => { const v = pack?.[k]; const voice = v?.url ? v : null; return { key: `sz-${k}`, kind: 'tcard', lines, dur: voice ? voice.duration + 1 : 3, mood: 'rise', voice, script: '', data: { voice }, ...extra }; };
+  const slices = FILMS.map((f) => {
+    const body = f.scenes.filter((s) => s.set !== 'card' && s.set !== 'chapter');
+    const s = body[Math.floor(body.length / 2)] || f.scenes[0];
+    return { ...scene(f, s, null), key: `sz-${f.id}`, script: '', voice: null, lower: `${f.title} · ${f.genre}`, pFrom: 0.35, pTo: 0.8, dur: 2.6, mood: 'rise' };
+  });
+  return [vcard('sizzle0', ['One life.', 'Eight films.']), ...slices, vcard('sizzle1', ['Pick how you want', 'to meet him.'], { isEnd: false })];
+}

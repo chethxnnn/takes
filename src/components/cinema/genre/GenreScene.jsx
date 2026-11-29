@@ -14,6 +14,10 @@ function Grade({ grade }) {
     );
   }
   if (grade === 'comedy') return <div className="gfx gfx-comedy" aria-hidden="true"><i className="dots" /></div>;
+  if (grade === 'action') return <div className="gfx gfx-action" aria-hidden="true"><i className="vig" /><i className="bars" /></div>;
+  if (grade === 'scifi') return <div className="gfx gfx-scifi" aria-hidden="true"><i className="scan" /><i className="vig" /></div>;
+  if (grade === 'romance') return <div className="gfx gfx-romance" aria-hidden="true"><i className="glow" /><i className="leak" /></div>;
+  if (grade === 'noir') return <div className="gfx gfx-noir" aria-hidden="true"><i className="vig" /><i className="blinds" /></div>;
   if (grade === 'docu') return <div className="gfx gfx-docu" aria-hidden="true"><i className="grain" /></div>;
   return null;
 }

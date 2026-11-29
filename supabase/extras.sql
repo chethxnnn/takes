@@ -59,6 +59,29 @@ begin
 end $$;
 -- END name filter
 
+-- Your own blocklist words, added from /admin/names. Checked by a trigger (the generated
+-- check above stays immutable). Visitors can read the list so the browser blocks the same
+-- words as they type; only admins can change it.
+create table if not exists public.name_blocklist (
+  word text primary key check (word ~ '^[a-z]{2,24}$'),
+  added_at timestamptz not null default now()
+);
+alter table public.name_blocklist enable row level security;
+drop policy if exists "anyone reads the blocklist" on public.name_blocklist;
+create policy "anyone reads the blocklist" on public.name_blocklist for select to anon, authenticated using (true);
+drop policy if exists "admins edit the blocklist" on public.name_blocklist;
+create policy "admins edit the blocklist" on public.name_blocklist for all to authenticated using (public.is_admin()) with check (public.is_admin());
+grant select on public.name_blocklist to anon, authenticated;
+grant insert, delete on public.name_blocklist to authenticated;
+
+create or replace function public.takes_name_extra_ok(n text) returns boolean language sql stable security definer set search_path = public as $$
+  select n is null or not exists (
+    select 1 from public.name_blocklist b
+    where position(b.word in regexp_replace(lower(translate(n, '0134578@$!|+', 'oieastbasiit')), '[^[:alpha:]]', '', 'g')) > 0
+       or position(b.word in regexp_replace(regexp_replace(lower(translate(n, '0134578@$!|+', 'oieastbasiit')), '[^[:alpha:]]', '', 'g'), '(.)\1+', '\1', 'g')) > 0
+  );
+$$;
+
 -- The audience wall. Insert-only for visitors; a rename or a removal is a new row for the
 -- same booking. Names are checked by takes_name_ok above, so the browser check cannot be
 -- skipped. Admins can hide a name (it disappears everywhere at once).
@@ -81,6 +104,15 @@ drop policy if exists "admins hide names" on public.audience;
 create policy "admins hide names" on public.audience for update to authenticated using (public.is_admin()) with check (public.is_admin());
 
 -- Public view: the latest row per booking, only visible names, first names only.
+
+create or replace function public.takes_audience_guard() returns trigger language plpgsql as $$
+begin
+  if not public.takes_name_extra_ok(new.name) then raise exception 'name not allowed'; end if;
+  return new;
+end $$;
+drop trigger if exists takes_audience_guard on public.audience;
+create trigger takes_audience_guard before insert on public.audience for each row execute function public.takes_audience_guard();
+
 create or replace view public.audience_wall with (security_invoker = false) as
   select booking, name, film, seat, created_at from (
     select distinct on (booking) booking, name, film, seat, created_at, removed,
