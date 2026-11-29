@@ -1,0 +1,140 @@
+{
+ "id": "peak-hour",
+ "title": "Peak Hour",
+ "genre": "Action",
+ "grade": "action",
+ "mood": "action",
+ "rating": "U/A 13+",
+ "ratingNote": "Contains a ticking clock, forty customers and no helpdesk",
+ "tagline": "A shop's billing dies at peak hour. He has eleven minutes.",
+ "logline": "Saturday, 7 pm. Forty customers in the queue, a billing app that just stopped, and one engineer with a laptop. A dramatisation of what a one-person support team really means.",
+ "voice": {
+  "name": "am_fenrir",
+  "speed": 1.04,
+  "fx": "acompressor=threshold=-18dB:ratio=4:attack=5:release=80,volume=1.5"
+ },
+ "poster": {
+  "bg": "#1a0d08",
+  "fg": "#ffe9d6",
+  "accent": "#ff6a2b",
+  "art": "split"
+ },
+ "trailer": [
+  "40 customers.",
+  "11 minutes.",
+  "No helpdesk."
+ ],
+ "next": {
+  "id": "engineers-cut",
+  "line": "Liked the rush? See how it was built: The Engineer's Cut."
+ },
+ "scenes": [
+  {
+   "id": "s01",
+   "set": "card",
+   "text": "",
+   "dur": 4.5,
+   "props": {
+    "lines": [
+     "A dramatisation of what",
+     "being a one-person support team means."
+    ],
+    "size": 58
+   }
+  },
+  {
+   "id": "s02",
+   "set": "shop",
+   "text": "Saturday. Seven in the evening. Forty customers in the queue. And the shop's billing just stopped.",
+   "props": {
+    "clock": "11:00",
+    "fixedAt": 1.2
+   }
+  },
+  {
+   "id": "s03",
+   "set": "laptop",
+   "text": "No helpdesk. No escalation team. No backup. Just one engineer, one laptop, and a shopkeeper who will start writing bills by hand in eleven minutes."
+  },
+  {
+   "id": "s04",
+   "set": "split",
+   "text": "Rule one of the job. Restore the user's work first. Engineer second. The elegant fix can wait an hour. The queue cannot.",
+   "props": {
+    "from": "10:48",
+    "to": "08:30"
+   }
+  },
+  {
+   "id": "s05",
+   "set": "city",
+   "text": "He does not guess. He checks every layer and proves it innocent. The network. Clear. The data going out. Clear. The service. There."
+  },
+  {
+   "id": "s06",
+   "set": "shop",
+   "text": "A safe workaround, in four minutes. The shop is billing again. Then, the same day, the real fix. Root cause, written down in plain words, so it never costs twice.",
+   "props": {
+    "clock": "04:12",
+    "fixedAt": 0.12
+   }
+  },
+  {
+   "id": "s07",
+   "set": "chapter",
+   "text": "He trained for this. Hackathons. Thirty-six hours, no sleep. Building, breaking, shipping against a clock.",
+   "props": {
+    "art": "hack"
+   }
+  },
+  {
+   "id": "s08",
+   "set": "office",
+   "text": "By day, the stakes are bigger. At KPMG India he builds enterprise apps on SAP. A supplier portal of twelve apps, all talking to the company's core system through one data layer he wrote once and reused everywhere.",
+   "props": {
+    "caption": "12 apps. One data layer, written once."
+   }
+  },
+  {
+   "id": "s09",
+   "set": "deploy",
+   "text": "Deploys to the cloud platform failed. Again. Most people would copy someone's steps and pray. He tore the failures apart until he could explain every file by what breaks without it. Now his deploy recipe is used across projects.",
+   "props": {
+    "time": "DEPLOY · ATTEMPT 4"
+   }
+  },
+  {
+   "id": "s10",
+   "set": "robot",
+   "text": "He watched people doing the same checking job twice. So he built two automation bots. Four to five hours of boring work, gone, every month."
+  },
+  {
+   "id": "s11",
+   "set": "assist",
+   "text": "And when he built an AI assistant into a billing app, he made one rule. It cannot invent a number. Thirty-one questions it understands, every answer traced to real data. In finance, a confident guess is a bomb with a timer.",
+   "props": {
+    "bomb": true
+   }
+  },
+  {
+   "id": "s12",
+   "set": "shop",
+   "text": "Peak hour is over. Nobody in the queue will ever know his name. That is how you know it worked.",
+   "props": {
+    "broken": false,
+    "queue": 2,
+    "thumbs": true
+   }
+  }
+ ],
+ "stinger": {
+  "id": "s99",
+  "set": "laptop",
+  "text": "",
+  "dur": 7,
+  "props": {
+   "buzz": true,
+   "caption": "Another shop. He opens the laptop."
+  }
+ }
+}

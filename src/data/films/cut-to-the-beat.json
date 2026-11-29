@@ -1,0 +1,111 @@
+{
+ "id": "cut-to-the-beat",
+ "title": "Cut to the Beat",
+ "genre": "Romance",
+ "grade": "romance",
+ "mood": "romance",
+ "rating": "U",
+ "ratingNote": "Contains golden-hour light, folk songs and a very long relationship with a timeline",
+ "tagline": "A love story between a boy and a timeline.",
+ "logline": "Some people fall in love with a person. He fell in love with a timeline: ten years of cutting to the beat, the music he grew up with, and the products he builds like love letters.",
+ "voice": {
+  "name": "bm_lewis",
+  "speed": 0.88,
+  "fx": "aecho=0.8:0.7:90|180:0.25|0.15,volume=1.25"
+ },
+ "poster": {
+  "bg": "#2a0f1c",
+  "fg": "#ffe6ef",
+  "accent": "#ffb27a",
+  "art": "heart"
+ },
+ "trailer": [
+  "Ten years.",
+  "One timeline."
+ ],
+ "next": {
+  "id": "udhaar",
+  "line": "Want to laugh instead? The same years, told as a comedy: Udhaar."
+ },
+ "scenes": [
+  {
+   "id": "s01",
+   "set": "card",
+   "text": "",
+   "dur": 5,
+   "props": {
+    "lines": [
+     "Some people fall in love with a person.",
+     "He fell in love with a timeline."
+    ],
+    "size": 60
+   }
+  },
+  {
+   "id": "s02",
+   "set": "timeline",
+   "text": "It started the way all great love stories do. A cheap phone, a free app, and a fifteen-year-old who could not stop cutting to the beat.",
+   "props": {
+    "year": "2015"
+   }
+  },
+  {
+   "id": "s03",
+   "set": "timeline",
+   "text": "He was not faithful to the tools. KineMaster, then CapCut, then Premiere Pro. But he was faithful to the craft. Ten years of timelines, one cut at a time.",
+   "props": {
+    "tools": [
+     "KineMaster",
+     "CapCut",
+     "Premiere Pro"
+    ]
+   }
+  },
+  {
+   "id": "s04",
+   "set": "folk",
+   "text": "Then he fell for the culture he came from. Marwadi songs, wedding music, devotional nights. He built pages to share them, and people answered. More than five point four million views. An audience of fifteen thousand."
+  },
+  {
+   "id": "s05",
+   "set": "vinyl",
+   "text": "So he built that music a home. Apno Dhun. No login, no clutter, four moods: folk, wedding, trend and devotion. A love letter to listeners the big apps forgot."
+  },
+  {
+   "id": "s06",
+   "set": "editor",
+   "text": "In 2024 he found a second love. Code. And he learned something editors know by heart. Pacing matters. A good app, like a good cut, never makes you notice the join."
+  },
+  {
+   "id": "s07",
+   "set": "ledger",
+   "text": "His products are love letters too. A billing app designed around the printed bill and the old ledger book, warm like paper, exact like a receipt."
+  },
+  {
+   "id": "s08",
+   "set": "office",
+   "text": "Even at work, he refuses to make screens people hate. Five enterprise apps that look calm and clean, because the people using them all day deserve that too.",
+   "props": {
+    "caption": "Calm screens for people who use them all day."
+   }
+  },
+  {
+   "id": "s09",
+   "set": "timeline",
+   "text": "And that is why his portfolio is a film. He spent ten years cutting timelines before he wrote a line of code. Of course his life story plays like an edit.",
+   "props": {
+    "site": true,
+    "year": "2026"
+   }
+  }
+ ],
+ "stinger": {
+  "id": "s99",
+  "set": "heart",
+  "text": "",
+  "dur": 7,
+  "props": {
+   "caption": "Still editing. Still in love."
+  }
+ }
+}

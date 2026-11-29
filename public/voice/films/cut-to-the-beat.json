@@ -1,0 +1,101 @@
+{
+ "s02": {
+  "url": "/voice/films/cut-to-the-beat/s02.mp3?v=9ce5cd45",
+  "duration": 9.39,
+  "cues": [
+   0.0,
+   3.14
+  ],
+  "voice": "bm_lewis"
+ },
+ "s03": {
+  "url": "/voice/films/cut-to-the-beat/s03.mp3?v=c3cba7fd",
+  "duration": 12.06,
+  "cues": [
+   0.0,
+   2.35,
+   6.28,
+   8.48
+  ],
+  "voice": "bm_lewis"
+ },
+ "s04": {
+  "url": "/voice/films/cut-to-the-beat/s04.mp3?v=182836af",
+  "duration": 16.06,
+  "cues": [
+   0.0,
+   2.99,
+   6.98,
+   10.5,
+   13.26
+  ],
+  "voice": "bm_lewis"
+ },
+ "s05": {
+  "url": "/voice/films/cut-to-the-beat/s05.mp3?v=d98fc200",
+  "duration": 13.19,
+  "cues": [
+   0.0,
+   2.54,
+   4.06,
+   9.52
+  ],
+  "voice": "bm_lewis"
+ },
+ "s06": {
+  "url": "/voice/films/cut-to-the-beat/s06.mp3?v=79c9e740",
+  "duration": 14.75,
+  "cues": [
+   0.0,
+   4.23,
+   5.23,
+   8.65,
+   10.23
+  ],
+  "voice": "bm_lewis"
+ },
+ "s07": {
+  "url": "/voice/films/cut-to-the-beat/s07.mp3?v=7efcf964",
+  "duration": 10.52,
+  "cues": [
+   0.0,
+   2.69
+  ],
+  "voice": "bm_lewis"
+ },
+ "s08": {
+  "url": "/voice/films/cut-to-the-beat/s08.mp3?v=a4137c01",
+  "duration": 11.29,
+  "cues": [
+   0.0,
+   4.12
+  ],
+  "voice": "bm_lewis"
+ },
+ "s09": {
+  "url": "/voice/films/cut-to-the-beat/s09.mp3?v=a67d88fd",
+  "duration": 11.53,
+  "cues": [
+   0.0,
+   3.22,
+   7.98
+  ],
+  "voice": "bm_lewis"
+ },
+ "tr0": {
+  "url": "/voice/films/cut-to-the-beat/tr0.mp3?v=10c4e09b",
+  "duration": 1.35,
+  "cues": [
+   0.0
+  ],
+  "voice": "bm_lewis"
+ },
+ "tr1": {
+  "url": "/voice/films/cut-to-the-beat/tr1.mp3?v=66bba148",
+  "duration": 1.62,
+  "cues": [
+   0.0
+  ],
+  "voice": "bm_lewis"
+ }
+}

@@ -254,6 +254,17 @@ function Names() {
     }
   });
   useEffect(() => { if (MODE !== 'supabase') setErr('The audience wall is stored in Supabase. In demo mode each browser only sees its own ticket.'); else load(); }, []);
+  const [words, setWords] = useState([]); const [word, setWord] = useState('');
+  const loadWords = () => getSupabase().then((sb) => sb.from('name_blocklist').select('word').order('word')).then(({ data, error }) => { if (!error) setWords((data || []).map((w) => w.word)); });
+  useEffect(() => { if (MODE === 'supabase') loadWords(); }, []);
+  const addWord = async () => {
+    const w = word.toLowerCase().replace(/[^a-z]/g, '');
+    if (w.length < 2) { setErr('A blocked word needs at least two letters, a to z.'); return; }
+    const sb = await getSupabase();
+    const { error } = await sb.from('name_blocklist').insert({ word: w });
+    if (error && !/duplicate/i.test(error.message)) setErr(error.message); else { setWord(''); setErr(''); loadWords(); }
+  };
+  const dropWord = async (w) => { const sb = await getSupabase(); const { error } = await sb.from('name_blocklist').delete().eq('word', w); if (error) setErr(error.message); else loadWords(); };
   const toggle = async (r) => {
     const sb = await getSupabase();
     const { error } = await sb.from('audience').update({ hidden: !r.hidden }).eq('booking', r.booking);
@@ -261,8 +272,16 @@ function Names() {
   };
   return (
     <div className="adm-sec">
-      <header className="adm-head"><div><h2>Audience wall</h2><p>First names from cinema tickets. Rude names are blocked twice, in the browser and in the database; anything else you do not want shown, hide here and it disappears everywhere at once. To block a word for good, add it to src/lib/clean.js and run tools/gen-clean-sql.mjs.</p></div></header>
+      <header className="adm-head"><div><h2>Audience wall</h2><p>First names from cinema tickets. Rude names are blocked twice, in the browser and in the database; anything else you do not want shown, hide here and it disappears everywhere at once. Add your own words below to block them for good.</p></div></header>
       {err && <p className="adm-note">{err}</p>}
+      {MODE === 'supabase' && (
+        <div className="adm-card blk">
+          <b>Your blocked words</b>
+          <p>Any name containing one of these is refused, in the browser as people type and in the database. Letters a to z only; leetspeak like 0 for o is caught automatically.</p>
+          <div className="blk-row"><input value={word} onChange={(e) => setWord(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') addWord(); }} placeholder="Add a word" aria-label="Word to block" maxLength={24} /><button className="btn" onClick={addWord}>Block</button></div>
+          <div className="blk-words">{words.length ? words.map((w) => <span key={w}>{w}<button onClick={() => dropWord(w)} aria-label={`Unblock ${w}`}>×</button></span>) : <em>None yet. The built-in list already covers English, Hindi, Hinglish and Kannada.</em>}</div>
+        </div>
+      )}
       {rows && !rows.length && <p className="adm-note">No tickets yet.</p>}
       <div className="caps-list">
         {(rows || []).map((r) => (

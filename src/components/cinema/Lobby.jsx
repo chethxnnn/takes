@@ -10,10 +10,9 @@ import { StaticP } from '../../lib/clock';
 import { sfx } from '../../lib/sound';
 import { I } from '../ui/Icons';
 import { GENRE_SETS } from './genre/sets';
-import { FILMS, SOON, buildGenre, useVoicePack } from './genre/films';
+import { FILMS, SOON, buildGenre, useVoicePack, filmById } from './genre/films';
 import { runtimeLabel } from './film';
 
-const GENRE_OF = { repository: 'Horror', udhaar: 'Comedy', 'engineers-cut': 'Documentary' };
 
 function Art({ art, c }) {
   const Set = GENRE_SETS[art] || GENRE_SETS.card;
@@ -77,7 +76,7 @@ function Board({ names }) {
       {shown.length ? shown.map((r, i) => (
         <div className="fl-row" key={`${r.booking}-${i}-${k}`}>
           <span className="fl-n">{r.name.toUpperCase().padEnd(10, ' ').slice(0, 10).split('').map((ch, j) => <i key={j} style={{ '--d': `${j * 40}ms` }}>{ch}</i>)}</span>
-          <span className="fl-f">{(GENRE_OF[r.film] || 'Takes').slice(0, 6).toUpperCase()}</span>
+          <span className="fl-f">{(filmById(r.film)?.genre || 'Drama').slice(0, 6).toUpperCase()}</span>
           <span className="fl-s">{r.seat || '--'}</span>
         </div>
       )) : <div className="fl-empty">The first name on this board could be yours.</div>}
@@ -85,7 +84,7 @@ function Board({ names }) {
   );
 }
 
-export default function Lobby({ c, aud, originalRuntime, onOpen, onBook, onTrailer }) {
+export default function Lobby({ c, aud, originalRuntime, onOpen, onBook, onTrailer, onSizzle }) {
   const original = useMemo(() => ({
     id: 'original', title: c.settings.appName || 'Takes', genre: 'The original', rating: c.cinema?.rating || 'U/A', tagline: c.profile?.lede || '',
     logline: c.profile?.lede || '', poster: { bg: '#141413', fg: '#faf9f5', accent: '#cc785c' },
@@ -95,7 +94,7 @@ export default function Lobby({ c, aud, originalRuntime, onOpen, onBook, onTrail
   const f = all.find((x) => x.id === sel) || null;
   const recent = aud.recent;
   const names = [...new Set(recent.map((r) => r.name))];
-  const marquee = names.length ? `Now showing to ${names.slice(0, 2).join(', ')}${names.length > 2 ? ` and ${names.length - 2} other${names.length - 2 === 1 ? '' : 's'}` : ''}` : 'Now showing: four cuts of one true story';
+  const marquee = names.length ? `Now showing to ${names.slice(0, 2).join(', ')}${names.length > 2 ? ` and ${names.length - 2} other${names.length - 2 === 1 ? '' : 's'}` : ''}` : 'Now showing: eight cuts of one true story';
   const watched = (id) => recent.filter((r) => (r.film || 'original') === id).length;
   const pack = useVoicePack(sel && sel !== 'original' ? sel : null);
   const rt = (x) => (x.id === 'original' ? originalRuntime : runtimeLabel(buildGenre(x, pack).runtime));
@@ -106,7 +105,7 @@ export default function Lobby({ c, aud, originalRuntime, onOpen, onBook, onTrail
       <div className="marquee" aria-live="polite"><div className="mq-bulbs" aria-hidden="true" /><b>{c.cinema?.theatre || 'Takes Talkies'}</b><span>{marquee}</span></div>
       <div className="lobby-in">
         <section className="lobby-wall">
-          <div className="lw-h"><h1>What's on</h1><p>The same life, cut four ways. Pick a film.</p></div>
+          <div className="lw-h"><h1>What's on</h1><p>One life, eight films. Pick how you want to meet him.</p>{onSizzle && <button type="button" className="bo-ghost lw-sizzle" onClick={onSizzle}><I.play />Play the 30-second reel</button>}</div>
           <Drift n={all.length}>
             {all.map((x) => <FilmPoster key={x.id} f={x} c={c} onClick={() => open(x.id)} active={sel === x.id} />)}
             {SOON.map((x) => <FilmPoster key={x.id} f={x} c={c} soon />)}
@@ -133,7 +132,7 @@ export default function Lobby({ c, aud, originalRuntime, onOpen, onBook, onTrail
         <div className="lobby-foot">
           <Board names={recent.slice(0, 30)} />
           <div className="lobby-note">
-            <p>Every film here is the same true story: the same years, the same projects, the same numbers. Only the telling changes. Pick the documentary if you want the architecture, the comedy if you want the copyright strikes.</p>
+            <p>Every film here is the same true story: the same years, the same projects, the same numbers. Only the telling changes. Pick the documentary for the architecture, the comedy for the copyright strikes, the romance for the music, or the mystery if you like a puzzle.</p>
             <Link className="bo-ghost" to="/read">Prefer to read? The screenplay</Link>
           </div>
         </div>

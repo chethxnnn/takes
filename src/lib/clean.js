@@ -38,9 +38,15 @@ const WHOLE_SET = new Set(WHOLE.map((w) => normalise(w)));
 const two = (s) => s.replace(/(\p{L})\1{2,}/gu, '$1$1');
 
 /** True when a name contains a word we never show. */
+/** Words you add in /admin/names. Loaded once from Supabase; the database checks them too. */
+let EXTRA = [];
+export const setExtraWords = (list = []) => { EXTRA = list.map((w) => normalise(w).replace(/\s/g, '')).filter((w) => w.length >= 2); };
+
 export function isRude(name = '') {
   const n = normalise(name);
   if (!n) return false;
+  const flat = n.replace(/\s/g, '');
+  if (EXTRA.some((w) => flat.includes(w) || squeeze(flat).includes(w))) return true;
   const words = n.split(' ');
   if (words.some((w) => WHOLE_SET.has(w) || WHOLE_SET.has(two(w)) || WHOLE_SET.has(squeeze(w)))) return true;
   const joined = n.replace(/\s/g, '');
@@ -59,7 +65,7 @@ export function checkName(raw = '') {
   if (!/^[\p{L}\p{M} .'-]+$/u.test(name)) return { ok: false, name, reason: 'Letters and spaces only.' };
   if (name.replace(/[^\p{L}]/gu, '').length < 2) return { ok: false, name, reason: 'At least two letters.' };
   if (name.length > 24) return { ok: false, name, reason: '24 characters at most.' };
-  if (isRude(name)) return { ok: false, name, reason: 'That one can’t go on a ticket. Try another name.' };
+  if (isRude(name)) return { ok: false, rude: true, name, reason: 'That name can’t go on the wall, so your ticket will just say “A guest”.' };
   return { ok: true, name: name.replace(/\b\p{Ll}/gu, (m) => m.toUpperCase()) };
 }
 

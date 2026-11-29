@@ -20,7 +20,7 @@ import { addReaction, heat, loadHeat, isGlobal, SLOT_SEC } from '../../lib/heat'
 import { GoldenReel } from '../extras/bits';
 import { record, useAudience } from '../../lib/audience';
 import Lobby from './Lobby';
-import { filmById, useVoicePack, buildGenre, buildGenreTrailer } from './genre/films';
+import { filmById, useVoicePack, buildGenre, buildGenreTrailer, buildSizzle } from './genre/films';
 
 const REACTIONS = ['😂', '🔥', '👏', '😮', '❤️'];
 const ticketKey = (id) => (id && id !== 'original' ? `takes.cinema.ticket.${id}` : 'takes.cinema.ticket');
@@ -71,9 +71,11 @@ export default function Cinema() {
   const gfilm = useMemo(() => (genre ? buildGenre(genre, pack) : null), [genre, pack]);
   const runtime = runtimeLabel(gfilm ? gfilm.runtime : film.runtime);
   const origRuntime = runtimeLabel(film.runtime);
+  const lobbyPack = useVoicePack('lobby');
+  const sizzle = useMemo(() => buildSizzle(lobbyPack), [lobbyPack]);
 
   const [stage, setStage] = useState(() => (qs.get('trailer') ? 'trailer' : qs.get('film') || qs.get('party') ? 'book' : 'lobby'));
-  const trailer = useMemo(() => (genre ? buildGenreTrailer(genre) : buildTrailer(film, content)), [film, content, genre]);
+  const trailer = useMemo(() => (genre ? buildGenreTrailer(genre, pack) : buildTrailer(film, content)), [film, content, genre, pack]);
   const [heatTick, setHeatTick] = useState(0);
   useEffect(() => { loadHeat().then(() => setHeatTick((n) => n + 1)); }, []);
   const [ticket, setTicket] = useState(() => loadTicket(filmId));
@@ -221,7 +223,7 @@ export default function Cinema() {
 
   // Controls hide while the film plays and you leave the mouse alone.
   useEffect(() => {
-    if (!stage.startsWith('hall') && stage !== 'trailer') return undefined;
+    if (!stage.startsWith('hall') && stage !== 'trailer' && stage !== 'sizzle') return undefined;
     let t; const wake = () => { setIdle(false); clearTimeout(t); t = setTimeout(() => setIdle(true), 2600); };
     wake(); addEventListener('pointermove', wake); addEventListener('keydown', wake);
     return () => { clearTimeout(t); removeEventListener('pointermove', wake); removeEventListener('keydown', wake); };
@@ -229,7 +231,7 @@ export default function Cinema() {
 
   const canControl = !code || isHost;
   useEffect(() => {
-    if (!stage.startsWith('hall') && stage !== 'trailer') return undefined;
+    if (!stage.startsWith('hall') && stage !== 'trailer' && stage !== 'sizzle') return undefined;
     const k = (e) => {
       if (e.target.closest('input, textarea')) return;
       const f = filmRef.current; if (!f) return;
@@ -263,7 +265,7 @@ export default function Cinema() {
           <div className="cin-brand"><span>{content.cinema?.theatre || 'Takes Talkies'}</span><em>{content._facts.city}</em></div>
           <span />
         </header>
-        <Lobby c={content} aud={aud} originalRuntime={origRuntime} onBook={(id) => goFilm(id)} onTrailer={(id) => { unlockAudio(); sfx.sheet(); goFilm(id, 'trailer'); }} />
+        <Lobby c={content} aud={aud} originalRuntime={origRuntime} onSizzle={() => { unlockAudio(); sfx.sheet(); setStage('sizzle'); }} onBook={(id) => goFilm(id)} onTrailer={(id) => { unlockAudio(); sfx.sheet(); goFilm(id, 'trailer'); }} />
       </div>
     );
   }
@@ -289,12 +291,24 @@ export default function Cinema() {
     );
   }
 
+  /* ───────── The sizzle reel ───────── */
+  if (stage === 'sizzle') {
+    const done = () => { score.stop(0.6); setStage('lobby'); };
+    return (
+      <div className={`cinema hall trailer ${idle ? 'idle' : ''}`}>
+        <Film key={`sizzle-${lobbyPack ? 1 : 0}`} ref={filmRef} reel={sizzle} ctx={ctx} captions={false} voiceOn={pr.voice !== false} musicOn={music} onEnd={done} onState={setFstate} onCut={() => buzz(6)} />
+        <header className="hall-top"><button type="button" className="cin-back" onClick={done}><I.close />Back to the lobby</button><div className="ht-now">One life. Eight films.</div><span /></header>
+        <div className="hall-bar"><Progress film={filmRef} /></div>
+      </div>
+    );
+  }
+
   /* ───────── The trailer ───────── */
   if (stage === 'trailer') {
     const done = () => { score.stop(0.6); const q = new URLSearchParams(qs); q.delete('trailer'); setQs(q, { replace: true }); setStage('book'); };
     return (
       <div className={`cinema hall trailer ${idle ? 'idle' : ''} ${genre ? `hall-${genre.grade}` : ''}`}>
-        <Film key="trailer" ref={filmRef} reel={trailer} ctx={ctx} captions={false} voiceOn={false} musicOn={music} silent={pr.silent} onEnd={done} onState={setFstate} onCut={() => buzz(6)} />
+        <Film key={`trailer-${filmId}-${pack ? 1 : 0}`} ref={filmRef} reel={trailer} ctx={ctx} captions={false} voiceOn={!!genre && pr.voice !== false} musicOn={music} silent={pr.silent} onEnd={done} onState={setFstate} onCut={() => buzz(6)} />
         <div className="rotate-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="7" y="3" width="10" height="18" rx="2.5" /><path d="M11 18h2" /></svg>Turn your phone sideways</div>
         <header className="hall-top">
           <button type="button" className="cin-back" onClick={done}><I.close />Close trailer</button>
@@ -318,7 +332,7 @@ export default function Cinema() {
   }
 
   /* ───────── Lights up ───────── */
-  if (stage === 'end') return <EndScreen c={content} ticket={ticket} filmTitle={filmTitle} onLobby={toLobby} onRename={(n) => { try { localStorage.setItem('takes.cinema.name', n); } catch { /* ignore */ } book({ ...ticket, name: n, wall: true }); }} onWall={(v) => book({ ...ticket, wall: v })} onAgain={() => { setStage('book'); setPicks([]); }} code={code} copyLink={copyLink} />;
+  if (stage === 'end') return <EndScreen c={content} ticket={ticket} filmTitle={filmTitle} onLobby={toLobby} next={genre?.next ? { ...genre.next, film: filmById(genre.next.id) } : { id: 'engineers-cut', line: 'Want the technical cut? The Engineer\'s Cut.', film: filmById('engineers-cut') }} onNext={(id) => goFilm(id)} onRename={(n) => { try { localStorage.setItem('takes.cinema.name', n); } catch { /* ignore */ } book({ ...ticket, name: n, guest: false, wall: true }); }} onWall={(v) => book({ ...ticket, wall: v })} onAgain={() => { setStage('book'); setPicks([]); }} code={code} copyLink={copyLink} />;
 
   /* ───────── The hall ───────── */
   const reel = gfilm ? gfilm.reel : stage === 'hall1' ? film.act1 : reel2 || reelTwo(film, picks);
@@ -387,7 +401,7 @@ function StubWall({ aud, me, onRemove }) {
   );
 }
 
-function EndScreen({ c, ticket, onAgain, code, copyLink, onRename, onWall, filmTitle, onLobby }) {
+function EndScreen({ c, ticket, onAgain, code, copyLink, onRename, onWall, filmTitle, onLobby, next, onNext }) {
   const aud = useAudience();
   const [stars, setStars] = useState(() => { try { return Number(localStorage.getItem('takes.cinema.stars')) || 0; } catch { return 0; } });
   const fx = c._facts; const p = c.profile;
@@ -396,8 +410,9 @@ function EndScreen({ c, ticket, onAgain, code, copyLink, onRename, onWall, filmT
     <div className="cinema cin-end">
       <motion.div className="end-in" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.3 }}>
         <p className="bo-k">Lights up</p>
-        <h1>Thank you for watching{ticket?.name ? `, ${ticket.name.split(' ')[0]}` : ''}.</h1>
+        <h1>Thank you for watching{ticket?.name && !ticket.guest ? `, ${ticket.name.split(' ')[0]}` : ''}.</h1>
         <p className="end-sub">If this felt like a story worth continuing, {fx.firstName} would love to hear from you.</p>
+        {next?.film && <button type="button" className="end-next" onClick={() => onNext(next.id)} style={{ '--pa': next.film.poster.accent, '--pb': next.film.poster.bg }}><span>Up next</span><b>{next.line}</b><em>{next.film.genre} · Book a seat</em></button>}
         <div className="stars" role="radiogroup" aria-label="Rate the film">
           {[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={stars === n} className={n <= stars ? 'on' : ''} onClick={() => rate(n)} aria-label={`${n} star${n > 1 ? 's' : ''}`}>★</button>)}
           <span>{stars ? ['', 'Honest.', 'Fair.', 'Kind.', 'Very kind.', 'Standing ovation.'][stars] : 'Rate the film'}</span>

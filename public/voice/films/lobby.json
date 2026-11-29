@@ -1,0 +1,19 @@
+{
+ "sizzle0": {
+  "url": "/voice/films/lobby-sizzle0.mp3?v=95a43a01",
+  "duration": 2.84,
+  "cues": [
+   0,
+   1.33
+  ],
+  "voice": "am_michael"
+ },
+ "sizzle1": {
+  "url": "/voice/films/lobby-sizzle1.mp3?v=49d4a9a6",
+  "duration": 1.97,
+  "cues": [
+   0
+  ],
+  "voice": "am_michael"
+ }
+}

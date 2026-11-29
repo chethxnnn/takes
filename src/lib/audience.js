@@ -8,7 +8,7 @@
  */
 import { useEffect, useState } from 'react';
 import { publicInsert, publicSelect } from './content';
-import { checkName } from './clean';
+import { checkName, setExtraWords } from './clean';
 
 const MINE = 'takes.audience.mine';
 const readMine = () => { try { return JSON.parse(localStorage.getItem(MINE) || '[]'); } catch { return []; } };
@@ -23,7 +23,7 @@ export async function record(ticket, film = 'original') {
   if (!ticket?.id) return '';
   const r = checkName(ticket.name);
   const first = r.ok && r.name ? r.name.split(' ')[0] : '';
-  const show = !!first && ticket.wall !== false;
+  const show = !!first && ticket.wall !== false && !ticket.guest;
   const row = { booking: ticket.id, name: show ? first : null, film, seat: ticket.seat || null, removed: !show };
   const at = new Date().toISOString();
   writeMine([{ ...row, created_at: at }, ...readMine().filter((x) => x.booking !== ticket.id)]);
@@ -38,6 +38,7 @@ export async function record(ticket, film = 'original') {
 export async function loadAudience(force = false) {
   if (cache && !force) return cache;
   if (!pending) {
+    publicSelect('name_blocklist?select=word').then((rows) => { if (Array.isArray(rows)) setExtraWords(rows.map((r) => r.word)); }).catch(() => {});
     pending = publicSelect('audience_wall?select=booking,name,film,seat,created_at&order=created_at.desc&limit=300').then((rows) => {
       const mine = readMine();
       const remote = Array.isArray(rows) ? rows : [];

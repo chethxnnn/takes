@@ -150,5 +150,29 @@
    4.63
   ],
   "voice": "am_puck"
+ },
+ "tr0": {
+  "url": "/voice/films/udhaar/tr0.mp3?v=a4086df4",
+  "duration": 2.09,
+  "cues": [
+   0.0
+  ],
+  "voice": "am_puck"
+ },
+ "tr1": {
+  "url": "/voice/films/udhaar/tr1.mp3?v=b08c997e",
+  "duration": 2.41,
+  "cues": [
+   0.0
+  ],
+  "voice": "am_puck"
+ },
+ "tr2": {
+  "url": "/voice/films/udhaar/tr2.mp3?v=28f6a77a",
+  "duration": 1.33,
+  "cues": [
+   0.0
+  ],
+  "voice": "am_puck"
  }
 }

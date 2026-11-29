@@ -5,6 +5,7 @@
  */
 import { C, L, prog, fadeIn, between, move, Cam, Sky, Skyline, Stars, Rain, Title, Mono, Hero } from '../kit';
 import { CHAPTER_SETS } from '../scenes';
+import { SETS2 } from './sets2';
 
 const S = ({ children, bg = C.night }) => <svg className="fs" viewBox="0 0 1920 804" aria-hidden="true" style={{ background: bg }}>{children}</svg>;
 const step = (i, n, a = 0.08, b = 0.8) => a + ((b - a) * i) / n;
@@ -14,6 +15,7 @@ function Card({ s }) {
   const lines = s.props?.lines || [s.heading];
   return (
     <S bg="#050506">
+      {s.props?.flash && <text x="960" y="380" textAnchor="middle" fontFamily="var(--serif)" fontSize="320" fill="#d6453a" style={{ opacity: `calc(${prog(0.5, 0.505)} * (1 - ${prog(0.53, 0.535)}))` }}>?</text>}
       {lines.map((l, i) => <Title key={i} y={402 - ((lines.length - 1) * 60) + i * 120 + 20} size={s.props?.size || 78} italic={i === 0} color={C.ivory} style={{ opacity: `calc(${prog(0.05 + i * 0.12, 0.25 + i * 0.12)} * (1 - ${prog(0.9, 1)}))` }}>{l}</Title>)}
     </S>
   );
@@ -103,6 +105,7 @@ function Shop({ s }) {
         {Array.from({ length: n }, (_, i) => <g key={i} style={broken ? { transform: `translateX(calc(${prog(fixedAt + 0.1, 1)} * ${-120 - i * 10}px))` } : undefined}><Hero age="adult" outfit={['tee', 'hoodie', 'formal'][i % 3]} tint={[C.sky, C.fig, C.olive, C.amber, C.teal][i % 5]} pose="stand" x={1040 - i * 140} y={790} s={0.55 - i * 0.02} mood={broken ? 'flat' : 'smile'} /></g>)}
         <g transform="translate(1380 790)"><Hero age="adult" outfit="formal" pose="stand" x={0} y={0} s={0.6} mood={broken ? 'wow' : 'grin'} /></g>
       </Cam>
+      {s.props?.thumbs && <g style={fadeIn(0.6, 0.7)}><rect x="760" y="120" width="300" height="120" rx="24" fill="#fff" stroke={C.ink} strokeWidth="4" /><text x="910" y="200" textAnchor="middle" fontSize="64">👍</text></g>}
       {s.props?.clock && <g><rect x="60" y="640" width="250" height="110" rx="16" fill="rgba(0,0,0,.6)" /><text x="185" y="718" textAnchor="middle" fontFamily="var(--mono)" fontWeight="700" fontSize="58" fill={C.red}>{s.props.clock}</text></g>}
     </S>
   );
@@ -110,7 +113,8 @@ function Shop({ s }) {
 
 /* ───────── The database: a hallway of locked doors, one per shop ───────── */
 function Doors({ s }) {
-  const shops = ['Prakash Glass', 'Sharma Kirana', 'Lakshmi Silks', 'Om Hardware', 'Gupta Medical', 'Raj Mobiles'];
+  const shops = s.props?.names || ['Prakash Glass', 'Sharma Kirana', 'Lakshmi Silks', 'Om Hardware', 'Gupta Medical', 'Raj Mobiles'];
+  const open = s.props?.open;
   return (
     <S bg="#0e1016">
       <Cam from={1} to={1.18} y={430}>
@@ -126,14 +130,15 @@ function Doors({ s }) {
               <rect x={left ? x : x - w} y={y} width={w} height={h} fill="#3b4260" stroke="#56608a" strokeWidth="4" />
               <circle cx={left ? x + w * 0.82 : x - w * 0.82} cy={y + h * 0.55} r={9 * (1 - depth * 0.6)} fill={C.amber} />
               <text x={left ? x + w / 2 : x - w / 2} y={y + 40 * (1 - depth * 0.5)} textAnchor="middle" fontFamily="var(--mono)" fontSize={22 * (1 - depth * 0.5)} fill="#dfe4f2">{n}</text>
-              <g style={between(0.3 + i * 0.08, 0.42 + i * 0.08)}><text x={left ? x + w / 2 : x - w / 2} y={y + h / 2} textAnchor="middle" fontFamily="var(--mono)" fontWeight="700" fontSize={30 * (1 - depth * 0.5)} fill="#ff5a4a">DENIED</text></g>
+              {open ? <rect x={left ? x + 6 : x - w + 6} y={y + 6} width={w - 12} height={h - 12} fill="#ffd27a" style={{ opacity: `calc(${prog(0.1 + i * 0.1, 0.18 + i * 0.1)} * .55)` }} />
+                : <g style={between(0.3 + i * 0.08, 0.42 + i * 0.08)}><text x={left ? x + w / 2 : x - w / 2} y={y + h / 2} textAnchor="middle" fontFamily="var(--mono)" fontWeight="700" fontSize={30 * (1 - depth * 0.5)} fill="#ff5a4a">DENIED</text></g>}
             </g>
           );
         })}
         {/* the shadow trying every handle */}
         <g style={{ transform: `translate(calc(${prog(0.2, 0.9)} * 380px), 0)` }}><path d="M700 640 q30 -200 60 -260 q40 -40 70 0 q30 60 50 260 z" fill="#05060a" stroke="#6b7598" strokeWidth="3" /><circle cx="795" cy="360" r="42" fill="#05060a" stroke="#6b7598" strokeWidth="3" /></g>
       </Cam>
-      <g style={fadeIn(0.7, 0.82)}><rect x="560" y="660" width="800" height="90" rx="14" fill="rgba(0,0,0,.6)" /><text x="960" y="716" textAnchor="middle" fontFamily="var(--mono)" fontSize="28" fill="#9be3d0">{s.props?.caption || 'the lock is in the database, not the code'}</text></g>
+      <g style={fadeIn(0.6, 0.72)}><rect x="460" y="40" width="1000" height="90" rx="14" fill="rgba(0,0,0,.7)" /><text x="960" y="96" textAnchor="middle" fontFamily="var(--mono)" fontSize="28" fill="#9be3d0">{s.props?.caption || 'the lock is in the database, not the code'}</text></g>
     </S>
   );
 }
@@ -191,7 +196,7 @@ function Office({ s }) {
         </g>
         <g style={move(0, 0.5, 0, 0)}><Hero age="adult" outfit="formal" lanyard pose="stand" x={960} y={790} s={0.66} mood="smile" /></g>
       </Cam>
-      {s.props?.caption && <g style={fadeIn(0.5, 0.65)}><rect x="560" y="690" width="800" height="76" rx="14" fill="rgba(20,33,61,.85)" /><text x="960" y="740" textAnchor="middle" fontFamily="var(--sans)" fontWeight="600" fontSize="28" fill="#fff">{s.props.caption}</text></g>}
+      {s.props?.caption && <g style={fadeIn(0.3, 0.45)}><rect x="410" y="40" width="1100" height="76" rx="14" fill="rgba(20,33,61,.9)" /><text x="960" y="90" textAnchor="middle" fontFamily="var(--sans)" fontWeight="600" fontSize="28" fill="#fff">{s.props.caption}</text></g>}
     </S>
   );
 }
@@ -397,7 +402,7 @@ function Chapter({ s }) {
 
 export const GENRE_SETS = {
   card: Card, chapter: Chapter, firstrepo: FirstRepo, crypt: Crypt, shop: Shop, doors: Doors, deploy: Deploy, dawn: Dawn,
-  office: Office, ledger: Ledger, vinyl: Vinyl, boot: Boot, strikes: Strikes,
+  office: Office, ledger: Ledger, vinyl: Vinyl, boot: Boot, strikes: Strikes, ...SETS2,
   ...Object.fromEntries(Object.entries(DIAGRAMS).map(([k, f]) => [`dg-${k}`, ({ s }) => f(s)])),
 };
 export { Rain, Skyline };
